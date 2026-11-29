@@ -103,6 +103,20 @@ namespace ClinicSyncServer.Features.Auth
                 return Results.Accepted();
             });
 
+            // VALIDAR CÓDIGO DE RECUPERACIÓN
+            publico.MapPost("/validar-codigo-recuperacion", async (
+                ValidarCodigoRecuperacionRequest req,
+                IAuthService auth,
+                CancellationToken ct) =>
+            {
+                await auth.ValidarCodigoRecuperacionAsync(
+                    req.Identificador,
+                    req.Codigo,
+                    ct);
+
+                return Results.Ok();
+            });
+
             // RESTABLECER CONTRASEÑA
             publico.MapPost("/restablecer", async (
                 RestablecerContrasenaRequest req,

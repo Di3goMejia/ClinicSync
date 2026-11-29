@@ -212,22 +212,68 @@ namespace ClinicSyncDesktop.Views
         // BOTÓN CONTINUAR
         // ============================================
 
-        private void BtnContinuar_Click(
-            object sender,
-            RoutedEventArgs e)
+        private async void BtnContinuar_Click(object sender, RoutedEventArgs e)
         {
             LimpiarMensajeGeneral();
+
+            if (enviando)
+                return;
 
             if (!ValidarCodigo())
                 return;
 
-            PanelCodigo.Visibility =
-                Visibility.Collapsed;
+            enviando = true;
 
-            PanelNuevaPassword.Visibility =
-                Visibility.Visible;
+            BtnContinuar.IsEnabled = false;
+            BtnReenviar.IsEnabled = false;
+            TxtCodigo.IsEnabled = false;
 
-            TxtNuevaPassword.Focus();
+            try
+            {
+                await ClienteApi.ValidarCodigoRecuperacionAsync(
+                    TxtCorreo.Text.Trim(),
+                    TxtCodigo.Text.Trim());
+
+                PanelCodigo.Visibility =
+                    Visibility.Collapsed;
+
+                PanelNuevaPassword.Visibility =
+                    Visibility.Visible;
+
+                TxtNuevaPassword.Focus();
+            }
+            catch (System.Net.Http.HttpRequestException)
+            {
+                MostrarMensajeGeneral(
+                    "No se pudo conectar con el servidor. " +
+                    "Intente nuevamente.");
+            }
+            catch (TaskCanceledException)
+            {
+                MostrarMensajeGeneral(
+                    "El servidor tardó demasiado en responder. " +
+                    "Intente nuevamente.");
+            }
+            catch (Exception ex)
+            {
+                MostrarError(
+                    TxtCodigo,
+                    LblErrorCodigo,
+                    ex.Message);
+            }
+            finally
+            {
+                enviando = false;
+
+                BtnContinuar.IsEnabled = true;
+                BtnReenviar.IsEnabled = true;
+                TxtCodigo.IsEnabled = true;
+
+                if (PanelCodigo.Visibility == Visibility.Visible)
+                {
+                    TxtCodigo.Focus();
+                }
+            }
         }
 
         // ============================================

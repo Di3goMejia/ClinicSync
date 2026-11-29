@@ -115,11 +115,61 @@ namespace ClinicSyncServer.Features.Auth
             await UsarTokenAsync(token.Trim(), "PRIMER_LOGIN", nuevaPassword);
         }
 
-        public async Task RestablecerContrasenaAsync(
-    string identificador,
-    string codigo,
-    string nuevaPassword,
-    string confirmarPassword)
+        public async Task ValidarCodigoRecuperacionAsync(string identificador, string codigo, CancellationToken ct = default)
+        {
+            if (string.IsNullOrWhiteSpace(identificador))
+            {
+                throw new ReglaNegocioException(
+                    "Ingrese su correo electrónico.", 50012);
+            }
+
+            if (string.IsNullOrWhiteSpace(codigo))
+            {
+                throw new ReglaNegocioException(
+                    "Ingrese el código de recuperación.", 50011);
+            }
+
+            codigo = codigo.Trim();
+
+            if (codigo.Length != 6 ||
+                !codigo.All(c => c >= '0' && c <= '9'))
+            {
+                throw new ReglaNegocioException(
+                    "El código debe contener exactamente 6 dígitos.",
+                    50011);
+            }
+
+            var contacto =
+                await credenciales.ObtenerContactoAsync(
+                    Normalizar(identificador));
+
+            if (contacto is null)
+            {
+                throw new ReglaNegocioException(
+                    "El código es incorrecto o ha caducado.",
+                    50011);
+            }
+
+            byte[] codigoHash =
+                ObtenerHashCodigo(
+                    contacto.IdUsuario,
+                    codigo);
+
+            bool codigoValido =
+                await tokens.ValidarTokenAsync(
+                    codigoHash,
+                    "NUEVA_CLAVE",
+                    ct);
+
+            if (!codigoValido)
+            {
+                throw new ReglaNegocioException(
+                    "El código es incorrecto o ha caducado.",
+                    50011);
+            }
+        }
+
+        public async Task RestablecerContrasenaAsync(string identificador, string codigo, string nuevaPassword, string confirmarPassword)
         {
             if (string.IsNullOrWhiteSpace(identificador))
                 throw new ReglaNegocioException(

@@ -24,6 +24,17 @@ namespace ClinicSyncServer.Features.Auth.Requests
     string Identificador
 );
 
+    public record ValidarCodigoRecuperacionRequest(
+    [property: Required, EmailAddress]
+    string Identificador,
+
+    [property: Required]
+    [property: RegularExpression(
+        @"^[0-9]{6}$",
+        ErrorMessage = "El código debe tener 6 dígitos.")]
+    string Codigo
+);
+
     public record RestablecerContrasenaRequest(
         [property: Required, EmailAddress]
     string Identificador,
