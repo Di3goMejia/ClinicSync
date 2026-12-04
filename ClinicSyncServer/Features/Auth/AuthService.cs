@@ -24,7 +24,7 @@ namespace ClinicSyncServer.Features.Auth
         IConfiguration config) : IAuthService
     {
         private const int DiasRefresh = 30;
-        private const int MinutosRestablecimiento = 30;
+        private const int MinutosRestablecimiento = 10;
         private const int MinLongitudPassword = 8;
         private const int CodigoPolitica = 50012;
         private const int CodigoEnlace = 50011;
@@ -34,9 +34,17 @@ namespace ClinicSyncServer.Features.Auth
 
         public async Task<LoginResponse> LoginAsync(LoginRequest req, DatosCliente cliente, CancellationToken ct = default)
         {
-            var u = await credenciales.ObtenerParaLoginAsync(Normalizar(req.Identificador));
+            string identificador = Normalizar(req.Identificador ?? string.Empty);
+            bool esCorreo = identificador.Contains('@');
+            if (string.IsNullOrWhiteSpace(identificador) ||
+                string.IsNullOrWhiteSpace(req.Password) ||
+                identificador.Length > (esCorreo ? 320 : 64))
+            {
+                throw new NoAutorizadoException(MensajeGenerico);
+            }
 
-            // Usuario inexistente, inactivo, sin contraseña o bloqueado: mismo mensaje y mismo tiempo
+            var u = await credenciales.ObtenerParaLoginAsync(identificador);
+
             if (u is null || u.Estado != "ACTIVO" || u.ClaveHash is null)
             {
                 hasher.Comparar(req.Password, hasher.HashFicticio);
@@ -81,7 +89,6 @@ namespace ClinicSyncServer.Features.Auth
             var rotada = await sesiones.RotarAsync(hashActual, nuevo.Hash, ct)
                 ?? throw new NoAutorizadoException(SesionNoValida);
 
-            // Los permisos se releen aquí: así un cambio de rol se aplica en la siguiente renovación
             var perfil = await permisos.ObtenerPorUsuarioAsync(rotada.IdUsuario, ct)
                 ?? throw new NoAutorizadoException(SesionNoValida);
 
@@ -190,11 +197,11 @@ namespace ClinicSyncServer.Features.Auth
 
             if (nuevaPassword.Length < 8)
                 throw new ReglaNegocioException(
-                    "La contraseña debe tener al menos 8 caracteres.",50011);
+                    "La contraseña debe tener al menos 8 caracteres.", 50011);
 
             if (nuevaPassword != confirmarPassword)
                 throw new ReglaNegocioException(
-                    "Las contraseñas no coinciden.",50011);
+                    "Las contraseñas no coinciden.", 50011);
 
             ValidarPolitica(nuevaPassword);
 
@@ -231,16 +238,13 @@ namespace ClinicSyncServer.Features.Auth
                 await credenciales.ObtenerContactoAsync(
                     identificador);
 
-            // No revelar si existe la cuenta.
             if (contacto is null)
                 return;
 
-            // Generar número seguro de 6 dígitos.
             string codigo =
                 RandomNumberGenerator.GetInt32(
                     0, 1000000).ToString("D6");
 
-            // Nunca guardar el código original.
             byte[] codigoHash =
                 ObtenerHashCodigo(
                     contacto.IdUsuario,
@@ -249,6 +253,8 @@ namespace ClinicSyncServer.Features.Auth
             DateTime fechaExpiracion =
                 DateTime.UtcNow.AddMinutes(
                     MinutosRestablecimiento);
+
+            await tokens.AnularPendientesAsync(contacto.IdUsuario, "NUEVA_CLAVE");
 
             await tokens.InsertarAsync(
                 contacto.IdUsuario,
@@ -276,7 +282,6 @@ namespace ClinicSyncServer.Features.Auth
                 }
                 catch (FormatException)
                 {
-                    // Si no es base64 válido, continúa con UTF-8
                 }
             }
 
@@ -289,13 +294,11 @@ namespace ClinicSyncServer.Features.Auth
 
             var hash = ObtenerHashTokenActivacion(token);
 
-            // El procedimiento valida, consume el token y revoca las sesiones en una transacción
             await credenciales.EstablecerPasswordAsync(hash, proposito, hasher.Hash(nuevaPassword));
         }
 
         private async Task<LoginResponse> EmitirSesionAsync(int idUsuario, DatosCliente cliente)
         {
-            // Sin permisos ni rol válido, no hay acceso
             var perfil = await permisos.ObtenerPorUsuarioAsync(idUsuario)
                 ?? throw new NoAutorizadoException(MensajeGenerico);
 
@@ -340,7 +343,6 @@ namespace ClinicSyncServer.Features.Auth
 
         private static string Normalizar(string valor) => valor.Trim().ToLowerInvariant();
 
-        // CAMBIAR CONTRASEÑA DESDE PERFIL
         public async Task CambiarMiContrasenaAsync(
             int idUsuario,
             Guid idSesionActual,
@@ -373,7 +375,6 @@ namespace ClinicSyncServer.Features.Auth
                     50012);
             }
 
-            // VALIDAR LOS REQUISITOS DE LA INTERFAZ
             if (nueva.Length < 8 ||
                 !nueva.Any(char.IsUpper) ||
                 !nueva.Any(char.IsLower) ||
@@ -389,7 +390,6 @@ namespace ClinicSyncServer.Features.Auth
                     50012);
             }
 
-            // OBTENER EL HASH ACTUAL DESDE SQL SERVER
             string? claveActual =
                 await credenciales.ObtenerClaveAsync(idUsuario);
 
@@ -400,10 +400,8 @@ namespace ClinicSyncServer.Features.Auth
                     "La contraseña actual es incorrecta.", 50012);
             }
 
-            // GENERAR HASH ARGON2 CON EL SERVICIO EXISTENTE
             string nuevoHash = hasher.Hash(nueva);
 
-            // GUARDAR Y REVOCAR LAS OTRAS SESIONES
             await credenciales.CambiarMiPasswordAsync(
                 idUsuario,
                 idSesionActual,

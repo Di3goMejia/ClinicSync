@@ -39,7 +39,6 @@ namespace ClinicSyncDesktop.Views
             control.Foreground = cumple ? Verde : Gris;
         }
 
-        // VALIDACIONES EN TIEMPO REAL
         private void Validar()
         {
             if (BtnGuardar == null)
@@ -78,31 +77,27 @@ namespace ClinicSyncDesktop.Views
 
             Regla(ReglaEspecial, especial,
                 "Al menos un carácter especial");
+            bool igualALaActual = actual.Length > 0 &&
+                                  nueva.Length > 0 && actual == nueva;
 
-            if (confirmar.Length == 0)
-            {
-                TextoCoincidencia.Text = "";
-            }
+            if (igualALaActual)
+                TextoCoincidencia.Text = "La contraseña nueva debe ser diferente a la actual.";
+            else if (confirmar.Length == 0)
+                TextoCoincidencia.Text = nueva.Length > 0
+                    ? "Confirma la contraseña nueva."
+                    : "";
             else if (coinciden)
-            {
-                TextoCoincidencia.Text =
-                    "Las contraseñas coinciden.";
-            }
+                TextoCoincidencia.Text = "Las contraseñas coinciden.";
             else
-            {
-                TextoCoincidencia.Text =
-                    "Las contraseñas no coinciden.";
-            }
+                TextoCoincidencia.Text = "Las contraseñas no coinciden.";
 
             TextoCoincidencia.Foreground =
-                coinciden ? Verde : Rojo;
+                coinciden && !igualALaActual ? Verde : Rojo;
 
             BtnGuardar.IsEnabled =
                 !guardando &&
                 resultadoValidacion.EsValido;
         }
-
-        // VALIDAR MIENTRAS ESCRIBE
         private void Campos_PasswordChanged(
             object sender,
             RoutedEventArgs e)
@@ -136,8 +131,6 @@ namespace ClinicSyncDesktop.Views
             sincronizando = false;
             Validar();
         }
-
-        // MOSTRAR U OCULTAR CONTRASEÑAS
         private void AlternarVisibilidad_Click(
             object sender,
             RoutedEventArgs e)
@@ -165,8 +158,6 @@ namespace ClinicSyncDesktop.Views
                 ? Visibility.Visible
                 : Visibility.Collapsed;
         }
-
-        // CERRAR VENTANA
         private void Cerrar_Click(
             object sender,
             RoutedEventArgs e)
@@ -203,8 +194,6 @@ namespace ClinicSyncDesktop.Views
         protected override void OnClosing(
             System.ComponentModel.CancelEventArgs e)
         {
-            // Impedir cerrar mientras se guarda,
-            // excepto cuando el cambio terminó correctamente.
             if (guardando && DialogResult != true)
             {
                 e.Cancel = true;
@@ -212,11 +201,6 @@ namespace ClinicSyncDesktop.Views
 
             base.OnClosing(e);
         }
-
-
-        // GUARDAR CAMBIO DE CONTRASEÑA
-
-        // GUARDAR CAMBIO DE CONTRASEÑA
 
         private async void Guardar_Click(
             object sender,
@@ -240,10 +224,8 @@ namespace ClinicSyncDesktop.Views
                     Nueva.Password,
                     Confirmacion.Password);
 
-                // El servidor confirmó el cambio.
                 guardando = false;
 
-                // Cerrar la ventana indicando éxito.
                 DialogResult = true;
             }
             catch (Exception ex)
