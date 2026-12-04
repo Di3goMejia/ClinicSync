@@ -1,5 +1,4 @@
-﻿
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.Data.SqlClient;
 using System.Text.RegularExpressions;
 
@@ -32,7 +31,26 @@ namespace ClinicSyncServer.Features.Pacientes
 
     public static class PacientesEndpoints
     {
-        // VALIDACIONES COMPARTIDAS
+        private static readonly int[] MunicipiosPorDepartamento =
+        {
+            0, 8, 10, 21, 23, 12, 16, 19, 28, 6, 17,
+            4, 19, 28, 16, 23, 28, 9, 11
+        };
+
+        private static bool EsIdentidadHondurenaValida(string digitos)
+        {
+            if (!Regex.IsMatch(digitos, @"^[0-9]{13}$"))
+                return false;
+
+            int departamento = int.Parse(digitos.Substring(0, 2));
+            int municipio = int.Parse(digitos.Substring(2, 2));
+            int anio = int.Parse(digitos.Substring(4, 4));
+
+            return departamento >= 1 && departamento <= 18 &&
+                   municipio >= 1 && municipio <= MunicipiosPorDepartamento[departamento] &&
+                   anio >= 1900 && anio <= DateTime.Today.Year;
+        }
+
         private static bool DatosValidos(
             string identidad,
             string nombres,
@@ -43,7 +61,8 @@ namespace ClinicSyncServer.Features.Pacientes
         {
             return Regex.IsMatch(
                     identidad ?? "",
-                    @"^\d{4}-\d{4}-\d{5}$")
+                    @"^[0-9]{4}-[0-9]{4}-[0-9]{5}$")
+                && EsIdentidadHondurenaValida(identidad.Replace("-", ""))
                 && !string.IsNullOrWhiteSpace(nombres)
                 && nombres.Length <= 50
                 && Regex.IsMatch(
@@ -59,7 +78,7 @@ namespace ClinicSyncServer.Features.Pacientes
                 && (genero == "M" || genero == "F")
                 && Regex.IsMatch(
                     telefono ?? "",
-                    @"^\d{4}-\d{4}$");
+                    @"^[23789][0-9]{3}-[0-9]{4}$");
         }
 
         public static void MapPacientesEndpoints(
@@ -69,7 +88,6 @@ namespace ClinicSyncServer.Features.Pacientes
                 .MapGroup("/api/pacientes")
                 .RequireAuthorization();
 
-            // LISTAR PACIENTES
             grupo.MapGet("/", async (
                 IPacientesService service,
                 CancellationToken ct) =>
@@ -79,7 +97,6 @@ namespace ClinicSyncServer.Features.Pacientes
                 return Results.Ok(pacientes);
             });
 
-            // REGISTRAR PACIENTE
             grupo.MapPost("/", async (
                 [FromBody] RegistrarPacienteRequest p,
                 IPacientesService service,
@@ -117,7 +134,6 @@ namespace ClinicSyncServer.Features.Pacientes
                 }
             });
 
-            // EDITAR PACIENTE
             grupo.MapPut("/{idPaciente:int}", async (
                 int idPaciente,
                 [FromBody] ModificarPacienteRequest p,
@@ -174,7 +190,6 @@ namespace ClinicSyncServer.Features.Pacientes
                 }
             });
 
-            // ACTIVAR O DESACTIVAR PACIENTE
             grupo.MapPatch("/{idPaciente:int}/estado",
                 async (
                     int idPaciente,

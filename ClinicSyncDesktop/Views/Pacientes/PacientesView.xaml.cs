@@ -1,6 +1,8 @@
 using System;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
+using System.Globalization;
+using System.Text;
 using System.Linq;
 using System.Threading.Tasks;
 using System.Windows;
@@ -94,7 +96,6 @@ namespace ClinicSyncDesktop.Views
             Loaded += PacientesView_Loaded;
         }
 
-        // MOSTRAR NOTIFICACIÓN PERSONALIZADA
         private void MostrarAviso(
             string mensaje,
             bool exitoso)
@@ -107,7 +108,6 @@ namespace ClinicSyncDesktop.Views
             PanelAvisos.Children.Add(aviso);
         }
 
-        // CARGAR PACIENTES
         private async void PacientesView_Loaded(
             object sender,
             RoutedEventArgs e)
@@ -129,8 +129,6 @@ namespace ClinicSyncDesktop.Views
                     MessageBoxImage.Error);
             }
         }
-
-        // CONSULTAR SQL SERVER
         private async Task CargarPacientesAsync()
         {
             if (cargandoPacientes)
@@ -170,36 +168,40 @@ namespace ClinicSyncDesktop.Views
             }
         }
 
-        // BUSCAR PACIENTES
+        private static string NormalizarBusqueda(string texto)
+        {
+            var letras = texto.Normalize(NormalizationForm.FormD)
+                .Where(c => CharUnicodeInfo.GetUnicodeCategory(c) !=
+                            UnicodeCategory.NonSpacingMark)
+                .ToArray();
+
+            return new string(letras).Normalize(NormalizationForm.FormC)
+                .ToUpperInvariant();
+        }
 
         private bool FiltrarPaciente(object objeto)
         {
             if (objeto is not PacienteVista paciente)
                 return false;
 
-            string buscar = txtBuscar.Text.Trim();
-
-            // Si la búsqueda está vacía, mostrar todos.
+            string buscar = txtBuscar.Text;
             if (string.IsNullOrWhiteSpace(buscar))
                 return true;
 
-            // Buscar por nombre completo, sin distinguir
-            // entre mayúsculas y minúsculas.
-            return paciente.NombreCompleto.Contains(
-                buscar,
-                StringComparison.OrdinalIgnoreCase);
+            string nombre = NormalizarBusqueda(paciente.NombreCompleto);
+            string[] palabras = NormalizarBusqueda(buscar)
+                .Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
+
+            return palabras.All(palabra =>
+                nombre.Contains(palabra, StringComparison.Ordinal));
         }
 
         private void txtBuscar_TextChanged(
             object sender,
             TextChangedEventArgs e)
         {
-            // Actualizar los resultados mientras escribimos.
             vistaPacientes?.Refresh();
         }
-
-
-        // AGREGAR PACIENTE
         private async void btnAgregar_Click(
             object sender,
             RoutedEventArgs e)
@@ -247,8 +249,6 @@ namespace ClinicSyncDesktop.Views
                     false);
             }
         }
-
-        // CAMBIAR ESTADO
         private async void Estado_Click(
             object sender,
             RoutedEventArgs e)
@@ -293,8 +293,6 @@ namespace ClinicSyncDesktop.Views
                 cambiandoEstado = false;
             }
         }
-
-        // ABRIR EXPEDIENTE DEL PACIENTE
         private void Expediente_Click(
             object sender,
             RoutedEventArgs e)
@@ -309,7 +307,6 @@ namespace ClinicSyncDesktop.Views
             }
         }
 
-        // EDITAR PACIENTE
         private async void Editar_Click(
             object sender,
             RoutedEventArgs e)
@@ -321,9 +318,6 @@ namespace ClinicSyncDesktop.Views
                     new EditarPacienteWindow(paciente);
 
                 ventana.Owner = Window.GetWindow(this);
-
-                // VALIDAR IDENTIDAD DUPLICADA
-                // EXCLUYENDO AL PACIENTE QUE ESTAMOS EDITANDO
                 ventana.IdentidadYaRegistrada = identidad =>
                     pacientes.Any(p =>
                         p.IdPaciente != paciente.IdPaciente &&
@@ -337,10 +331,7 @@ namespace ClinicSyncDesktop.Views
                 {
                     try
                     {
-                        // ACTUALIZAR TABLA DESDE SQL SERVER
                         await CargarPacientesAsync();
-
-                        // MOSTRAR NOTIFICACIÓN
                         MostrarAviso(
                             "Paciente actualizado exitosamente.",
                             true);
@@ -366,6 +357,5 @@ namespace ClinicSyncDesktop.Views
                 }
             }
         }
-
     }
 }

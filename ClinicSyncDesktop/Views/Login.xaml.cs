@@ -1,6 +1,7 @@
 ﻿using ClinicSyncDesktop.Data;
 using System;
 using System.Net.Http;
+using System.Net.Mail;
 using System.Windows;
 using System.Windows.Controls;
 using ClinicSyncDesktop.Views.Auth;
@@ -25,7 +26,6 @@ namespace ClinicSync.Views
             TxtContrasenaVisible.Visibility = Visibility.Collapsed;
         }
 
-        // MOSTRAR U OCULTAR CONTRASEÑA
         private void BtnMostrarContrasena_Click(
             object sender, RoutedEventArgs e)
         {
@@ -57,7 +57,6 @@ namespace ClinicSync.Views
             }
         }
 
-        // INICIAR SESIÓN MEDIANTE LA API
         private async void Acceder_Click(
             object sender, RoutedEventArgs e)
         {
@@ -73,6 +72,22 @@ namespace ClinicSync.Views
             var validacion = new ResultadoValidacion();
             validacion.Campo<string?>("Usuario", usuario).Requerido("Ingrese su usuario.");
             validacion.Campo<string?>("Contrasena", password).Requerido("Ingrese su contraseña.");
+
+            bool esCorreo = usuario.Contains('@');
+            int maximoIdentificador = esCorreo ? 320 : 64;
+            if (usuario.Length > maximoIdentificador)
+                validacion.RegistrarError("Usuario",
+                    $"El {(esCorreo ? "correo" : "usuario")} no puede superar {maximoIdentificador} caracteres.");
+
+            if (esCorreo && usuario.Length <= 320 &&
+                (!MailAddress.TryCreate(usuario, out var direccion) ||
+                 !direccion.Address.Equals(usuario, StringComparison.OrdinalIgnoreCase) ||
+                 !direccion.Host.Contains('.') ||
+                 usuario.Any(char.IsWhiteSpace)))
+            {
+                validacion.RegistrarError("Usuario", "Ingrese un correo electrónico válido.");
+            }
+
             if (!HelperValidacion.AplicarResultado(validacion,
                 new Dictionary<string, Control>
                 {
@@ -91,7 +106,7 @@ namespace ClinicSync.Views
             try
             {
                 var resultado = await ClienteApi.IniciarSesionAsync(
-                    usuario, 
+                    usuario,
                     password);
 
                 if (resultado.Requiere2fa)
@@ -109,21 +124,17 @@ namespace ClinicSync.Views
 
                     bool? verificacion = ventanaFacial.ShowDialog();
 
-                    // Si el usuario cancela o no obtiene una captura,
-                    // se interrumpe el inicio de sesión.
                     if (verificacion != true ||
                         string.IsNullOrWhiteSpace(ventanaFacial.ImagenBase64))
                     {
                         return;
                     }
 
-                    // Enviar la captura al servidor para validar el segundo factor.
                     await ClienteApi.VerificarSegundoFactorAsync(
                         resultado.Desafio,
                         ventanaFacial.ImagenBase64);
                 }
 
-                // Comprobar que la sesión permite consultar el perfil.
                 await ClienteApi.ObtenerPerfilAsync();
 
                 MenuPrincipal menu = new();
@@ -162,7 +173,6 @@ namespace ClinicSync.Views
                 boton?.IsEnabled = true;
             }
         }
-
         private void OlvidoContrasena_Click(
         object sender, RoutedEventArgs e)
         {
@@ -173,7 +183,6 @@ namespace ClinicSync.Views
 
             ventana.ShowDialog();
         }
-
         private void ActivarCuenta_Click(
         object sender, RoutedEventArgs e)
         {
@@ -184,7 +193,6 @@ namespace ClinicSync.Views
 
             ventana.ShowDialog();
         }
-
         private void ChkRecordarSesion_Checked(object sender, RoutedEventArgs e)
         {
 

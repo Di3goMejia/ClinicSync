@@ -23,8 +23,29 @@ public sealed class ResultadoValidacionPaciente : ResultadoValidacion
 public sealed class ValidadorPaciente : IValidador<EntradaPaciente, ResultadoValidacionPaciente>
 {
     private const string PatronNombre = @"^[\p{L}]+(?:[ '\-][\p{L}]+)*$";
-    private const string PatronIdentidad = @"^(\d{13}|\d{4}-\d{4}-\d{5}|\d{4} \d{4} \d{5})$";
-    private const string PatronTelefono = @"^(\d{8}|\d{4}-\d{4})$";
+    private const string PatronIdentidad = @"^([0-9]{13}|[0-9]{4}-[0-9]{4}-[0-9]{5})$";
+    private const string PatronTelefono = @"^([23789][0-9]{7}|[23789][0-9]{3}-[0-9]{4})$";
+
+    // Municipios por departamento (01 a 18), según INE Honduras.
+    private static readonly int[] MunicipiosPorDepartamento =
+    {
+        0, 8, 10, 21, 23, 12, 16, 19, 28, 6, 17,
+        4, 19, 28, 16, 23, 28, 9, 11
+    };
+
+    private static bool EsIdentidadHondurenaValida(string digitos)
+    {
+        if (!Regex.IsMatch(digitos, @"^[0-9]{13}$"))
+            return false;
+
+        int departamento = int.Parse(digitos.Substring(0, 2));
+        int municipio = int.Parse(digitos.Substring(2, 2));
+        int anio = int.Parse(digitos.Substring(4, 4));
+
+        return departamento >= 1 && departamento <= 18 &&
+               municipio >= 1 && municipio <= MunicipiosPorDepartamento[departamento] &&
+               anio >= 1900 && anio <= DateTime.Today.Year;
+    }
 
     public ResultadoValidacionPaciente Validar(EntradaPaciente entrada)
     {
@@ -39,8 +60,10 @@ public sealed class ValidadorPaciente : IValidador<EntradaPaciente, ResultadoVal
         resultado.Campo<string?>(nameof(entrada.Identidad), entrada.Identidad)
             .Requerido("Ingresa una identidad.");
         if (!string.IsNullOrWhiteSpace(entrada.Identidad) &&
-            !Regex.IsMatch(entrada.Identidad.Trim(), PatronIdentidad))
-            resultado.RegistrarError(nameof(entrada.Identidad), "Ingresa una identidad válida de 13 dígitos.");
+            (!Regex.IsMatch(entrada.Identidad.Trim(), PatronIdentidad) ||
+             !EsIdentidadHondurenaValida(resultado.IdentidadNormalizada)))
+            resultado.RegistrarError(nameof(entrada.Identidad),
+                "Ingresa una identidad hondureña válida (departamento, municipio y año).");
 
         ValidarNombre(resultado, nameof(entrada.Nombres), resultado.NombresNormalizados,
             "Ingresa los nombres del paciente.", "Ingresa nombres válidos.");
@@ -66,7 +89,7 @@ public sealed class ValidadorPaciente : IValidador<EntradaPaciente, ResultadoVal
             .Requerido("Ingresa un teléfono.");
         if (!string.IsNullOrWhiteSpace(entrada.Telefono) &&
             !Regex.IsMatch(entrada.Telefono.Trim(), PatronTelefono))
-            resultado.RegistrarError(nameof(entrada.Telefono), "Ingresa un teléfono válido de 8 dígitos.");
+            resultado.RegistrarError(nameof(entrada.Telefono), "Ingresa un teléfono hondureño válido de 8 dígitos.");
 
         return resultado;
     }
