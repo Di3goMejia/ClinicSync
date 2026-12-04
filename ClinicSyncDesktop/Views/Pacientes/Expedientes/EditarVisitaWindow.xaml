@@ -238,7 +238,9 @@
                     <TextBox x:Name="txtMotivo" Grid.Row="3" Grid.ColumnSpan="2"
                              Style="{StaticResource EstiloCampo}"
                              AcceptsReturn="True"
-                             TextWrapping="Wrap" Margin="0,0,0,64"/>
+                             TextWrapping="Wrap" 
+                             MaxLength="255"
+                             Margin="0,0,0,64"/>
                 </Grid>
 
                 <!-- TRATAMIENTOS -->
@@ -429,6 +431,7 @@
                              Style="{StaticResource EstiloCampo}"
                              AcceptsReturn="True"
                              TextWrapping="Wrap"
+                             MaxLength="500"
                              VerticalScrollBarVisibility="Auto"/>
 
                     <Grid Grid.Row="2">
