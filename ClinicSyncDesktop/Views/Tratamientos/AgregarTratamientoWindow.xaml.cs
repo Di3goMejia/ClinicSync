@@ -6,6 +6,8 @@ using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Net;
+using System.Net.Http;
 
 namespace ClinicSyncDesktop.Views
 {
@@ -146,6 +148,7 @@ namespace ClinicSyncDesktop.Views
 
                 DialogResult = true;
             }
+
             catch (Exception ex)
             {
                 ErrorAlRegistrar = false;
@@ -156,12 +159,26 @@ namespace ClinicSyncDesktop.Views
                 {
                     MostrarError("El tratamiento ya existe.");
                 }
+                else if (ex is HttpRequestException httpEx &&
+                         httpEx.StatusCode == HttpStatusCode.Forbidden)
+                {
+                    MostrarError(
+                        "No tienes permisos para registrar tratamientos.");
+                }
+                else if (ex is HttpRequestException httpEx2 &&
+                         httpEx2.StatusCode == HttpStatusCode.Unauthorized)
+                {
+                    MostrarError(
+                        "Tu sesión ha expirado. Inicia sesión nuevamente.");
+                }
                 else
                 {
                     MostrarError(
-                        "No se pudo registrar el tratamiento. Verifica la conexión e inténtalo nuevamente.");
+                        "No se pudo registrar el tratamiento. " +
+                        "Verifica la conexión e inténtalo nuevamente.");
                 }
             }
+
             finally
             {
                 _guardando = false;

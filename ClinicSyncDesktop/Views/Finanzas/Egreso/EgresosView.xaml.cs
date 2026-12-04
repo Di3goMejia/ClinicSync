@@ -29,12 +29,10 @@ namespace ClinicSyncDesktop.Views
             Loaded += EgresosView_Loaded;
         }
 
-        // MOSTRAR AVISOS
         private void MostrarAviso(
-            string mensaje,
-            bool exitoso)
+    string mensaje,
+    bool exitoso)
         {
-            // Evitar el error si el panel no está disponible.
             if (PanelAvisos == null)
             {
                 System.Diagnostics.Debug.WriteLine(mensaje);
@@ -42,6 +40,8 @@ namespace ClinicSyncDesktop.Views
             }
 
             PanelAvisos.Children.Clear();
+
+            PanelAvisos.Visibility = Visibility.Visible;
 
             AvisoNotificacion aviso =
                 new AvisoNotificacion(mensaje, exitoso);

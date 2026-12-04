@@ -69,13 +69,6 @@ namespace ClinicSyncDesktop.Views
             if (Parent is Panel panel)
             {
                 panel.Children.Remove(this);
-
-                // OCULTAR CONTENEDOR VACÍO
-                if (panel.Children.Count == 0)
-                {
-                    panel.Visibility =
-                        Visibility.Collapsed;
-                }
             }
         }
 

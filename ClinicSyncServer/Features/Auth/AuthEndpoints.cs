@@ -280,7 +280,7 @@ namespace ClinicSyncServer.Features.Auth
                     detalle.FechaNacimiento,
                     detalle.Genero,
                     detalle.Telefono,
-                    detalle.CorreoLogin,
+                    detalle.CorreoContacto,
                     detalle.ImagenPerfil
                 );
 

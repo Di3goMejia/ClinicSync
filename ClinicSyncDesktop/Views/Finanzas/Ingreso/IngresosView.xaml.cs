@@ -76,9 +76,7 @@ namespace ClinicSyncDesktop.Views
             }
             catch (Exception ex)
             {
-                MostrarError(
-                    "No se pudieron cargar los ingresos: " +
-                    ex.Message);
+                MostrarError( "No se pudieron cargar los ingresos: " + ex.Message, false);
             }
             finally
             {
@@ -87,10 +85,15 @@ namespace ClinicSyncDesktop.Views
         }
 
         // MOSTRAR ERRORES EN PANTALLA
-        private void MostrarError(string mensaje)
+        private void MostrarError(string mensaje, bool exitoso)
         {
-            ErrorListado.Text = mensaje;
-            ErrorListado.Visibility = Visibility.Visible;
+            PanelAvisos.Children.Clear();
+
+            AvisoNotificacion aviso = new AvisoNotificacion(
+                mensaje,
+                exitoso);
+
+            PanelAvisos.Children.Add(aviso);
         }
 
         // FILTRAR LOS INGRESOS SEGÚN LA FECHA
@@ -244,10 +247,21 @@ namespace ClinicSyncDesktop.Views
                 Owner = Window.GetWindow(this)
             };
 
-            if (ventana.ShowDialog() == true)
+            bool? resultado = ventana.ShowDialog();
+
+            if (resultado == true)
             {
-                // Recargar la tabla después de guardar.
                 await CargarIngresosAsync();
+
+                MostrarError(
+                    "Ingreso registrado exitosamente.",
+                    true);
+            }
+            else if (ventana.ErrorAlRegistrar)
+            {
+                MostrarError(
+                    "No se pudo registrar el ingreso.",
+                    false);
             }
         }
 
@@ -261,17 +275,21 @@ namespace ClinicSyncDesktop.Views
                 return;
             }
 
-            // Abrir la ventana de edición.
             var ventana = new EditarIngresoWindow(
                 ingreso.IdIngreso)
             {
                 Owner = Window.GetWindow(this)
             };
 
-            // Recargar cuando se guarden los cambios.
-            if (ventana.ShowDialog() == true)
+            bool? resultado = ventana.ShowDialog();
+
+            if (resultado == true)
             {
                 await CargarIngresosAsync();
+
+                MostrarError(
+                    "Ingreso actualizado exitosamente.",
+                    true);
             }
         }
     }
