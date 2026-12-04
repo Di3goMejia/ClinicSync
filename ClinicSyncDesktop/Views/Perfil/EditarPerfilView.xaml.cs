@@ -360,27 +360,59 @@ namespace ClinicSyncDesktop.Views
         // VALIDAR FORMULARIO
         // ==========================================
 
+
+
+
         private bool ValidarDatos()
         {
-            var sexo = (CmbSexo.SelectedItem as ComboBoxItem)?.Tag as string;
-            var resultado = new ValidadorPaciente().Validar(new EntradaPaciente(
-                TxtIdentidad.Text.Trim(), TxtNombres.Text.Trim(), TxtApellidos.Text.Trim(),
-                DpFechaNacimiento.SelectedDate?.ToString("yyyy/MM/dd") ?? "", sexo,
-                TxtTelefono.Text.Trim()));
-            resultado.Campo<string?>("Correo", TxtCorreo.Text.Trim())
-                .Requerido("Ingresa un correo electrónico válido.")
-                .CorreoValido("Ingresa un correo electrónico válido.");
-            if (!resultado.EsValido)
+            string sexo =
+                (CmbSexo.SelectedItem as ComboBoxItem)?
+                    .Tag?.ToString() ?? "";
+
+            var entrada = new EntradaPerfil(
+                TxtIdentidad.Text,
+                TxtNombres.Text,
+                TxtApellidos.Text,
+                DpFechaNacimiento.SelectedDate?
+                    .ToString("yyyy/MM/dd") ?? "",
+                sexo,
+                TxtTelefono.Text,
+                TxtCorreo.Text
+            );
+
+            var resultado =
+                new ValidadorPerfil().Validar(entrada);
+
+            var controles = new Dictionary<string, Control>
             {
-                MostrarError(resultado.Errores[0].Mensaje);
-                return false;
-            }
-            return true;
+                [nameof(EntradaPerfil.Identidad)] = TxtIdentidad,
+                [nameof(EntradaPerfil.Nombres)] = TxtNombres,
+                [nameof(EntradaPerfil.Apellidos)] = TxtApellidos,
+                [nameof(EntradaPerfil.TextoFechaNacimiento)] = DpFechaNacimiento,
+                [nameof(EntradaPerfil.Sexo)] = CmbSexo,
+                [nameof(EntradaPerfil.Telefono)] = TxtTelefono,
+                [nameof(EntradaPerfil.CorreoContacto)] = TxtCorreo
+            };
+
+            return HelperValidacion.AplicarResultado(
+                resultado,
+                controles,
+                MostrarError,
+                () =>
+                {
+                    TxtError.Text = "";
+                    TxtError.Visibility = Visibility.Collapsed;
+                }
+            );
         }
+
+
+
 
         // ==========================================
         // GUARDAR CAMBIOS
         // ==========================================
+
 
         private async void Guardar_Click(
             object sender,
@@ -389,35 +421,14 @@ namespace ClinicSyncDesktop.Views
             if (guardando || !ValidarDatos())
                 return;
 
-            if (imagenOcultaTemporalmente)
-            {
-                try
-                {
-                    await ClienteApi.EliminarMiImagenPerfilAsync();
-
-                    fotografiaGuardada = null;
-                    imagenOcultaTemporalmente = false;
-                    MostrarImagenPredeterminada();
-                }
-                catch (Exception ex)
-                {
-                    MostrarError(
-                        "Los datos personales se actualizaron, pero no se pudo " +
-                        "quitar la fotografía del perfil: " + ex.Message);
-                    return;
-                }
-            }
             guardando = true;
 
             // BLOQUEAR BOTONES DURANTE GUARDADO
             BtnGuardar.IsEnabled = false;
-
             BtnElegirImagen.IsEnabled = false;
-
             BtnEliminarImagen.IsEnabled = false;
 
-            TxtError.Visibility =
-                Visibility.Collapsed;
+            TxtError.Visibility = Visibility.Collapsed;
 
             try
             {
@@ -476,6 +487,32 @@ namespace ClinicSyncDesktop.Views
                 }
 
                 // ==================================
+                // ELIMINAR FOTOGRAFÍA SI CORRESPONDE
+                // ==================================
+
+                if (imagenOcultaTemporalmente)
+                {
+                    try
+                    {
+                        await ClienteApi.EliminarMiImagenPerfilAsync();
+
+                        fotografiaGuardada = null;
+                        imagenOcultaTemporalmente = false;
+
+                        MostrarImagenPredeterminada();
+                    }
+                    catch (Exception ex)
+                    {
+                        MostrarError(
+                            "Los datos personales se actualizaron, pero no se pudo " +
+                            "quitar la fotografía del perfil: " +
+                            ex.Message);
+
+                        return;
+                    }
+                }
+
+                // ==================================
                 // GUARDAR NUEVA FOTOGRAFÍA
                 // ==================================
 
@@ -519,13 +556,15 @@ namespace ClinicSyncDesktop.Views
                 guardando = false;
 
                 BtnGuardar.IsEnabled = true;
-
                 BtnElegirImagen.IsEnabled = true;
 
                 BtnEliminarImagen.IsEnabled =
-                    !imagenOcultaTemporalmente && (rutaImagenSeleccionada != null || fotografiaGuardada != null);
+                    !imagenOcultaTemporalmente &&
+                    (rutaImagenSeleccionada != null ||
+                     fotografiaGuardada != null);
             }
         }
+
 
         // ==========================================
         // CANCELAR

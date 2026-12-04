@@ -4,6 +4,8 @@ using ClinicSyncDesktop.Services;
 using ClinicSyncDesktop.Validations;
 using System;
 using System.Globalization;
+using System.Net;
+using System.Net.Http;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -261,6 +263,7 @@ namespace ClinicSyncDesktop.Views
 
                 DialogResult = true;
             }
+
             catch (Exception ex)
             {
                 ErrorAlGuardar = true;
@@ -269,20 +272,30 @@ namespace ClinicSyncDesktop.Views
                     "Ya existe un tratamiento con ese nombre",
                     StringComparison.OrdinalIgnoreCase))
                 {
+                    MensajeError = "El tratamiento ya existe.";
+                }
+                else if (ex is HttpRequestException httpEx &&
+                         httpEx.StatusCode == HttpStatusCode.Forbidden)
+                {
                     MensajeError =
-                        "El tratamiento ya existe.";
-
-                    MostrarError(MensajeError);
+                        "No tienes permisos para modificar tratamientos.";
+                }
+                else if (ex is HttpRequestException httpEx2 &&
+                         httpEx2.StatusCode == HttpStatusCode.Unauthorized)
+                {
+                    MensajeError =
+                        "Tu sesión ha expirado. Inicia sesión nuevamente.";
                 }
                 else
                 {
                     MensajeError =
                         "No se pudo actualizar el tratamiento. " +
                         "Verifica la conexión e inténtalo nuevamente.";
-
-                    MostrarError(MensajeError);
                 }
+
+                MostrarError(MensajeError);
             }
+
             finally
             {
                 _guardando = false;
