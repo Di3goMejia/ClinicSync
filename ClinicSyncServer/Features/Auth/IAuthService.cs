@@ -14,6 +14,7 @@ namespace ClinicSyncServer.Features.Auth
         Task ValidarTokenActivacionAsync(string token, CancellationToken ct = default);
         Task ActivarCuentaAsync(string token, string nuevaPassword, string? confirmarPassword = null);
         Task SolicitarRestablecimientoAsync(string identificador, CancellationToken ct = default);
+        Task ValidarCodigoRecuperacionAsync(string identificador, string codigo, CancellationToken ct = default);
         Task RestablecerContrasenaAsync(
         string identificador,
         string codigo,

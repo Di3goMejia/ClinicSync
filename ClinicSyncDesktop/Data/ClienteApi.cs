@@ -955,6 +955,22 @@ namespace ClinicSyncDesktop.Data
             await VerificarRespuestaAsync(respuesta);
         }
 
+        // VALIDAR CÓDIGO DE RECUPERACIÓN
+        public static async Task ValidarCodigoRecuperacionAsync(
+            string correo,
+            string codigo)
+        {
+            using var respuesta = await cliente.PostAsJsonAsync(
+                "api/auth/validar-codigo-recuperacion",
+                new
+                {
+                    Identificador = correo,
+                    Codigo = codigo
+                });
+
+            await VerificarRespuestaAsync(respuesta);
+        }
+
         // RESTABLECER CONTRASEÑA
         public static async Task RestablecerPasswordAsync(
             string correo,
