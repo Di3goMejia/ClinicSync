@@ -20,14 +20,11 @@ namespace ClinicSyncDesktop.Views
 {
     public partial class AgregarVisitaWindow : Window
     {
-        // PACIENTE Y EMPLEADO
         private readonly int idPaciente;
         private int idEmpleadoActual = 0;
 
-        // PASO ACTUAL
         private int pasoActual = 0;
 
-        // TRATAMIENTOS
         private readonly ObservableCollection<TratamientoOpcion>
             tratamientos = new();
 
@@ -36,18 +33,15 @@ namespace ClinicSyncDesktop.Views
         private readonly ObservableCollection<string>
             archivosPendientes = new();
 
-        // CONSTRUCTOR
         public AgregarVisitaWindow(int idPaciente)
         {
             InitializeComponent();
 
             this.idPaciente = idPaciente;
 
-            // FECHA ACTUAL
             txtFechaVisita.Text =
                 DateTime.Today.ToString("yyyy/MM/dd");
 
-            // CONFIGURAR TABLA
             vistaTratamientos =
                 CollectionViewSource.GetDefaultView(tratamientos);
 
@@ -55,11 +49,9 @@ namespace ClinicSyncDesktop.Views
 
             dgTratamientos.ItemsSource = vistaTratamientos;
 
-            // BLOQUEAR DOCTOR
             txtDoctor.IsReadOnly = true;
             txtDoctor.Focusable = false;
 
-            // BLOQUEAR FECHAS FUTURAS
             calFechaVisita.DisplayDateEnd = DateTime.Today;
 
             MostrarPaso(0);
@@ -67,7 +59,6 @@ namespace ClinicSyncDesktop.Views
             Loaded += Ventana_Loaded;
         }
 
-        // MODELO DE TRATAMIENTOS
         public class TratamientoOpcion : INotifyPropertyChanged
         {
             public int IdTratamiento { get; set; }
@@ -111,7 +102,6 @@ namespace ClinicSyncDesktop.Views
                 PropertyChanged;
         }
 
-        // MODELO DE RESPUESTA DE TRATAMIENTOS
         public class TratamientoApi
         {
             public int IdTratamiento { get; set; }
@@ -121,7 +111,6 @@ namespace ClinicSyncDesktop.Views
             public bool Activo { get; set; }
         }
 
-        // MOVER VENTANA
         private void Encabezado_MouseLeftButtonDown(
             object sender,
             MouseButtonEventArgs e)
@@ -132,29 +121,24 @@ namespace ClinicSyncDesktop.Views
             }
         }
 
-        // CARGAR INFORMACIÓN INICIAL
         private async void Ventana_Loaded(
             object sender,
             RoutedEventArgs e)
         {
-            // OBTENER EMPLEADO DE LA SESIÓN
+            
             try
             { 
                 PerfilActual perfil = await ClienteApi.ObtenerPerfilAsync();
 
-                // GUARDAR ID DEL EMPLEADO
                 idEmpleadoActual = perfil.IdEmpleado;
 
-                // MOSTRAR USUARIO QUE INICIÓ SESIÓN
                 bool tieneNombreRegistrado = !string.IsNullOrWhiteSpace(perfil.Nombres) || !string.IsNullOrWhiteSpace(perfil.Apellidos);
 
                 txtDoctor.Text = tieneNombreRegistrado ? perfil.NombreCorto : "";
 
-                // BLOQUEAR CAMPO
                 txtDoctor.IsReadOnly = true;
                 txtDoctor.Focusable = false;
 
-                // VALIDAR ASOCIACIÓN
                 if (idEmpleadoActual <= 0)
                 {
                     MostrarError(
@@ -177,7 +161,6 @@ namespace ClinicSyncDesktop.Views
                     ex.Message);
             }
 
-            // CARGAR TRATAMIENTOS
             txtEstadoTratamientos.Text =
                 "Cargando tratamientos...";
 
@@ -210,7 +193,7 @@ namespace ClinicSyncDesktop.Views
             }
         }
 
-        // OBTENER TRATAMIENTOS DESDE LA API
+
         private async Task CargarTratamientosAsync()
         {
             TratamientoApi[] lista =
@@ -234,7 +217,6 @@ namespace ClinicSyncDesktop.Views
             vistaTratamientos.Refresh();
         }
 
-        // CAMBIAR ENTRE LOS TRES PASOS
         private void MostrarPaso(int paso)
         {
             pasoActual = paso;
@@ -287,7 +269,6 @@ namespace ClinicSyncDesktop.Views
                     : Visibility.Collapsed;
         }
 
-        // MOSTRAR MENSAJES DE ERROR
         private void MostrarError(string mensaje)
         {
             txtError.Text = mensaje;
@@ -296,7 +277,6 @@ namespace ClinicSyncDesktop.Views
                 Visibility.Visible;
         }
 
-        // OCULTAR ERROR AL MODIFICAR CAMPOS
         private void Campo_TextChanged(
             object sender,
             TextChangedEventArgs e)
@@ -310,7 +290,6 @@ namespace ClinicSyncDesktop.Views
             }
         }
 
-        // VALIDAR ANTECEDENTES
         private bool ValidarAntecedentes()
         {
             var resultado =
@@ -319,7 +298,8 @@ namespace ClinicSyncDesktop.Views
                         idEmpleadoActual,
                         txtDoctor.Text,
                         txtFechaVisita.Text,
-                        txtMotivo.Text));
+                        txtMotivo.Text,
+                        txtNotas.Text));
 
             return HelperValidacion.AplicarResultado(
                 resultado,
@@ -329,8 +309,12 @@ namespace ClinicSyncDesktop.Views
                         txtDoctor,
                     [nameof(EntradaVisita.TextoFecha)] =
                         txtFechaVisita,
+                    [nameof(EntradaVisita.IdEmpleado)] =
+                    txtDoctor,
                     [nameof(EntradaVisita.Motivo)] =
-                        txtMotivo
+                        txtMotivo,
+                    [nameof(EntradaVisita.Notas)] =
+                        txtNotas
                 },
                 MostrarError,
                 () =>
@@ -491,7 +475,6 @@ namespace ClinicSyncDesktop.Views
             vistaTratamientos?.Refresh();
         }
 
-        // SELECCIONAR TRATAMIENTO
         private void SeleccionarTratamiento_Click(
             object sender,
             RoutedEventArgs e)
@@ -503,7 +486,6 @@ namespace ClinicSyncDesktop.Views
             }
         }
 
-        // SUMAR CANTIDAD
         private void SumarCantidad_Click(
             object sender,
             RoutedEventArgs e)
@@ -511,14 +493,13 @@ namespace ClinicSyncDesktop.Views
             if (sender is Button boton &&
                 boton.DataContext is TratamientoOpcion t)
             {
-                if (t.Cantidad < 999)
+                if (t.Cantidad < 1000)
                 {
                     t.Cantidad++;
                 }
             }
         }
 
-        // RESTAR CANTIDAD
         private void RestarCantidad_Click(
             object sender,
             RoutedEventArgs e)
@@ -533,43 +514,57 @@ namespace ClinicSyncDesktop.Views
             }
         }
 
-        // GUARDAR VISITA
-        // PENDIENTE DE CONECTAR EL ENVÍO A LA API
-
         private async void Guardar_Click(
             object sender,
             RoutedEventArgs e)
         {
-            // VALIDAR ANTECEDENTES
             if (!ValidarAntecedentes())
             {
                 MostrarPaso(0);
                 return;
             }
 
-            // EVITAR GUARDAR DOS VECES
             btnAgregar.IsEnabled = false;
             btnAgregar.Content = "Guardando...";
 
             try
             {
-                // CONVERTIR LA FECHA
                 DateTime fecha = DateTime.ParseExact(
                     txtFechaVisita.Text.Trim(),
                     "yyyy/MM/dd",
                     CultureInfo.InvariantCulture);
 
-                // OBTENER LOS TRATAMIENTOS SELECCIONADOS
                 var tratamientosSeleccionados = tratamientos
                     .Where(t => t.Seleccionado)
-                    .Select(t => new
+                    .GroupBy(t => t.IdTratamiento)
+                    .Select(grupo => new
                     {
-                        t.IdTratamiento,
-                        t.Cantidad
+                        IdTratamiento = grupo.Key,
+                        Cantidad = grupo.Sum(t => t.Cantidad)
                     })
                     .ToList();
 
-                // PREPARAR LA VISITA
+                if (tratamientosSeleccionados.Count == 0)
+                {
+                    MostrarPaso(1);
+
+                    MostrarError(
+                        "Debe seleccionar al menos un tratamiento para registrar la visita.");
+
+                    return;
+                }
+
+                if (tratamientosSeleccionados.Any(
+                    t => t.Cantidad < 1 || t.Cantidad > 1000))
+                {
+                    MostrarPaso(1);
+
+                    MostrarError(
+                        "La cantidad de cada tratamiento debe estar entre 1 y 1000.");
+
+                    return;
+                }
+
                 var nuevaVisita = new
                 {
                     IdPaciente = idPaciente,

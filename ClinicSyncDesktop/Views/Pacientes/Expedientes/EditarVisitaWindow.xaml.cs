@@ -421,12 +421,26 @@ namespace ClinicSyncDesktop.Views
                 }
 
                 var resultado = new ValidadorVisitaEdicion().Validar(
-                    new EntradaVisitaEdicion(txtFecha.Text, txtMotivo.Text));
+                    new EntradaVisitaEdicion(txtFecha.Text, txtMotivo.Text, txtNotas.Text));
 
                 if (!resultado.EsValido)
                 {
                     MostrarError(resultado.Errores[0].Mensaje);
                     MostrarPestana("Antecedentes");
+                    return;
+                }
+
+                var tratamientosSeleccionados = tratamientos
+                    .Where(t => t.Seleccionado)
+                    .ToArray();
+
+                if (tratamientosSeleccionados.Length == 0)
+                {
+                    MostrarPestana("Tratamientos");
+
+                    MostrarError(
+                        "Debe seleccionar al menos un tratamiento para guardar la visita.");
+
                     return;
                 }
 
@@ -439,8 +453,7 @@ namespace ClinicSyncDesktop.Views
                     Fecha = fecha,
                     Motivo = txtMotivo.Text.Trim(),
                     Notas = txtNotas.Text.Trim(),
-                    Tratamientos = tratamientos
-                        .Where(t => t.Seleccionado)
+                    Tratamientos = tratamientosSeleccionados
                         .Select(t => new { t.IdTratamiento, t.Cantidad })
                         .ToArray()
                 };
