@@ -278,9 +278,7 @@
                                                                FontWeight="SemiBold" 
                                                                VerticalAlignment="Center" />
                                                     <CheckBox IsThreeState="True" 
-                                                              IsChecked="{Binding TodosSeleccionados, Mode=OneWay}"
-                                                              IsEnabled="{Binding PuedeEditar}"
-                                                              Click="GrupoSeleccionado_Click"
+                                                              IsChecked="{Binding TodosSeleccionados, Mode=OneWay}" Click="GrupoSeleccionado_Click" 
                                                               Grid.Column="2" 
                                                               HorizontalAlignment="Right" 
                                                               Margin="8,0,0,0"/>
@@ -293,11 +291,7 @@
                                                     <Border Padding="10,6" BorderBrush="#E1E6E3" BorderThickness="0,0,0,1">
                                                         <Grid>
                                                             <TextBlock Text="{Binding Nombre}" Foreground="#17475A" VerticalAlignment="Center"/>
-                                                            <CheckBox IsChecked="{Binding Seleccionado, Mode=TwoWay}"
-                                                                      IsEnabled="{Binding PuedeEditar}"
-                                                                      Click="PermisoSeleccionado_Click"
-                                                                      HorizontalAlignment="Right"
-                                                                      VerticalAlignment="Center"/>
+                                                            <CheckBox IsChecked="{Binding Seleccionado, Mode=TwoWay}" Click="PermisoSeleccionado_Click" HorizontalAlignment="Right" VerticalAlignment="Center"/>
                                                         </Grid>
                                                     </Border>
                                                 </DataTemplate>
@@ -308,17 +302,8 @@
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
                     </ScrollViewer>
-
-                    <TextBlock x:Name="TxtSinPermisos"
-                               Grid.Row="2"
-                               Text="No se encontraron permisos que coincidan con la búsqueda."
-                               Foreground="#788481"
-                               FontSize="12"
-                               HorizontalAlignment="Center"
-                               VerticalAlignment="Center"
-                               Visibility="Collapsed"/>
                 </Grid>
-                <TextBlock x:Name="TxtError" Foreground="#B3261E" TextWrapping="Wrap" VerticalAlignment="Bottom" Margin="0,12,0,0" Visibility="Collapsed"/>
+                <TextBlock x:Name="TxtError" Foreground="#B3261E" TextWrapping="Wrap" VerticalAlignment="Bottom" Visibility="Collapsed"/>
             </Grid>
             <Border Grid.Row="3" CornerRadius="0,0,11,11" Background="{StaticResource Turquesa}">
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,0,18,0" VerticalAlignment="Center">

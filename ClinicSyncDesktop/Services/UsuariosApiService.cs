@@ -129,34 +129,6 @@ namespace ClinicSyncDesktop.Services
             }
         }
 
-        public async Task CambiarNombreUsuarioAsync(int idUsuario, string nuevoNombreUsuario, CancellationToken ct = default)
-        {
-            using var respuesta = await ClienteApi.PatchAutenticadoAsync(
-                $"api/usuarios/{idUsuario}/nombre-usuario",
-                new { nuevoNombreUsuario },
-                ct);
-
-            if (!respuesta.IsSuccessStatusCode)
-            {
-                var mensaje = await ExtraerMensajeErrorAsync(respuesta, "No fue posible actualizar el nombre de usuario.", ct);
-                throw new HttpRequestException(mensaje, null, respuesta.StatusCode);
-            }
-        }
-
-        public async Task CambiarCorreoLoginAsync(int idUsuario, string nuevoCorreo, string passwordAdministrador, CancellationToken ct = default)
-        {
-            using var respuesta = await ClienteApi.PatchAutenticadoAsync(
-                $"api/usuarios/{idUsuario}/correo-login",
-                new { nuevoCorreo, passwordAdministrador },
-                ct);
-
-            if (!respuesta.IsSuccessStatusCode)
-            {
-                var mensaje = await ExtraerMensajeErrorAsync(respuesta, "No fue posible actualizar el correo de acceso.", ct);
-                throw new HttpRequestException(mensaje, null, respuesta.StatusCode);
-            }
-        }
-
         public async Task ReenviarActivacionAsync(int idUsuario, CancellationToken ct = default)
         {
             using var respuesta = await ClienteApi.PostAutenticadoAsync($"api/usuarios/{idUsuario}/reenviar-activacion", new { }, ct);

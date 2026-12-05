@@ -3,7 +3,6 @@ using ClinicSyncDesktop.Services;
 using ClinicSyncDesktop.Validations;
 using ClinicSyncDesktop.Views;
 using System.Collections.ObjectModel;
-using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -62,7 +61,7 @@ public partial class AgregarRolWindow : Window
             CmbRolBase.SelectedIndex = 0;
 
             foreach (var permiso in await _permisosService.ListarAsync())
-                _permisos.Add(new PermisoFilaDesktop(permiso.Codigo, permiso.Modulo, permiso.Nombre, requiere: permiso.Requiere));
+                _permisos.Add(new PermisoFilaDesktop(permiso.Codigo, permiso.Modulo, permiso.Nombre));
             
             CmbModulo.ItemsSource = modulos.Concat(_permisos.Select(p => p.Modulo).Distinct().Order()).ToList();
             CmbModulo.SelectedIndex = 0;
@@ -79,8 +78,6 @@ public partial class AgregarRolWindow : Window
     {
         TxtError.Text = string.Empty;
         TxtError.Visibility = Visibility.Collapsed;
-        TxtErrorPermisos.Text = string.Empty;
-        TxtErrorPermisos.Visibility = Visibility.Collapsed;
     }
 
     private bool ValidarInfo()
@@ -114,7 +111,6 @@ public partial class AgregarRolWindow : Window
 
     private void Regresar_Click(object sender, RoutedEventArgs e)
     {
-        LimpiarError();
         PanelInfo.Visibility = Visibility.Visible;
         PanelPermisos.Visibility = Visibility.Collapsed;
         
@@ -168,9 +164,6 @@ public partial class AgregarRolWindow : Window
             foreach (var permiso in _permisos)
                 permiso.Seleccionado = seleccionados.Contains(permiso.Codigo);
 
-            foreach (var permiso in _permisos.Where(p => p.Seleccionado).ToList())
-                PermisoGrupoDesktop.AplicarDependencias(_permisos, permiso);
-
             ActualizarGrupos();
         }
         catch (Exception ex) 
@@ -185,23 +178,15 @@ public partial class AgregarRolWindow : Window
     {
         var texto = TxtBuscarPermiso.Text.Trim();
         var modulo = CmbModulo.SelectedItem as string;
-        var compare = CultureInfo.InvariantCulture.CompareInfo;
-        const CompareOptions opciones = CompareOptions.IgnoreCase | CompareOptions.IgnoreNonSpace;
-
         var permisosFiltrados = _permisos.Where(p =>
             (string.IsNullOrEmpty(texto) ||
-             compare.IndexOf(p.Nombre, texto, opciones) >= 0 ||
-             compare.IndexOf(p.Codigo, texto, opciones) >= 0 ||
-             compare.IndexOf(p.Modulo, texto, opciones) >= 0) &&
+             p.Nombre.Contains(texto, StringComparison.OrdinalIgnoreCase) ||
+             p.Codigo.Contains(texto, StringComparison.OrdinalIgnoreCase)) &&
             (modulo is null || modulo == "Todos" || p.Modulo == modulo));
 
         _gruposVisibles.Clear();
         foreach (var grupo in permisosFiltrados.GroupBy(p => p.Modulo).OrderBy(g => g.Key))
             _gruposVisibles.Add(new PermisoGrupoDesktop(grupo.Key, grupo));
-
-        TxtSinPermisos.Visibility = _permisos.Count > 0 && _gruposVisibles.Count == 0
-            ? Visibility.Visible
-            : Visibility.Collapsed;
     }
 
     private void ActualizarGrupos()
@@ -219,15 +204,10 @@ public partial class AgregarRolWindow : Window
 
         var seleccionar = checkBox.IsChecked == true;
         foreach (var permiso in grupo.Permisos)
-        {
             permiso.Seleccionado = seleccionar;
-            PermisoGrupoDesktop.AplicarDependencias(_permisos, permiso);
-        }
 
-        foreach (var visible in _gruposVisibles)
-            visible.ActualizarEstado();
+        grupo.ActualizarEstado();
         ListaPermisos.Items.Refresh();
-        LimpiarError();
         e.Handled = true;
     }
 
@@ -235,12 +215,10 @@ public partial class AgregarRolWindow : Window
     {
         if (sender is CheckBox { DataContext: PermisoFilaDesktop permiso })
         {
-            PermisoGrupoDesktop.AplicarDependencias(_permisos, permiso);
-            foreach (var grupo in _gruposVisibles)
+            foreach (var grupo in _gruposVisibles.Where(g => g.Permisos.Contains(permiso)))
                 grupo.ActualizarEstado();
 
             ListaPermisos.Items.Refresh();
-            LimpiarError();
         }
     }
     
@@ -249,15 +227,30 @@ public partial class AgregarRolWindow : Window
         if (!ValidarInfo())
             return;
 
-        if (Permisos.Count == 0)
-        {
-            TxtErrorPermisos.Text = "Debes seleccionar al menos un permiso para el rol.";
-            TxtErrorPermisos.Visibility = Visibility.Visible;
-            return;
-        }
-
-        DialogResult = true;
+        DialogResult = true; 
     }
+
+public sealed class PermisoGrupoDesktop
+{
+    public PermisoGrupoDesktop(string nombre, IEnumerable<PermisoFilaDesktop> permisos)
+    {
+        Nombre = nombre;
+        Permisos = permisos.ToList();
+        ActualizarEstado();
+    }
+
+    public string Nombre { get; }
+    public IReadOnlyList<PermisoFilaDesktop> Permisos { get; }
+    public bool EstaExpandido { get; set; } = true;
+    public bool? TodosSeleccionados { get; private set; }
+
+    public void ActualizarEstado()
+    {
+        TodosSeleccionados = Permisos.Count > 0 && Permisos.All(p => p.Seleccionado)
+            ? true
+            : Permisos.Any(p => p.Seleccionado) ? null : false;
+    }
+}
 
     private void MostrarError(string mensaje) 
     { 

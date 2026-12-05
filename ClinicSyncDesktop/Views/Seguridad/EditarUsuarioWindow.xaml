@@ -359,10 +359,8 @@
                                     <Run Text="Fecha de nacimiento"/><Run Text=" *" Foreground="#CF4059"/>
                                 </TextBlock>
 
-                                <TextBox x:Name="TxtFechaNacimiento"
-                                         Style="{StaticResource Campo}"
-                                         MaxLength="10"
-                                         ToolTip="Formato: YYYY/MM/DD"/>
+                                <DatePicker x:Name="DpFechaNacimiento"
+                                            Style="{StaticResource FechaNacimientoRedonda}"/>
                             </StackPanel>
 
                             <StackPanel Grid.Column="2">
@@ -392,7 +390,7 @@
 
                                 <TextBox x:Name="TxtTelefono"
                                          Style="{StaticResource Campo}"
-                                         MaxLength="25"/>
+                                         MaxLength="20"/>
                             </StackPanel>
 
                             <StackPanel Grid.Column="2">
@@ -425,15 +423,8 @@
                                     CornerRadius="8"
                                     Width="65" Height="80"
                                     HorizontalAlignment="Left"
-                                    Margin="0,10,0,0"
-                                    Padding="4">
-                                <Border CornerRadius="5" ClipToBounds="True">
-                                    <Image x:Name="ImgPerfil"
-                                           Stretch="UniformToFill"
-                                           HorizontalAlignment="Center"
-                                           VerticalAlignment="Center"
-                                           RenderOptions.BitmapScalingMode="HighQuality"/>
-                                </Border>
+                                    Margin="0,10,0,0">
+                                <Image x:Name="ImgPerfil" Stretch="UniformToFill" Margin="4"/>
                             </Border>
 
                             <StackPanel Grid.Column="1" Margin="12,0,0,0">
@@ -509,7 +500,7 @@
                                            Margin="0,3,0,0"
                                            TextWrapping="Wrap">
                                     <Run Text="ⓘ" Foreground="#E34462" FontSize="13"/>
-                                    <Run Text=" Tipos de archivo aceptados: JPG, PNG (máximo 5 MB, 200x200 a 2000x2000 px)"/>
+                                    <Run Text=" Tipos de archivo aceptados: JPG, PNG (máximo 5 MB)"/>
                                 </TextBlock>
 
                             </StackPanel>
@@ -517,20 +508,16 @@
                     </StackPanel>
 
                     <StackPanel x:Name="PanelCuenta" Visibility="Collapsed">
-                        <TextBlock Style="{StaticResource Etiqueta}">
-                            <Run Text="Nombre de usuario"/><Run Text=" *" Foreground="#CF4059"/>
-                        </TextBlock>
+                        <TextBlock Text="Nombre de usuario" Style="{StaticResource Etiqueta}"/>
                         <TextBox x:Name="TxtNombreUsuario"
                                  Style="{StaticResource Campo}"
-                                 MaxLength="64"
+                                 IsReadOnly="True"
                                  Margin="0,0,0,10"/>
 
-                        <TextBlock Style="{StaticResource Etiqueta}">
-                            <Run Text="Correo electrónico"/><Run Text=" *" Foreground="#CF4059"/>
-                        </TextBlock>
+                        <TextBlock Text="Correo electrónico" Style="{StaticResource Etiqueta}"/>
                         <TextBox x:Name="TxtCorreo"
                                  Style="{StaticResource Campo}"
-                                 MaxLength="320"
+                                 IsReadOnly="True"
                                  Margin="0,0,0,10"/>
 
                         <TextBlock Text="Estado de la cuenta" Style="{StaticResource Etiqueta}"/>
@@ -553,8 +540,7 @@
                                 Margin="0,0,0,8"
                                 Click="CambiarEstado_Click"/>
 
-                        <Button x:Name="BtnRestablecer"
-                                Content="Restablecer contraseña"
+                        <Button Content="Restablecer contraseña"
                                 Style="{StaticResource Boton}"
                                 HorizontalAlignment="Left"
                                 Click="Restablecer_Click"/>

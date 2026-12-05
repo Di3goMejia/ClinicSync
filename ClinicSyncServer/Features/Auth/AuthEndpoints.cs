@@ -388,23 +388,6 @@ namespace ClinicSyncServer.Features.Auth
             .RequireAuthorization();
 
             // ==========================================
-            // MODIFICAR CORREO DE ACCESO DEL USUARIO AUTENTICADO
-            // ==========================================
-            app.MapPut("/api/auth/me/correo", async (
-                ClaimsPrincipal usuario,
-                ClinicSyncServer.Features.Auth.Requests.CambiarMiCorreoRequest req,
-                IUsuariosService usuarios,
-                CancellationToken ct) =>
-            {
-                if (!int.TryParse(usuario.FindFirstValue("sub"), out int idUsuario))
-                    return Results.Unauthorized();
-
-                await usuarios.CambiarMiCorreoAsync(idUsuario, req, ct);
-                return Results.NoContent();
-            })
-            .RequireAuthorization();
-
-            // ==========================================
             // FOTOGRAFÍA DEL PERFIL
             // ==========================================
 

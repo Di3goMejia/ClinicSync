@@ -294,10 +294,7 @@
 
                             <Image x:Name="ImgPerfil"
                                    Source="/Resources/ImagenesPerfil/perfil.png"
-                                   Stretch="UniformToFill"
-                                   HorizontalAlignment="Center"
-                                   VerticalAlignment="Center"
-                                   RenderOptions.BitmapScalingMode="HighQuality"/>
+                                   Stretch="UniformToFill"/>
                         </Border>
 
                     </Grid>

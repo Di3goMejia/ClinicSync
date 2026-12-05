@@ -53,9 +53,7 @@ public static class RolesEndpoints
             return Results.NoContent();
         })
         .WithName("ModificarRol")
-        .RequireAuthorization(
-            PermisosSeguridad.RolesModificar,
-            PermisosSeguridad.RolesModificarPermisos);
+        .RequireAuthorization(PermisosSeguridad.RolesModificar);
 
         roles.MapPatch("/{id:int}/estado", async (
             int id,

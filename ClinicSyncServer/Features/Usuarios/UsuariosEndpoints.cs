@@ -26,22 +26,16 @@ namespace ClinicSyncServer.Features.Usuarios
             usuarios.MapPost("/{id:int}/imagen", async (
                 int id,
                 IFormFile archivo,
-                ClaimsPrincipal usuario,
                 IUsuariosService svc,
                 CancellationToken ct) =>
             {
-                var puedeSubir = usuario.HasClaim(ClaimsPersonalizados.Permiso, PermisosSeguridad.UsuariosCrear)
-                    || usuario.HasClaim(ClaimsPersonalizados.Permiso, PermisosSeguridad.UsuariosModificar);
-                if (!puedeSubir)
-                    return Results.Forbid();
-
                 await svc.SubirImagenPerfilAsync(id, archivo, ct);
                 return Results.NoContent();
             })
             .Accepts<IFormFile>("multipart/form-data")
             .DisableAntiforgery()
             .WithName("SubirImagenPerfilUsuario")
-            .RequireAuthorization();
+            .RequireAuthorization(PermisosSeguridad.UsuariosCrear);
 
             // ENDPOINT LISTAR
             usuarios.MapGet("/", async (IUsuariosService svc) =>
@@ -109,40 +103,6 @@ namespace ClinicSyncServer.Features.Usuarios
                 return Results.NoContent();
             })
             .WithName("ModificarRolUsuario")
-            .RequireAuthorization(PermisosSeguridad.UsuariosModificar);
-
-            // ENDPOINT MODIFICAR NOMBRE DE USUARIO
-            usuarios.MapPatch("/{id:int}/nombre-usuario", async (
-                int id,
-                [FromBody] CambiarNombreUsuarioRequest req,
-                ClaimsPrincipal usuario,
-                IUsuariosService svc,
-                CancellationToken ct) =>
-            {
-                var idSolicitante = int.Parse(usuario.FindFirstValue("sub")!);
-                var solicitud = req with { IdUsuario = id };
-                await svc.CambiarNombreUsuarioAsync(solicitud, idSolicitante, ct);
-
-                return Results.NoContent();
-            })
-            .WithName("CambiarNombreUsuario")
-            .RequireAuthorization(PermisosSeguridad.UsuariosModificar);
-
-            // ENDPOINT MODIFICAR CORREO DE LOGIN
-            usuarios.MapPatch("/{id:int}/correo-login", async (
-                int id,
-                [FromBody] CambiarCorreoLoginRequest req,
-                ClaimsPrincipal usuario,
-                IUsuariosService svc,
-                CancellationToken ct) =>
-            {
-                var idSolicitante = int.Parse(usuario.FindFirstValue("sub")!);
-                var solicitud = req with { IdUsuario = id };
-                await svc.CambiarCorreoLoginAsync(solicitud, idSolicitante, ct);
-
-                return Results.NoContent();
-            })
-            .WithName("CambiarCorreoLogin")
             .RequireAuthorization(PermisosSeguridad.UsuariosModificar);
 
 

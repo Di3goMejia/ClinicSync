@@ -167,18 +167,11 @@
                             </EventTrigger>
                         </Grid.Triggers>
 
-                        <Border Width="95"
-                                Height="95"
-                                CornerRadius="48"
-                                Background="#D9DDDA"
-                                ClipToBounds="True">
-                            <Image x:Name="ImgPerfil"
-                                   Source="/Resources/ImagenesPerfil/perfil.png"
-                                   Stretch="UniformToFill"
-                                   HorizontalAlignment="Center"
-                                   VerticalAlignment="Center"
-                                   RenderOptions.BitmapScalingMode="HighQuality"/>
-                        </Border>
+                        <Image x:Name="ImgPerfil"
+                               Source="/Resources/ImagenesPerfil/perfil.png"
+                               Width="95"
+                               Height="95"
+                               Stretch="Uniform"/>
 
                         <Button x:Name="BtnEditarFoto"
                                 Style="{StaticResource BotonEditarFoto}"
@@ -383,60 +376,6 @@
                             <Button Grid.Column="1"
                                     Content="Cambiar"
                                     Click="CambiarPassword_Click"
-                                    Width="115"
-                                    Height="30"
-                                    HorizontalAlignment="Right"
-                                    Background="#2298A9"
-                                    Foreground="White"
-                                    FontSize="16"
-                                    FontWeight="Bold"
-                                    BorderThickness="0"
-                                    Cursor="Hand">
-
-                                <Button.Template>
-                                    <ControlTemplate TargetType="{x:Type Button}">
-
-                                        <Border
-                                            Background="{TemplateBinding Background}"
-                                            CornerRadius="12">
-
-                                            <ContentPresenter
-                                                HorizontalAlignment="Center"
-                                                VerticalAlignment="Center"/>
-
-                                        </Border>
-
-                                    </ControlTemplate>
-                                </Button.Template>
-
-                            </Button>
-
-                        </Grid>
-
-                        <!-- CAMBIAR CORREO DE ACCESO -->
-                        <Grid Margin="0,0,0,22">
-
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="135"/>
-                            </Grid.ColumnDefinitions>
-
-                            <StackPanel Grid.Column="0">
-
-                                <TextBlock Text="Correo de acceso"
-                                           Style="{StaticResource EtiquetaPerfil}"/>
-
-                                <TextBlock
-                                    Text="Actualiza tu correo para iniciar sesión y recibir notificaciones."
-                                    Foreground="#333333"
-                                    FontSize="12"
-                                    Margin="0,8,0,0"/>
-
-                            </StackPanel>
-
-                            <Button Grid.Column="1"
-                                    Content="Cambiar"
-                                    Click="CambiarCorreo_Click"
                                     Width="115"
                                     Height="30"
                                     HorizontalAlignment="Right"
