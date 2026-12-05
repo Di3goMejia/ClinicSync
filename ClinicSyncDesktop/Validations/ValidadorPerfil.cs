@@ -55,7 +55,6 @@ public sealed class ValidadorPerfil :
                 entrada.CorreoContacto.Trim()
         };
 
-        // IDENTIDAD
         resultado.Campo<string?>(
                 nameof(entrada.Identidad), entrada.Identidad)
             .Requerido("Ingresa una identidad.");
@@ -68,7 +67,6 @@ public sealed class ValidadorPerfil :
                 "Ingresa una identidad válida de 13 dígitos.");
         }
 
-        // NOMBRES Y APELLIDOS
         ValidarNombre(
             resultado,
             nameof(entrada.Nombres),
@@ -83,7 +81,6 @@ public sealed class ValidadorPerfil :
             "Ingresa tus apellidos.",
             "Ingresa apellidos válidos.");
 
-        // FECHA DE NACIMIENTO
         resultado.Campo<string?>(
                 nameof(entrada.TextoFechaNacimiento),
                 entrada.TextoFechaNacimiento)
@@ -104,15 +101,20 @@ public sealed class ValidadorPerfil :
         {
             resultado.FechaNacimiento = fecha.Date;
 
-            if (fecha.Year < 1900 || fecha.Date > DateTime.Today)
+            if (fecha.Year < 1900)
             {
                 resultado.RegistrarError(
                     nameof(entrada.TextoFechaNacimiento),
-                    "Ingresa una fecha de nacimiento válida.");
+                    "La fecha de nacimiento no puede ser anterior al año 1900.");
+            }
+            else if (fecha.Date > DateTime.Today.AddYears(-18))
+            {
+                resultado.RegistrarError(
+                    nameof(entrada.TextoFechaNacimiento),
+                    "Debes tener al menos 18 años.");
             }
         }
 
-        // SEXO
         if (entrada.Sexo is not ("F" or "M"))
         {
             resultado.RegistrarError(
@@ -156,11 +158,25 @@ public sealed class ValidadorPerfil :
         resultado.Campo<string?>(campo, valor)
             .Requerido(requerido);
 
-        if (!string.IsNullOrWhiteSpace(valor) &&
-            (valor.Length > 50 ||
-             !Regex.IsMatch(valor, PatronNombre)))
+        if (string.IsNullOrWhiteSpace(valor))
+            return;
+
+        if (valor.Length < 2 ||
+            valor.Length > 50 ||
+            !Regex.IsMatch(valor, PatronNombre))
         {
             resultado.RegistrarError(campo, invalido);
+            return;
+        }
+
+        if (Regex.IsMatch(
+            valor,
+            @"(\p{L})\1{2,}",
+            RegexOptions.IgnoreCase))
+        {
+            resultado.RegistrarError(
+                campo,
+                "No se permiten tres o más letras iguales consecutivas en el nombre o apellido.");
         }
     }
 

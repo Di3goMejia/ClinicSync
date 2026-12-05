@@ -38,7 +38,7 @@ public class ValidadorEgreso : IValidador<EntradaEgreso, ResultadoValidacionEgre
         {
             resultado.Campo(nameof(entrada.TextoMonto), normalizado)
                 .ValorPositivo("El monto debe ser mayor que cero.")
-                .ValorMaximo(99_999_999.99m, "El monto es demasiado grande.");
+                .ValorMaximo(5_000_000.00m, "El monto es demasiado grande.");
             resultado.Monto = normalizado;
         }
         return resultado;

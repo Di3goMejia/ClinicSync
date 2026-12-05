@@ -37,7 +37,6 @@ namespace ClinicSyncDesktop.Views
             this.paciente = paciente;
             estadoOriginal = paciente.Activo;
 
-            // CARGAR INFORMACIÓN DEL PACIENTE
             txtIdentidad.Text = paciente.Identidad;
             txtNombres.Text = paciente.Nombres;
             txtApellidos.Text = paciente.Apellidos;
@@ -48,23 +47,17 @@ namespace ClinicSyncDesktop.Views
             cmbSexo.SelectedIndex =
                 paciente.Sexo == "F" ? 1 : 2;
 
-            // CARGAR ESTADO
             chkActivo.IsChecked = paciente.Activo;
 
             txtEstado.Text = paciente.Activo
                 ? "Activo"
                 : "Inactivo";
 
-            // BLOQUEAR CAMPOS SI ESTÁ INACTIVO
             ConfigurarCampos();
 
-            // MOSTRAR AVISO SI ESTÁ INACTIVO
             ActualizarAvisoInactivo();
         }
 
-        // =====================================
-        // CONFIGURAR CAMPOS SEGÚN ESTADO
-        // =====================================
         private void ConfigurarCampos()
         {
             bool permitirEdicion = estadoOriginal;
@@ -77,13 +70,9 @@ namespace ClinicSyncDesktop.Views
 
             cmbSexo.IsEnabled = permitirEdicion;
 
-            // EL INTERRUPTOR SIEMPRE ESTÁ DISPONIBLE
             chkActivo.IsEnabled = true;
         }
 
-        // =====================================
-        // AVISO DE PACIENTE INACTIVO
-        // =====================================
         private void ActualizarAvisoInactivo()
         {
             if (chkActivo == null ||
@@ -113,9 +102,6 @@ namespace ClinicSyncDesktop.Views
             }
         }
 
-        // =====================================
-        // CAMBIAR ESTADO
-        // =====================================
         private void Estado_Changed(
             object sender,
             RoutedEventArgs e)
@@ -130,9 +116,6 @@ namespace ClinicSyncDesktop.Views
             ActualizarAvisoInactivo();
         }
 
-        // =====================================
-        // MOSTRAR ERROR
-        // =====================================
         private void MostrarError(string mensaje)
         {
             txtError.Text = mensaje;
@@ -141,9 +124,6 @@ namespace ClinicSyncDesktop.Views
                 Visibility.Visible;
         }
 
-        // =====================================
-        // LIMPIAR ERROR
-        // =====================================
         private void LimpiarError()
         {
             txtError.Text = "";
@@ -154,9 +134,7 @@ namespace ClinicSyncDesktop.Views
             ActualizarAvisoInactivo();
         }
 
-        // =====================================
-        // OBTENER FECHA
-        // =====================================
+
         private bool TryObtenerFecha(out DateTime fecha)
         {
             return DateTime.TryParseExact(
@@ -167,9 +145,6 @@ namespace ClinicSyncDesktop.Views
                 out fecha);
         }
 
-        // =====================================
-        // ESTABLECER FECHA
-        // =====================================
         private void EstablecerFecha(DateTime fecha)
         {
             actualizandoFecha = true;
@@ -187,9 +162,7 @@ namespace ClinicSyncDesktop.Views
             LimpiarError();
         }
 
-        // =====================================
-        // FORMATO DE FECHA
-        // =====================================
+
         private void Fecha_TextChanged(
             object sender,
             TextChangedEventArgs e)
@@ -234,9 +207,7 @@ namespace ClinicSyncDesktop.Views
             actualizandoFecha = false;
         }
 
-        // =====================================
-        // VALIDAR FECHA
-        // =====================================
+
         private void Fecha_LostFocus(
             object sender,
             RoutedEventArgs e)
@@ -296,7 +267,7 @@ namespace ClinicSyncDesktop.Views
                         new DateTime(1900, 1, 1),
 
                     DisplayDateEnd =
-                        DateTime.Today,
+                        DateTime.Today.AddYears(-1),
 
                     SelectionMode =
                         CalendarSelectionMode.SingleDate,
@@ -307,7 +278,7 @@ namespace ClinicSyncDesktop.Views
 
             if (TryObtenerFecha(out DateTime fecha) &&
                 fecha.Year >= 1900 &&
-                fecha.Date <= DateTime.Today)
+                fecha.Date <= DateTime.Today.AddYears(-1))
             {
                 calendario.DisplayDate = fecha;
                 calendario.SelectedDate = fecha;
@@ -367,9 +338,6 @@ namespace ClinicSyncDesktop.Views
             }
         }
 
-        // =====================================
-        // GUARDAR CAMBIOS
-        // =====================================
         private async void Guardar_Click(
             object sender,
             RoutedEventArgs e)
@@ -383,10 +351,6 @@ namespace ClinicSyncDesktop.Views
             bool nuevoEstado =
                 chkActivo.IsChecked == true;
 
-            // =================================
-            // PACIENTE ORIGINALMENTE INACTIVO
-            // SOLO PERMITIR REACTIVAR
-            // =================================
             if (!estadoOriginal)
             {
                 if (!nuevoEstado)

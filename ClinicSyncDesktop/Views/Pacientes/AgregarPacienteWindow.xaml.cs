@@ -20,7 +20,6 @@ namespace ClinicSyncDesktop.Views
             private set;
         }
 
-        // INDICA SI FALLÓ EL REGISTRO EN EL SERVIDOR
         public bool ErrorAlRegistrar { get; private set; } = false;
 
         public Func<string, bool>? IdentidadYaRegistrada
@@ -43,15 +42,12 @@ namespace ClinicSyncDesktop.Views
                 new DateTime(1900, 1, 1);
 
             dpNacimiento.DisplayDateEnd =
-                DateTime.Today;
+                DateTime.Today.AddYears(-1);
 
             txtPlaceholderFecha.Visibility =
                 Visibility.Visible;
         }
 
-        // =====================================
-        // ABRIR CALENDARIO
-        // =====================================
         private void Calendario_Click(
             object sender,
             RoutedEventArgs e)
@@ -73,7 +69,7 @@ namespace ClinicSyncDesktop.Views
                         new DateTime(1900, 1, 1),
 
                     DisplayDateEnd =
-                        DateTime.Today,
+                        DateTime.Today.AddYears(-1),
 
                     DisplayMode =
                         CalendarMode.Month,
@@ -376,9 +372,6 @@ namespace ClinicSyncDesktop.Views
             }
         }
 
-        // =====================================
-        // AGREGAR PACIENTE
-        // =====================================
         private async void Agregar_Click(
             object sender,
             RoutedEventArgs e)
@@ -386,7 +379,6 @@ namespace ClinicSyncDesktop.Views
             if (guardando)
                 return;
 
-            // REINICIAR EL ESTADO DEL ERROR
             ErrorAlRegistrar = false;
 
             LimpiarError();
@@ -423,12 +415,7 @@ namespace ClinicSyncDesktop.Views
 
             if (!resultadoValidacion.EsValido)
             {
-                string mensaje = string.Join(
-                    "\n",
-                    resultadoValidacion.Errores.Select(error => error.Mensaje)
-                );
-
-                MostrarError(mensaje);
+                MostrarError(resultadoValidacion.Errores.First().Mensaje);
                 return;
             }
 
