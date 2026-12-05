@@ -1,82 +1,10 @@
 ﻿using System.Globalization;
 using System.Numerics;
-using System.Text.RegularExpressions;
 
 namespace ClinicSyncDesktop.Validations;
 
 public static class ReglasExtensiones
 {
-    private const string PatronTelefonoE164 = @"^\+[1-9]\d{6,14}$";
-    private const string PatronTelefonoLocal = @"^[23789]\d{7}$";
-    // Municipios por departamento (01 a 18), según INE Honduras.
-    private static readonly int[] MunicipiosPorDepartamento =
-    [
-        0, 8, 10, 21, 23, 12, 16, 19, 28, 6, 17,
-        4, 19, 28, 16, 23, 28, 9, 11
-    ];
-
-    public static string NormalizarIdentidad(string? identidad) =>
-        string.IsNullOrWhiteSpace(identidad)
-            ? string.Empty
-            : Regex.Replace(identidad.Trim(), @"[ \-]", "");
-
-    public static bool EsIdentidadHondurenaValida(string? digitos)
-    {
-        if (string.IsNullOrWhiteSpace(digitos) ||
-            digitos.Length != 13 ||
-            !digitos.All(char.IsDigit) ||
-            digitos.Distinct().Count() == 1)
-        {
-            return false;
-        }
-
-        int departamento = int.Parse(digitos[..2]);
-        int municipio = int.Parse(digitos[2..4]);
-        int anio = int.Parse(digitos[4..8]);
-        int correlativo = int.Parse(digitos[8..13]);
-
-        return departamento is >= 1 and <= 18
-            && municipio >= 1 && municipio <= MunicipiosPorDepartamento[departamento]
-            && anio >= 1900 && anio <= DateTime.Today.Year
-            && correlativo >= 1;
-    }
-
-    public static string NormalizarTelefono(string? telefono)
-    {
-        if (string.IsNullOrWhiteSpace(telefono))
-            return string.Empty;
-
-        return Regex.Replace(telefono.Trim(), @"[\s\-()]", "");
-    }
-
-    public static bool EsTelefonoValido(string? telefono)
-    {
-        var normalizado = NormalizarTelefono(telefono);
-        return Regex.IsMatch(normalizado, PatronTelefonoE164) ||
-            Regex.IsMatch(normalizado, PatronTelefonoLocal);
-    }
-
-    public static bool EsPasswordSegura(string password) =>
-        password.Length >= 8 &&
-        password.Any(char.IsUpper) &&
-        password.Any(char.IsLower) &&
-        password.Any(char.IsDigit) &&
-        password.Any(c => !char.IsLetterOrDigit(c) && !char.IsWhiteSpace(c));
-
-    public static ReglaCampo<string?> IdentidadHondurena(
-        this ReglaCampo<string?> campo,
-        string mensaje)
-    {
-        if (string.IsNullOrWhiteSpace(campo.Valor))
-            return campo;
-
-        var valor = campo.Valor.Trim();
-        var digitos = NormalizarIdentidad(valor);
-        if (!Regex.IsMatch(valor, @"^[\d \-]+$") || !EsIdentidadHondurenaValida(digitos))
-            campo.AgregarError(mensaje);
-
-        return campo;
-    }
     public static ReglaCampo<string?> CorreoValido(
         this ReglaCampo<string?> campo,
         string mensaje)
@@ -103,7 +31,8 @@ public static class ReglasExtensiones
         this ReglaCampo<string?> campo,
         string mensaje)
     {
-        if (!string.IsNullOrWhiteSpace(campo.Valor) && !EsPasswordSegura(campo.Valor))
+        if (!string.IsNullOrWhiteSpace(campo.Valor) &&
+            (campo.Valor.Length < 8 || !campo.Valor.Any(char.IsLetter) || !campo.Valor.Any(char.IsDigit)))
             campo.AgregarError(mensaje);
         return campo;
     }

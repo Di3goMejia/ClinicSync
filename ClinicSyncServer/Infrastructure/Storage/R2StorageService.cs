@@ -30,8 +30,7 @@ namespace ClinicSyncServer.Infrastructure.Storage
                     InputStream = contenido,
                     ContentType = tipoContenido,
 
-                    // Cloudflare R2 no soporta el firmado de payloads de Amazon ni chunked streaming.
-                    UseChunkEncoding = false,
+                    // Cloudflare R2 no soporta el firmado de payloads de Amazon.
                     DisablePayloadSigning = true,
                     DisableDefaultChecksumValidation = true
                 },

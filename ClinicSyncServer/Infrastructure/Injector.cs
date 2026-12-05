@@ -43,9 +43,7 @@ namespace ClinicSyncServer.Infrastructure
                 {
                     ServiceURL = r2.Endpoint,
                     ForcePathStyle = true,
-                    AuthenticationRegion = "auto",
-                    RequestChecksumCalculation = Amazon.Runtime.RequestChecksumCalculation.WHEN_REQUIRED,
-                    ResponseChecksumValidation = Amazon.Runtime.ResponseChecksumValidation.WHEN_REQUIRED
+                    AuthenticationRegion = "auto"
                 });
             });
 

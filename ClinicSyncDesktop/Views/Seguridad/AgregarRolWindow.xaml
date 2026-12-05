@@ -246,7 +246,6 @@
                         <RowDefinition Height="Auto" />
                         <RowDefinition Height="Auto" />
                         <RowDefinition Height="*" />
-                        <RowDefinition Height="Auto" />
                     </Grid.RowDefinitions>
                     
                     <TextBlock Grid.Row="0" 
@@ -333,22 +332,6 @@
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
                     </ScrollViewer>
-
-                    <TextBlock x:Name="TxtSinPermisos"
-                               Grid.Row="2"
-                               Text="No se encontraron permisos que coincidan con la búsqueda."
-                               Foreground="#788481"
-                               FontSize="12"
-                               HorizontalAlignment="Center"
-                               VerticalAlignment="Center"
-                               Visibility="Collapsed"/>
-
-                    <TextBlock x:Name="TxtErrorPermisos"
-                               Grid.Row="3"
-                               Foreground="#B3261E"
-                               TextWrapping="Wrap"
-                                Margin="0,16,0,0"
-                               Visibility="Collapsed"/>
                 </Grid>
             </Grid>
 

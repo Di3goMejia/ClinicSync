@@ -52,17 +52,17 @@ public sealed class ValidadorPaciente : IValidador<EntradaPaciente, ResultadoVal
     {
         var resultado = new ResultadoValidacionPaciente
         {
-            IdentidadNormalizada = ReglasExtensiones.NormalizarIdentidad(entrada.Identidad),
+            IdentidadNormalizada = Regex.Replace(entrada.Identidad.Trim(), @"[ -]", ""),
             NombresNormalizados = NormalizarTexto(entrada.Nombres),
             ApellidosNormalizados = NormalizarTexto(entrada.Apellidos),
-            TelefonoNormalizado = ReglasExtensiones.NormalizarTelefono(entrada.Telefono)
+            TelefonoNormalizado = entrada.Telefono.Trim().Replace("-", "")
         };
 
         resultado.Campo<string?>(nameof(entrada.Identidad), entrada.Identidad)
             .Requerido("Ingresa una identidad.");
         if (!string.IsNullOrWhiteSpace(entrada.Identidad) &&
             (!Regex.IsMatch(entrada.Identidad.Trim(), PatronIdentidad) ||
-             !ReglasExtensiones.EsIdentidadHondurenaValida(resultado.IdentidadNormalizada)))
+             !EsIdentidadHondurenaValida(resultado.IdentidadNormalizada)))
             resultado.RegistrarError(nameof(entrada.Identidad),
                 "Ingresa una identidad hondureña válida (departamento, municipio y año).");
 
@@ -89,8 +89,8 @@ public sealed class ValidadorPaciente : IValidador<EntradaPaciente, ResultadoVal
         resultado.Campo<string?>(nameof(entrada.Telefono), entrada.Telefono)
             .Requerido("Ingresa un teléfono.");
         if (!string.IsNullOrWhiteSpace(entrada.Telefono) &&
-            !ReglasExtensiones.EsTelefonoValido(entrada.Telefono))
-            resultado.RegistrarError(nameof(entrada.Telefono), "Ingresa un teléfono local de 8 dígitos o un teléfono E.164 válido. Se permiten espacios, guiones y paréntesis.");
+            !Regex.IsMatch(entrada.Telefono.Trim(), PatronTelefono))
+            resultado.RegistrarError(nameof(entrada.Telefono), "Ingresa un teléfono hondureño válido de 8 dígitos.");
 
         return resultado;
     }

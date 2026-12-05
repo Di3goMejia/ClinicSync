@@ -120,28 +120,6 @@ namespace ClinicSyncDesktop.Data
                 "CAMBIO CONTRASEÑA - ClienteApi finalizó correctamente.");
         }
 
-        // CAMBIAR CORREO DE ACCESO DEL USUARIO AUTENTICADO
-        public static async Task CambiarMiCorreoAsync(string nuevoCorreo, string contrasenaActual)
-        {
-            if (string.IsNullOrWhiteSpace(nuevoCorreo))
-                throw new InvalidOperationException("Debe ingresar el nuevo correo.");
-
-            if (string.IsNullOrWhiteSpace(contrasenaActual))
-                throw new InvalidOperationException("Debe ingresar su contraseña actual.");
-
-            var datos = new
-            {
-                NuevoCorreo = nuevoCorreo.Trim(),
-                ContrasenaActual = contrasenaActual
-            };
-
-            using var respuesta = await PutAutenticadoAsync(
-                "api/auth/me/correo",
-                datos);
-
-            await VerificarRespuestaAsync(respuesta);
-        }
-
 
         private static HttpRequestMessage CrearSolicitudCambioContrasena<T>(
             T datos)
