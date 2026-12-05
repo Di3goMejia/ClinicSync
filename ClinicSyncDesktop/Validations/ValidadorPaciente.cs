@@ -79,8 +79,19 @@ public sealed class ValidadorPaciente : IValidador<EntradaPaciente, ResultadoVal
         else
         {
             resultado.FechaNacimiento = fecha.Date;
-            if (fecha.Year < 1900 || fecha.Date > DateTime.Today)
-                resultado.RegistrarError(nameof(entrada.TextoFechaNacimiento), "Ingresa una fecha de nacimiento válida.");
+
+            if (fecha.Year < 1900)
+            {
+                resultado.RegistrarError(
+                    nameof(entrada.TextoFechaNacimiento),
+                    "Ingresa una fecha de nacimiento válida.");
+            }
+            else if (fecha.Date > DateTime.Today.AddYears(-1))
+            {
+                resultado.RegistrarError(
+                    nameof(entrada.TextoFechaNacimiento),
+                    "El paciente debe tener al menos 1 año de edad.");
+            }
         }
 
         if (entrada.Sexo is not ("F" or "M"))
@@ -89,8 +100,12 @@ public sealed class ValidadorPaciente : IValidador<EntradaPaciente, ResultadoVal
         resultado.Campo<string?>(nameof(entrada.Telefono), entrada.Telefono)
             .Requerido("Ingresa un teléfono.");
         if (!string.IsNullOrWhiteSpace(entrada.Telefono) &&
-            !ReglasExtensiones.EsTelefonoValido(entrada.Telefono))
-            resultado.RegistrarError(nameof(entrada.Telefono), "Ingresa un teléfono local de 8 dígitos o un teléfono E.164 válido. Se permiten espacios, guiones y paréntesis.");
+            !Regex.IsMatch(entrada.Telefono.Trim(), PatronTelefono))
+        {
+            resultado.RegistrarError(
+                nameof(entrada.Telefono),
+                "Ingresa un teléfono hondureño válido de 8 dígitos.");
+        }
 
         return resultado;
     }
@@ -117,9 +132,13 @@ public sealed class ValidadorPaciente : IValidador<EntradaPaciente, ResultadoVal
             return;
         }
 
-        if (TieneLetrasRepetidas(valor))
-            resultado.RegistrarError(campo,
-                "No se permite repetir una sola letra para formar nombres o apellidos.");
+        if (TieneLetrasRepetidas(valor) ||
+            Regex.IsMatch(valor, @"(\p{L})\1{2,}", RegexOptions.IgnoreCase))
+        {
+            resultado.RegistrarError(
+                campo,
+                "No se permiten tres o más letras iguales consecutivas en el nombre o apellido.");
+        }
     }
 
     private static bool TieneLetrasRepetidas(string valor)

@@ -490,7 +490,7 @@
                                  Width="165"
                                  HorizontalAlignment="Left"
                                  Margin="0,5,0,0"
-                                  MaxLength="25"
+                                  MaxLength="9"
                                  Style="{StaticResource Campo}"/>
                     </StackPanel>
 

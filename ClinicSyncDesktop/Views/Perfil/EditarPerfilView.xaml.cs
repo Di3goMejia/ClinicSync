@@ -9,40 +9,34 @@ using System.Text.RegularExpressions;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media.Imaging;
+using System.Text.Json;
 
 namespace ClinicSyncDesktop.Views
 {
     public partial class EditarPerfilView : UserControl
     {
-        // DATOS DEL USUARIO AUTENTICADO
         private readonly PerfilActual perfil;
 
-        // IMAGEN SELECCIONADA
         private string? rutaImagenSeleccionada;
 
-        // CONTROL DE GUARDADO
         private bool guardando = false;
 
-        // CONTROL DE CARGA DE FOTOGRAFÍAS
         private int versionImagen = 0;
 
-        // FOTOGRAFÍA QUE YA EXISTE EN EL SERVIDOR
         private byte[]? fotografiaGuardada;
 
-        // Solo oculta la imagen durante esta edición, sin borrarla del servidor.
         private bool imagenOcultaTemporalmente = false;
 
-        // EVENTOS DE NAVEGACIÓN
         public event Action? Cancelado;
         public event Action? Guardado;
 
-        // ==========================================
-        // CONSTRUCTOR
-        // ==========================================
 
         public EditarPerfilView(PerfilActual perfilActual)
         {
             InitializeComponent();
+
+            DpFechaNacimiento.DisplayDateStart = new DateTime(1900, 1, 1);
+            DpFechaNacimiento.DisplayDateEnd = DateTime.Today.AddYears(-18);
 
             perfil = perfilActual;
 
@@ -52,10 +46,6 @@ namespace ClinicSyncDesktop.Views
 
             Loaded += EditarPerfilView_Loaded;
         }
-
-        // ==========================================
-        // CARGAR DATOS DEL PERFIL
-        // ==========================================
 
         private void CargarDatos()
         {
@@ -87,14 +77,12 @@ namespace ClinicSyncDesktop.Views
             TxtCorreo.Text =
                 perfil.CorreoContacto ?? "";
 
-            // FECHA DE NACIMIENTO
             if (perfil.FechaNacimiento != DateTime.MinValue)
             {
                 DpFechaNacimiento.SelectedDate =
                     perfil.FechaNacimiento;
             }
 
-            // SEXO
             if (perfil.Genero == "F")
             {
                 CmbSexo.SelectedIndex = 0;
@@ -104,15 +92,10 @@ namespace ClinicSyncDesktop.Views
                 CmbSexo.SelectedIndex = 1;
             }
 
-            // NO HAY IMAGEN NUEVA SELECCIONADA
             rutaImagenSeleccionada = null;
 
             BtnEliminarImagen.IsEnabled = false;
         }
-
-        // ==========================================
-        // CARGAR FOTOGRAFÍA GUARDADA
-        // ==========================================
 
         private async void EditarPerfilView_Loaded(object sender, RoutedEventArgs e)
         {
@@ -407,13 +390,6 @@ namespace ClinicSyncDesktop.Views
         }
 
 
-
-
-        // ==========================================
-        // GUARDAR CAMBIOS
-        // ==========================================
-
-
         private async void Guardar_Click(
             object sender,
             RoutedEventArgs e)
@@ -423,7 +399,6 @@ namespace ClinicSyncDesktop.Views
 
             guardando = true;
 
-            // BLOQUEAR BOTONES DURANTE GUARDADO
             BtnGuardar.IsEnabled = false;
             BtnElegirImagen.IsEnabled = false;
             BtnEliminarImagen.IsEnabled = false;
@@ -431,13 +406,11 @@ namespace ClinicSyncDesktop.Views
             TxtError.Visibility = Visibility.Collapsed;
 
             try
-            {
-                // OBTENER SEXO
+            {               
                 string sexo =
                     (CmbSexo.SelectedItem as ComboBoxItem)?
                         .Tag?.ToString() ?? "";
 
-                // DATOS PERSONALES
                 var datos = new
                 {
                     IdUsuario = (int?)null,
@@ -465,30 +438,24 @@ namespace ClinicSyncDesktop.Views
                         TxtCorreo.Text.Trim()
                 };
 
-                // ACTUALIZAR INFORMACIÓN EN LA API
                 using HttpResponseMessage respuesta =
                     await ClienteApi
                         .PutAutenticadoAsync(
                             "api/auth/me/datos",
                             datos);
 
-                // VERIFICAR RESPUESTA
                 if (!respuesta.IsSuccessStatusCode)
                 {
-                    string detalle =
-                        await respuesta.Content
-                            .ReadAsStringAsync();
+                    string contenido =
+                        await respuesta.Content.ReadAsStringAsync();
 
-                    MostrarError(
-                        "No se pudieron guardar los datos. " +
-                        detalle);
+                    string mensaje = ExtraerMensajeError(contenido);
+
+                    MostrarError(mensaje);
 
                     return;
                 }
 
-                // ==================================
-                // ELIMINAR FOTOGRAFÍA SI CORRESPONDE
-                // ==================================
 
                 if (imagenOcultaTemporalmente)
                 {
@@ -565,11 +532,6 @@ namespace ClinicSyncDesktop.Views
             }
         }
 
-
-        // ==========================================
-        // CANCELAR
-        // ==========================================
-
         private void Cancelar_Click(
             object sender,
             RoutedEventArgs e)
@@ -577,13 +539,42 @@ namespace ClinicSyncDesktop.Views
             if (guardando)
                 return;
 
-            // REGRESAR SIN GUARDAR
             Cancelado?.Invoke();
         }
 
-        // ==========================================
-        // MOSTRAR ERROR
-        // ==========================================
+        private static string ExtraerMensajeError(string contenido)
+        {
+            const string mensajePredeterminado =
+                "No se pudieron guardar los datos. Verifica la información e inténtalo nuevamente.";
+
+            if (string.IsNullOrWhiteSpace(contenido))
+                return mensajePredeterminado;
+
+            try
+            {
+                using JsonDocument documento = JsonDocument.Parse(contenido);
+
+                if (documento.RootElement.TryGetProperty(
+                    "detail", out JsonElement detalle) &&
+                    detalle.ValueKind == JsonValueKind.String)
+                {
+                    return detalle.GetString() ?? mensajePredeterminado;
+                }
+
+                if (documento.RootElement.TryGetProperty(
+                    "message", out JsonElement mensaje) &&
+                    mensaje.ValueKind == JsonValueKind.String)
+                {
+                    return mensaje.GetString() ?? mensajePredeterminado;
+                }
+            }
+            catch (JsonException)
+            {
+                
+            }
+
+            return mensajePredeterminado;
+        }
 
         private void MostrarError(string mensaje)
         {

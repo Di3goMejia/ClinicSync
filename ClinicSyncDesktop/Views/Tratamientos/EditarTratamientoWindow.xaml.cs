@@ -21,7 +21,6 @@ namespace ClinicSyncDesktop.Views
 
         private bool _guardando;
 
-        // Estado guardado del tratamiento al abrir la ventana.
         private bool _estadoInicialActivo;
 
         public bool ErrorAlGuardar { get; private set; }
@@ -169,8 +168,8 @@ namespace ClinicSyncDesktop.Views
             DialogResult = false;
         }
 
-        // VALIDAR FORMULARIO
-        private bool ValidarFormulario(out decimal precio)
+
+        private bool ValidarFormulario(out decimal precio,out string nombreNormalizado)
         {
             var entrada = new EntradaTratamiento(
                 Nombre: TxtNombre.Text.Trim(),
@@ -180,17 +179,23 @@ namespace ClinicSyncDesktop.Views
 
             var resultado = _validador.Validar(entrada);
 
-            if (!HelperValidacion.AplicarResultado(resultado, _controles, MostrarError, OcultarError))
+            if (!HelperValidacion.AplicarResultado(
+                resultado,
+                _controles,
+                MostrarError,
+                OcultarError))
             {
                 precio = 0m;
+                nombreNormalizado = string.Empty;
                 return false;
             }
 
             precio = resultado.PrecioNormalizado;
+            nombreNormalizado = resultado.NombreNormalizado;
+
             return true;
         }
 
-        // GUARDAR CAMBIOS
         private async void BtnGuardar_Click(
             object sender,
             RoutedEventArgs e)
@@ -202,19 +207,18 @@ namespace ClinicSyncDesktop.Views
 
             bool activo = ChkActivo.IsChecked == true;
 
-            // Por defecto, conservar los datos originales.
             string nombre = _tratamiento.Nombre;
             string descripcion = _tratamiento.Descripcion ?? "";
             decimal precio = _tratamiento.Precio;
 
-            // Solo permitir modificar datos si el tratamiento estaba
-            // habilitado al abrir la ventana.
             if (_estadoInicialActivo)
             {
-                if (!ValidarFormulario(out precio))
+                if (!ValidarFormulario(out precio,out string nombreNormalizado))
+                {
                     return;
+                }
 
-                nombre = TxtNombre.Text.Trim();
+                nombre = nombreNormalizado;
                 descripcion = TxtDescripcion.Text.Trim();
             }
 

@@ -452,7 +452,8 @@
 
                                 <TextBox x:Name="TxtTelefono"
                                          Style="{StaticResource CampoPerfil}"
-                                         Margin="0,6,0,0"/>
+                                         Margin="0,6,0,0"
+                                         MaxLength="9"/>
                             </StackPanel>
 
                             <!-- CORREO -->

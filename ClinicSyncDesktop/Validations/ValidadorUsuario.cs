@@ -14,6 +14,8 @@ public class ValidadorUsuario : IValidador<EntradaUsuario, ResultadoValidacion>
 {
     private const string PatronNombre = @"^[\p{L}]+(?: [\p{L}]+)*$";
     private const string PatronNombreUsuario = @"^[\p{L}0-9_.\-]+$";
+    private const string PatronTelefono =
+    @"^[23789]\d{7}$|^[23789]\d{3}-\d{4}$";
 
     public const int AnioNacimientoMinimo = 1900;
     public const int EdadMinima = 18;
@@ -144,11 +146,23 @@ public class ValidadorUsuario : IValidador<EntradaUsuario, ResultadoValidacion>
         if (string.IsNullOrWhiteSpace(normalizado))
             return;
 
-        if (normalizado.Length < 2 || normalizado.Length > 50 || !Regex.IsMatch(normalizado, PatronNombre))
+        if (normalizado.Length < 2 ||
+            normalizado.Length > 50 ||
+            !Regex.IsMatch(normalizado, PatronNombre))
+        {
             resultado.RegistrarError(campo, mensajeInvalido);
+        }
+        else if (Regex.IsMatch(
+            normalizado,
+            @"(\p{L})\1{2,}",
+            RegexOptions.IgnoreCase))
+        {
+            resultado.RegistrarError(
+                campo,
+                "No se permiten tres o más letras iguales consecutivas en el nombre.");
+        }
     }
-
-    private static void ValidarTelefono(string? telefono, ResultadoValidacion resultado)
+    private static void ValidarTelefono(string? telefono,ResultadoValidacion resultado)
     {
         resultado.Campo<string?>(nameof(EntradaUsuario.Telefono), telefono)
             .Requerido("Ingresa el teléfono.");
@@ -156,15 +170,15 @@ public class ValidadorUsuario : IValidador<EntradaUsuario, ResultadoValidacion>
         if (string.IsNullOrWhiteSpace(telefono))
             return;
 
-        if (!ReglasExtensiones.EsTelefonoValido(telefono))
+        if (!Regex.IsMatch(telefono.Trim(), PatronTelefono))
         {
             resultado.RegistrarError(
                 nameof(EntradaUsuario.Telefono),
-                "Ingresa un teléfono local de 8 dígitos o un teléfono E.164 válido. Se permiten espacios, guiones y paréntesis.");
+                "Ingresa un teléfono hondureño válido de 8 dígitos.");
         }
     }
 
-    private static void ValidarFecha(DateTime fecha, ResultadoValidacion resultado)
+    private static void ValidarFecha(DateTime fecha,ResultadoValidacion resultado)
     {
         var fechaSolo = fecha.Date;
         var hoy = DateTime.Today;
@@ -185,13 +199,14 @@ public class ValidadorUsuario : IValidador<EntradaUsuario, ResultadoValidacion>
             return;
         }
 
-        if (fechaSolo.Year >= hoy.Year || fechaSolo > hoy.AddYears(-EdadMinima))
+        if (fechaSolo > hoy.AddYears(-EdadMinima))
         {
             resultado.RegistrarError(
                 nameof(EntradaUsuario.TextoFechaNacimiento),
-                $"El usuario debe ser mayor de {EdadMinima} años.");
+                $"El usuario debe tener al menos {EdadMinima} años.");
         }
     }
+
 
     private static void ValidarCredenciales(EntradaUsuario entrada, ResultadoValidacion resultado)
     {
