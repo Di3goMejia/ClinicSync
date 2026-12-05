@@ -6,11 +6,10 @@ using ClinicSyncServer.Features.Usuarios.Requests;
 using ClinicSyncServer.Features.Usuarios.Responses;
 using ClinicSyncServer.Features.Auth;
 using ClinicSyncServer.Features.Auth.Data;
-using Microsoft.Data.SqlClient;
-using System.Data;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.RegularExpressions;
+using ClinicSyncServer.Features.Auth.Requests;
 
 namespace ClinicSyncServer.Features.Usuarios
 {
@@ -145,7 +144,7 @@ namespace ClinicSyncServer.Features.Usuarios
 
         public async Task CambiarMiCorreoAsync(
             int idUsuario,
-            ClinicSyncServer.Features.Auth.Requests.CambiarMiCorreoRequest req,
+            CambiarMiCorreoRequest req,
             CancellationToken ct = default)
         {
             await VerificarUsuarioAsync(idUsuario, req.ContrasenaActual, ct);
@@ -200,7 +199,6 @@ namespace ClinicSyncServer.Features.Usuarios
                 await almacen.EliminarAsync(clave, CancellationToken.None);
                 throw;
             }
-
         }
 
         public async Task<ContenidoAlmacenado?> ObtenerImagenPerfilAsync(int idUsuario, CancellationToken ct = default)
