@@ -137,6 +137,35 @@ namespace ClinicSyncDesktop.Views
         }
 
         // ==========================================
+        // CAMBIAR CORREO DE ACCESO
+        // ==========================================
+
+        private async void CambiarCorreo_Click(
+            object sender,
+            RoutedEventArgs e)
+        {
+            var ventana = new CambiarCorreoWindow
+            {
+                Owner = Window.GetWindow(this)
+            };
+
+            if (ventana.ShowDialog() == true)
+            {
+                MostrarNotificacion(
+                    "Se cambió el correo de acceso.",
+                    true);
+
+                await CargarPerfilAsync();
+            }
+            else if (!string.IsNullOrWhiteSpace(ventana.ErrorCambio))
+            {
+                MostrarNotificacion(
+                    "Error al cambiar el correo: " + ventana.ErrorCambio,
+                    false);
+            }
+        }
+
+        // ==========================================
         // ACTIVAR / DESACTIVAR AUTENTICACIÓN 2FA
         // ==========================================
 
@@ -293,6 +322,11 @@ namespace ClinicSyncDesktop.Views
         private async void PerfilView_Loaded(
             object sender,
             RoutedEventArgs e)
+        {
+            await CargarPerfilAsync();
+        }
+
+        private async Task CargarPerfilAsync()
         {
             if (cargandoPerfil)
                 return;

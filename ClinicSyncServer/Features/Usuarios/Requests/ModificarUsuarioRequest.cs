@@ -22,7 +22,6 @@ namespace ClinicSyncServer.Features.Usuarios.Requests
         char? Genero,
 
         [property: Required(ErrorMessage = "El teléfono es obligatorio.")]
-        [property: Phone(ErrorMessage = "El formato de télefono es inválido.")]
         string Telefono,
 
         [property: EmailAddress(ErrorMessage = "El formato del correo de contacto es inválido.")]

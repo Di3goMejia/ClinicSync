@@ -45,14 +45,21 @@ namespace ClinicSyncServer.Features.Auth
 
             var u = await credenciales.ObtenerParaLoginAsync(identificador);
 
-            if (u is null || u.Estado != "ACTIVO" || u.ClaveHash is null)
+            if (u is null || u.ClaveHash is null)
             {
                 hasher.Comparar(req.Password, hasher.HashFicticio);
                 throw new NoAutorizadoException(MensajeGenerico);
             }
 
             if (!hasher.Comparar(req.Password, u.ClaveHash))
+                throw new NoAutorizadoException(MensajeGenerico);
+
+            if (!string.Equals(u.Estado, "ACTIVO", StringComparison.OrdinalIgnoreCase))
             {
+                if (string.Equals(u.Estado, "DESACTIVADO", StringComparison.OrdinalIgnoreCase) ||
+                    string.Equals(u.Estado, "INACTIVO", StringComparison.OrdinalIgnoreCase))
+                    throw new NoAutorizadoException("La cuenta está desactivada.");
+
                 throw new NoAutorizadoException(MensajeGenerico);
             }
 
@@ -314,9 +321,13 @@ namespace ClinicSyncServer.Features.Auth
 
         private static void ValidarPolitica(string password)
         {
-            if (password.Length < MinLongitudPassword || !password.Any(char.IsDigit) || !password.Any(char.IsLetter))
+            if (password.Length < MinLongitudPassword ||
+                !password.Any(char.IsUpper) ||
+                !password.Any(char.IsLower) ||
+                !password.Any(char.IsDigit) ||
+                !password.Any(c => !char.IsLetterOrDigit(c) && !char.IsWhiteSpace(c)))
                 throw new ReglaNegocioException(
-                    $"La contraseña debe tener al menos {MinLongitudPassword} caracteres, con letras y números.",
+                    $"La contraseña debe tener al menos {MinLongitudPassword} caracteres, una mayúscula, una minúscula, un número y un símbolo especial.",
                     CodigoPolitica);
         }
 
