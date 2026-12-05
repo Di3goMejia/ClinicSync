@@ -1,6 +1,7 @@
 
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Data.SqlClient;
+using PermisosSeguridad = ClinicSyncServer.Common.Seguridad.Permisos;
 using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
@@ -119,7 +120,8 @@ namespace ClinicSyncServer.Features.Pacientes
                 var pacientes = await service.ListarAsync(ct);
 
                 return Results.Ok(pacientes);
-            });
+            })
+            .RequireAuthorization(PermisosSeguridad.PacientesLeer);
 
             grupo.MapPost("/", async (
                 [FromBody] RegistrarPacienteRequest p,
@@ -156,7 +158,8 @@ namespace ClinicSyncServer.Features.Pacientes
                             "Ya existe un paciente con esta identidad."
                     });
                 }
-            });
+            })
+            .RequireAuthorization(PermisosSeguridad.PacientesCrear);
 
             grupo.MapPut("/{idPaciente:int}", async (
                 int idPaciente,
@@ -212,7 +215,8 @@ namespace ClinicSyncServer.Features.Pacientes
                             "El paciente no existe o está inactivo."
                     });
                 }
-            });
+            })
+            .RequireAuthorization(PermisosSeguridad.PacientesModificar);
 
             grupo.MapPatch("/{idPaciente:int}/estado",
                 async (
@@ -237,8 +241,9 @@ namespace ClinicSyncServer.Features.Pacientes
                         {
                             Mensaje = "El paciente no existe."
                         });
-                    }
-                });
+                }
+            })
+            .RequireAuthorization(PermisosSeguridad.PacientesEstado);
         }
     }
 }

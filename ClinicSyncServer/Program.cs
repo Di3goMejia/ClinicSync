@@ -17,12 +17,54 @@ using ClinicSyncServer.Infrastructure.Auth;
 using ClinicSyncServer.Features.Agenda;
 using ClinicSyncServer.Features.Notificaciones;
 using Microsoft.AspNetCore.Localization;
+using Microsoft.AspNetCore.RateLimiting;
 using System.Globalization;
+using System.Threading.RateLimiting;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddAntiforgery();
-// TEMPORAL: crear contraseña para usuario de prueba
+
+// Limita el consumo por dirección IP para proteger la instancia y la base de datos.
+builder.Services.AddRateLimiter(opciones =>
+{
+    opciones.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    opciones.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(context =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            ObtenerClaveCliente(context),
+            _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = 120,
+                Window = TimeSpan.FromMinutes(1),
+                QueueLimit = 0,
+                AutoReplenishment = true
+            }));
+
+    opciones.AddPolicy("auth", context =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            $"auth:{ObtenerClaveCliente(context)}",
+            _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = 10,
+                Window = TimeSpan.FromMinutes(1),
+                QueueLimit = 0,
+                AutoReplenishment = true
+            }));
+
+    opciones.OnRejected = async (context, cancellationToken) =>
+    {
+        context.HttpContext.Response.Headers.RetryAfter = "60";
+        await Results.Json(
+            new
+            {
+                title = "Límite de solicitudes excedido.",
+                status = StatusCodes.Status429TooManyRequests,
+                detail = "Espere un momento antes de volver a intentarlo."
+            },
+            statusCode: StatusCodes.Status429TooManyRequests)
+            .ExecuteAsync(context.HttpContext);
+    };
+});
 
 /* Servicios */
 
@@ -82,6 +124,7 @@ app.UseRequestLocalization(new RequestLocalizationOptions
 });
 
 app.UseHttpsRedirection();
+app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
 app.UseAntiforgery();
@@ -100,4 +143,7 @@ app.MapEgresosModule();
 app.MapAgendaModule();
 app.MapNotificacionesEndpoints();
 app.Run();
+
+static string ObtenerClaveCliente(HttpContext context) =>
+    context.Connection.RemoteIpAddress?.ToString() ?? "unknown";
 
