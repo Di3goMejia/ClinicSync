@@ -248,7 +248,7 @@
                                             Width="2.1*"/>
 
                         <DataGridTextColumn Header="Precio base"
-                                            Binding="{Binding Precio, StringFormat={}{0:N2}}"
+                                            Binding="{Binding Precio, StringFormat={}{0:F2}}"
                                             ElementStyle="{StaticResource TextoCentrado}"
                                             Width="1.3*"/>
 

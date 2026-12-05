@@ -213,6 +213,64 @@ public static class ReglasExtensiones
         return campo;
     }
 
+    public static ReglaCampo<string?> NombreTratamientoValido(
+    this ReglaCampo<string?> campo,
+    string mensaje)
+    {
+        if (string.IsNullOrWhiteSpace(campo.Valor))
+            return campo;
+
+        string nombre = campo.Valor.Trim();
+
+        if (!nombre.Any(char.IsLetter))
+        {
+            campo.AgregarError(mensaje);
+            return campo;
+        }
+
+        bool contienePalabraRepetida = nombre
+            .Split(' ', StringSplitOptions.RemoveEmptyEntries)
+            .Any(palabra =>
+                palabra.Length >= 2 &&
+                palabra.All(c => char.ToUpperInvariant(c) ==
+                                 char.ToUpperInvariant(palabra[0])));
+
+        if (contienePalabraRepetida)
+            campo.AgregarError(mensaje);
+
+        return campo;
+    }
+
+
+    public static ReglaCampo<string?> NombreMaterialValido(
+        this ReglaCampo<string?> campo,
+        string mensaje)
+    {
+        if (string.IsNullOrWhiteSpace(campo.Valor))
+            return campo;
+
+        string nombre = campo.Valor.Trim();
+
+        if (!nombre.Any(char.IsLetter))
+        {
+            campo.AgregarError(mensaje);
+            return campo;
+        }
+
+        bool contienePalabrasRepetidas = nombre
+            .Split(' ', StringSplitOptions.RemoveEmptyEntries)
+            .Any(palabra =>
+                palabra.Length >= 2 &&
+                palabra.All(c => char.ToUpperInvariant(c) ==
+                                 char.ToUpperInvariant(palabra[0])));
+
+        if (contienePalabrasRepetidas)
+            campo.AgregarError(mensaje);
+
+        return campo;
+    }
+
+
     public static ReglaCampo<string?> DecimalValido(
         this ReglaCampo<string?> campo,
         out decimal valor,

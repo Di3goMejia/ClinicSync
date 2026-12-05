@@ -370,6 +370,16 @@
                        TextWrapping="Wrap"
                        Margin="12,6"
                        Visibility="Collapsed"/>
+
+            <StackPanel x:Name="PanelAvisos"
+            Grid.Row="0"
+            Grid.RowSpan="3"
+            HorizontalAlignment="Right"
+            VerticalAlignment="Bottom"
+            Margin="0,0,0,20"
+            Panel.ZIndex="10"/>
         </Grid>
+
+        
     </Border>
 </UserControl>

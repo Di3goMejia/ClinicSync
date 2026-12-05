@@ -102,6 +102,8 @@ namespace ClinicSyncDesktop.Views
         {
             PanelAvisos.Children.Clear();
 
+            PanelAvisos.Visibility = Visibility.Visible;
+
             AvisoNotificacion aviso =
                 new AvisoNotificacion(mensaje, exitoso);
 
@@ -129,6 +131,7 @@ namespace ClinicSyncDesktop.Views
                     MessageBoxImage.Error);
             }
         }
+
         private async Task CargarPacientesAsync()
         {
             if (cargandoPacientes)
@@ -168,6 +171,7 @@ namespace ClinicSyncDesktop.Views
             }
         }
 
+
         private static string NormalizarBusqueda(string texto)
         {
             var letras = texto.Normalize(NormalizationForm.FormD)
@@ -202,6 +206,7 @@ namespace ClinicSyncDesktop.Views
         {
             vistaPacientes?.Refresh();
         }
+
         private async void btnAgregar_Click(
             object sender,
             RoutedEventArgs e)
@@ -221,22 +226,17 @@ namespace ClinicSyncDesktop.Views
 
             if (resultado == true)
             {
+                MostrarAviso("Paciente agregado exitosamente.", true);
+
                 try
                 {
                     await CargarPacientesAsync();
-
-                    MostrarAviso(
-                        "Paciente registrado exitosamente.",
-                        true);
                 }
                 catch (Exception ex)
                 {
-                    MostrarAviso(
-                        "Paciente guardado, pero no se pudo actualizar la tabla.",
-                        false);
-
                     MessageBox.Show(
-                        ex.Message,
+                        "El paciente se agregó, pero no se pudo actualizar la lista. " +
+                        "Vuelve a entrar al módulo para cargar los datos.\n\n" + ex.Message,
                         "ClinicSync",
                         MessageBoxButton.OK,
                         MessageBoxImage.Warning);
@@ -249,6 +249,7 @@ namespace ClinicSyncDesktop.Views
                     false);
             }
         }
+
         private async void Estado_Click(
             object sender,
             RoutedEventArgs e)
@@ -293,6 +294,7 @@ namespace ClinicSyncDesktop.Views
                 cambiandoEstado = false;
             }
         }
+
         private void Expediente_Click(
             object sender,
             RoutedEventArgs e)
@@ -318,6 +320,7 @@ namespace ClinicSyncDesktop.Views
                     new EditarPacienteWindow(paciente);
 
                 ventana.Owner = Window.GetWindow(this);
+
                 ventana.IdentidadYaRegistrada = identidad =>
                     pacientes.Any(p =>
                         p.IdPaciente != paciente.IdPaciente &&
@@ -332,6 +335,7 @@ namespace ClinicSyncDesktop.Views
                     try
                     {
                         await CargarPacientesAsync();
+
                         MostrarAviso(
                             "Paciente actualizado exitosamente.",
                             true);
@@ -357,5 +361,6 @@ namespace ClinicSyncDesktop.Views
                 }
             }
         }
+
     }
 }

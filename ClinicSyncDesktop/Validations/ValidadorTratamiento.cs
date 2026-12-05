@@ -16,7 +16,8 @@ public class ValidadorTratamiento : IValidador<EntradaTratamiento, ResultadoVali
         // NOMBRE
         resultado.Campo<string?>(nameof(entrada.Nombre), entrada.Nombre)
             .Requerido("El nombre es obligatorio.")
-            .LongitudMaxima(100, "El nombre no puede superar los 100 caracteres.");
+            .LongitudMaxima(100, "El nombre no puede superar los 100 caracteres.")
+            .NombreTratamientoValido("Ingresa un nombre válido para el tratamiento.");
 
         // PRECIO
         resultado.Campo<string?>(nameof(entrada.TextoPrecio), entrada.TextoPrecio)
