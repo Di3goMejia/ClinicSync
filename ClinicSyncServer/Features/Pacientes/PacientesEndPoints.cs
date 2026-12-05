@@ -1,4 +1,4 @@
-﻿
+
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Data.SqlClient;
 using System.Linq;
@@ -81,7 +81,8 @@ namespace ClinicSyncServer.Features.Pacientes
             return Regex.IsMatch(
                     identidad ?? "",
                     @"^[0-9]{4}-[0-9]{4}-[0-9]{5}$")
-                && EsIdentidadHondurenaValida(identidad.Replace("-", ""))
+                && ClinicSyncServer.Common.ValidacionIdentidad.SonDigitosValidos(
+                    ClinicSyncServer.Common.ValidacionIdentidad.Normalizar(identidad))
                 && !string.IsNullOrWhiteSpace(nombres)
                 && nombres.Count(char.IsLetter) >= 2
                 && nombres.Length <= 50

@@ -163,6 +163,42 @@ namespace ClinicSyncServer.Features.Usuarios.Data
             }
         }
 
+        public async Task CambiarNombreUsuarioAsync(CambiarNombreUsuarioRequest req)
+        {
+            await using SqlConnection db = factory.Crear();
+            await db.OpenAsync();
+
+            try
+            {
+                await db.ExecuteAsync(
+                    "api.usp_Usuarios_CambiarNombreUsuario",
+                    new { req.IdUsuario, NombreUsuario = req.NuevoNombreUsuario },
+                    commandType: CommandType.StoredProcedure);
+            }
+            catch (SqlException ex) when (SqlErrorTranslator.EsTraducible(ex))
+            {
+                throw SqlErrorTranslator.Traducir(ex);
+            }
+        }
+
+        public async Task CambiarCorreoLoginAsync(CambiarCorreoLoginRequest req)
+        {
+            await using SqlConnection db = factory.Crear();
+            await db.OpenAsync();
+
+            try
+            {
+                await db.ExecuteAsync(
+                    "api.usp_Usuarios_CambiarCorreoLogin",
+                    new { req.IdUsuario, CorreoLogin = req.NuevoCorreo },
+                    commandType: CommandType.StoredProcedure);
+            }
+            catch (SqlException ex) when (SqlErrorTranslator.EsTraducible(ex))
+            {
+                throw SqlErrorTranslator.Traducir(ex);
+            }
+        }
+
         public async Task CambiarImagenPerfilAsync(int idUsuario, string clave, CancellationToken ct = default)
         {
             await using var db = factory.Crear();

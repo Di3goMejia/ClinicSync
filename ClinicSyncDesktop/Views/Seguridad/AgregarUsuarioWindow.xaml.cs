@@ -33,7 +33,7 @@ public partial class AgregarUsuarioWindow : Window
             [nameof(EntradaUsuario.Nombres)] = TxtNombres,
             [nameof(EntradaUsuario.Apellidos)] = TxtApellidos,
             [nameof(EntradaUsuario.Telefono)] = TxtTelefono,
-            [nameof(EntradaUsuario.FechaNacimiento)] = DpFechaNacimiento,
+            [nameof(EntradaUsuario.TextoFechaNacimiento)] = TxtFechaNacimiento,
             [nameof(EntradaUsuario.Genero)] = CmbGenero,
             [nameof(EntradaUsuario.Rol)] = CmbRol,
             [nameof(EntradaUsuario.NombreUsuario)] = TxtNombreUsuario,
@@ -44,7 +44,7 @@ public partial class AgregarUsuarioWindow : Window
         TxtNombres.TextChanged += (_, _) => LimpiarError();
         TxtApellidos.TextChanged += (_, _) => LimpiarError();
         TxtTelefono.TextChanged += (_, _) => LimpiarError();
-        DpFechaNacimiento.SelectedDateChanged += (_, _) => LimpiarError();
+        TxtFechaNacimiento.TextChanged += (_, _) => LimpiarError();
         CmbGenero.SelectionChanged += (_, _) => LimpiarError();
         CmbRol.SelectionChanged += (_, _) => LimpiarError();
         TxtNombreUsuario.TextChanged += (_, _) => LimpiarError();
@@ -111,9 +111,17 @@ public partial class AgregarUsuarioWindow : Window
             var genero = ((ComboBoxItem)CmbGenero.SelectedItem).Tag.ToString()![0];
             var rol = (Rol)CmbRol.SelectedItem;
             var creado = await _usuariosService.CrearAsync(
-                TxtIdentidad.Text.Trim(), TxtNombres.Text.Trim(), TxtApellidos.Text.Trim(),
-                DateOnly.FromDateTime(DpFechaNacimiento.SelectedDate!.Value), genero, TxtTelefono.Text.Trim(), rol.IdRol,
-                TxtNombreUsuario.Text.Trim(), TxtCorreo.Text.Trim());
+                ValidadorUsuario.NormalizarIdentidad(TxtIdentidad.Text),
+                ValidadorUsuario.NormalizarTexto(TxtNombres.Text),
+                ValidadorUsuario.NormalizarTexto(TxtApellidos.Text),
+                DateOnly.FromDateTime(ValidadorUsuario.TryParseFechaNacimiento(TxtFechaNacimiento.Text, out var fecha)
+                    ? fecha
+                    : throw new InvalidOperationException("La fecha de nacimiento no es válida.")),
+                genero,
+                ValidadorUsuario.NormalizarTelefono(TxtTelefono.Text),
+                rol.IdRol,
+                TxtNombreUsuario.Text.Trim(),
+                TxtCorreo.Text.Trim());
 
             if (!string.IsNullOrWhiteSpace(_rutaImagen))
                 await _usuariosService.SubirImagenPerfilAsync(creado.IdUsuario, _rutaImagen);
@@ -144,7 +152,7 @@ public partial class AgregarUsuarioWindow : Window
 
     private EntradaUsuario CrearEntrada() => new(
         TxtIdentidad.Text.Trim(), TxtNombres.Text.Trim(), TxtApellidos.Text.Trim(),
-        TxtTelefono.Text.Trim(), DpFechaNacimiento.SelectedDate, CmbGenero.SelectedItem,
+        TxtTelefono.Text.Trim(), TxtFechaNacimiento.Text.Trim(), CmbGenero.SelectedItem,
         CmbRol.SelectedItem, TxtNombreUsuario.Text.Trim(), TxtCorreo.Text.Trim());
 
     private void SeleccionarImagen_Click(object sender, RoutedEventArgs e)
@@ -158,15 +166,22 @@ public partial class AgregarUsuarioWindow : Window
         if (dialogo.ShowDialog() != true)
             return;
 
-        if (new FileInfo(dialogo.FileName).Length > 5 * 1024 * 1024)
+        var errorImagen = ValidadorUsuario.ValidarImagenArchivo(dialogo.FileName);
+        if (errorImagen is not null)
         {
-            MostrarError("La imagen no puede superar los 5 MB.");
+            MostrarError(errorImagen);
             return;
         }
 
+        LimpiarError();
         TxtImagen.Text = dialogo.FileName;
         _rutaImagen = dialogo.FileName;
-        ((Image)FindName("ImgPerfil")).Source = new BitmapImage(new Uri(dialogo.FileName));
+        var imagen = new BitmapImage();
+        imagen.BeginInit();
+        imagen.CacheOption = BitmapCacheOption.OnLoad;
+        imagen.UriSource = new Uri(dialogo.FileName);
+        imagen.EndInit();
+        ((Image)FindName("ImgPerfil")).Source = imagen;
         BtnQuitarImagen.Visibility = Visibility.Visible;
     }
 
@@ -184,7 +199,7 @@ public partial class AgregarUsuarioWindow : Window
             !string.IsNullOrWhiteSpace(TxtNombres.Text) ||
             !string.IsNullOrWhiteSpace(TxtApellidos.Text) ||
             !string.IsNullOrWhiteSpace(TxtTelefono.Text) ||
-            DpFechaNacimiento.SelectedDate.HasValue ||
+            !string.IsNullOrWhiteSpace(TxtFechaNacimiento.Text) ||
             !string.IsNullOrWhiteSpace(TxtNombreUsuario.Text) ||
             !string.IsNullOrWhiteSpace(TxtCorreo.Text);
 
