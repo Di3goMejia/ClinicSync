@@ -1,5 +1,8 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.Data.SqlClient;
+using System.Linq;
+using System.Text;
 using System.Text.RegularExpressions;
 
 namespace ClinicSyncServer.Features.Pacientes
@@ -51,6 +54,22 @@ namespace ClinicSyncServer.Features.Pacientes
                    anio >= 1900 && anio <= DateTime.Today.Year;
         }
 
+        private static bool TieneLetrasRepetidas(string valor)
+        {
+            string texto = Regex.Replace(
+                valor.Normalize(NormalizationForm.FormD),
+                @"\p{Mn}", string.Empty).ToUpperInvariant();
+
+            string soloLetras = Regex.Replace(texto, @"[ '\-]", string.Empty);
+            if (soloLetras.Length >= 2 &&
+                soloLetras.All(c => c == soloLetras[0]))
+                return true;
+
+            return Regex.Split(texto, @"[ '\-]+")
+                .Any(palabra => palabra.Length >= 3 &&
+                               palabra.All(c => c == palabra[0]));
+        }
+
         private static bool DatosValidos(
             string identidad,
             string nombres,
@@ -64,15 +83,19 @@ namespace ClinicSyncServer.Features.Pacientes
                     @"^[0-9]{4}-[0-9]{4}-[0-9]{5}$")
                 && EsIdentidadHondurenaValida(identidad.Replace("-", ""))
                 && !string.IsNullOrWhiteSpace(nombres)
+                && nombres.Count(char.IsLetter) >= 2
                 && nombres.Length <= 50
                 && Regex.IsMatch(
                     nombres,
                     @"^[\p{L}]+(?:[ '\-][\p{L}]+)*$")
+                && !TieneLetrasRepetidas(nombres)
                 && !string.IsNullOrWhiteSpace(apellidos)
+                && apellidos.Count(char.IsLetter) >= 2
                 && apellidos.Length <= 50
                 && Regex.IsMatch(
                     apellidos,
                     @"^[\p{L}]+(?:[ '\-][\p{L}]+)*$")
+                && !TieneLetrasRepetidas(apellidos)
                 && fechaNacimiento.Date >= new DateTime(1900, 1, 1)
                 && fechaNacimiento.Date <= DateTime.Today
                 && (genero == "M" || genero == "F")

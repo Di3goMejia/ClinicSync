@@ -421,6 +421,17 @@ namespace ClinicSyncDesktop.Views
                 new EntradaPaciente(identidadTexto, nombres, apellidos,
                     txtFechaNacimiento.Text, sexoSeleccionado, telefonoTexto));
 
+            if (!resultadoValidacion.EsValido)
+            {
+                string mensaje = string.Join(
+                    "\n",
+                    resultadoValidacion.Errores.Select(error => error.Mensaje)
+                );
+
+                MostrarError(mensaje);
+                return;
+            }
+
             if (!HelperValidacion.AplicarResultado(
                 resultadoValidacion,
                 new Dictionary<string, Control>
@@ -519,10 +530,23 @@ namespace ClinicSyncDesktop.Views
                 {
                     ErrorAlRegistrar = true;
 
-                    MostrarError(
-                        "No se pudo guardar el paciente. " +
-                        "Código del servidor: " +
-                        (int)respuesta.StatusCode);
+                    string detalle = await respuesta.Content.ReadAsStringAsync();
+
+                    if (respuesta.StatusCode == HttpStatusCode.BadRequest)
+                    {
+                        MostrarError(
+                            "No se pudo registrar el paciente. " +
+                            "Verifica que los datos ingresados sean válidos."
+                        );
+                    }
+                    else
+                    {
+                        MostrarError(
+                            "No se pudo guardar el paciente. " +
+                            "Código del servidor: " +
+                            (int)respuesta.StatusCode
+                        );
+                    }
 
                     return;
                 }

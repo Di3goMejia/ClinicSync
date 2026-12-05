@@ -1,4 +1,6 @@
 using System.Globalization;
+using System.Linq;
+using System.Text;
 using System.Text.RegularExpressions;
 
 namespace ClinicSyncDesktop.Validations;
@@ -26,7 +28,6 @@ public sealed class ValidadorPaciente : IValidador<EntradaPaciente, ResultadoVal
     private const string PatronIdentidad = @"^([0-9]{13}|[0-9]{4}-[0-9]{4}-[0-9]{5})$";
     private const string PatronTelefono = @"^([23789][0-9]{7}|[23789][0-9]{3}-[0-9]{4})$";
 
-    // Municipios por departamento (01 a 18), según INE Honduras.
     private static readonly int[] MunicipiosPorDepartamento =
     {
         0, 8, 10, 21, 23, 12, 16, 19, 28, 6, 17,
@@ -98,9 +99,44 @@ public sealed class ValidadorPaciente : IValidador<EntradaPaciente, ResultadoVal
         string valor, string requerido, string invalido)
     {
         resultado.Campo<string?>(campo, valor).Requerido(requerido);
-        if (!string.IsNullOrWhiteSpace(valor) &&
-            (valor.Length > 50 || !Regex.IsMatch(valor, PatronNombre)))
+        if (string.IsNullOrWhiteSpace(valor))
+            return;
+
+        if (valor.Count(char.IsLetter) < 2)
+        {
+            resultado.RegistrarError(campo,
+                campo == nameof(EntradaPaciente.Nombres)
+                    ? "Los nombres deben contener al menos 2 letras."
+                    : "Los apellidos deben contener al menos 2 letras.");
+            return;
+        }
+
+        if (valor.Length > 50 || !Regex.IsMatch(valor, PatronNombre))
+        {
             resultado.RegistrarError(campo, invalido);
+            return;
+        }
+
+        if (TieneLetrasRepetidas(valor))
+            resultado.RegistrarError(campo,
+                "No se permite repetir una sola letra para formar nombres o apellidos.");
+    }
+
+    private static bool TieneLetrasRepetidas(string valor)
+    {
+        string texto = Regex.Replace(
+            valor.Normalize(NormalizationForm.FormD),
+            @"\p{Mn}", string.Empty).ToUpperInvariant();
+
+        string soloLetras = Regex.Replace(texto, @"[ '\-]", string.Empty);
+
+        if (soloLetras.Length >= 2 &&
+            soloLetras.All(c => c == soloLetras[0]))
+            return true;
+
+        return Regex.Split(texto, @"[ '\-]+")
+            .Any(palabra => palabra.Length >= 3 &&
+                           palabra.All(c => c == palabra[0]));
     }
 
     private static string NormalizarTexto(string valor) =>
