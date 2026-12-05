@@ -66,7 +66,8 @@ public partial class EditarRolWindow : Window
             
             PanelProtegido.Visibility = _rolProtegido ? Visibility.Visible : Visibility.Collapsed;
             ChkActivo.IsEnabled = !_rolProtegido;
-            PanelListaPermisos.IsEnabled = !_rolProtegido;
+            TxtNombre.IsReadOnly = _rolProtegido;
+            TxtDescripcion.IsReadOnly = _rolProtegido;
 
             CmbRolBase.ItemsSource = (await _rolesService.ListarAsync(activo: true))
                 .Where(r => _rol is null || r.IdRol != _rol.IdRol)
@@ -84,8 +85,13 @@ public partial class EditarRolWindow : Window
                     permiso.Codigo,
                     permiso.Modulo,
                     permiso.Nombre,
-                    permisosAsignados.Contains(permiso.Codigo)));
+                    permisosAsignados.Contains(permiso.Codigo),
+                    !_rolProtegido,
+                    permiso.Requiere));
             }
+
+            foreach (var permiso in _permisos.Where(p => p.Seleccionado).ToList())
+                PermisoGrupoDesktop.AplicarDependencias(_permisos, permiso);
             
             CmbModulo.ItemsSource = new[] { "Todos" }.Concat(_permisos.Select(p => p.Modulo).Distinct().Order()).ToList();
             CmbModulo.SelectedIndex = 0;
@@ -99,12 +105,14 @@ public partial class EditarRolWindow : Window
 
     private void Info_Click(object sender, RoutedEventArgs e) 
     { 
+        LimpiarError();
         PanelInfo.Visibility = Visibility.Visible; 
         PanelPermisos.Visibility = Visibility.Collapsed; 
     }
     
     private void Permisos_Click(object sender, RoutedEventArgs e) 
     { 
+        LimpiarError();
         PanelInfo.Visibility = Visibility.Collapsed; 
         PanelPermisos.Visibility = Visibility.Visible; 
         TxtMensajePermisos.Text = $"Selecciona los permisos que desea asignar al rol {Nombre}"; 
@@ -120,12 +128,17 @@ public partial class EditarRolWindow : Window
         var permisosFiltrados = _permisos.Where(p =>
             (string.IsNullOrEmpty(texto) ||
              p.Nombre.Contains(texto, StringComparison.OrdinalIgnoreCase) ||
-             p.Codigo.Contains(texto, StringComparison.OrdinalIgnoreCase)) &&
+             p.Codigo.Contains(texto, StringComparison.OrdinalIgnoreCase) ||
+             p.Modulo.Contains(texto, StringComparison.OrdinalIgnoreCase)) &&
             (modulo is null || modulo == "Todos" || p.Modulo == modulo));
 
         _gruposVisibles.Clear();
         foreach (var grupo in permisosFiltrados.GroupBy(p => p.Modulo).OrderBy(g => g.Key))
-            _gruposVisibles.Add(new PermisoGrupoDesktop(grupo.Key, grupo));
+            _gruposVisibles.Add(new PermisoGrupoDesktop(grupo.Key, grupo, !_rolProtegido));
+
+        TxtSinPermisos.Visibility = _permisos.Count > 0 && _gruposVisibles.Count == 0
+            ? Visibility.Visible
+            : Visibility.Collapsed;
     }
 
     private void GrupoSeleccionado_Click(object sender, RoutedEventArgs e)
@@ -135,9 +148,13 @@ public partial class EditarRolWindow : Window
 
         var seleccionar = checkBox.IsChecked == true;
         foreach (var permiso in grupo.Permisos)
+        {
             permiso.Seleccionado = seleccionar;
+            PermisoGrupoDesktop.AplicarDependencias(_permisos, permiso);
+        }
 
-        grupo.ActualizarEstado();
+        foreach (var visible in _gruposVisibles)
+            visible.ActualizarEstado();
         ListaPermisos.Items.Refresh();
         e.Handled = true;
     }
@@ -149,7 +166,8 @@ public partial class EditarRolWindow : Window
 
         if (sender is CheckBox { DataContext: PermisoFilaDesktop permiso })
         {
-            foreach (var grupo in _gruposVisibles.Where(g => g.Permisos.Contains(permiso)))
+            PermisoGrupoDesktop.AplicarDependencias(_permisos, permiso);
+            foreach (var grupo in _gruposVisibles)
                 grupo.ActualizarEstado();
 
             ListaPermisos.Items.Refresh();
@@ -174,6 +192,12 @@ public partial class EditarRolWindow : Window
         if (!HelperValidacion.AplicarResultado(resultado, _controles, MostrarError, LimpiarError))
             return;
 
+        if (!_rolProtegido && Permisos.Count == 0)
+        {
+            MostrarError("Debes seleccionar al menos un permiso para el rol.");
+            return;
+        }
+
         DialogResult = true; 
     }
     private void MostrarError(string mensaje) { TxtError.Text = mensaje; TxtError.Visibility = Visibility.Visible; }
@@ -196,36 +220,5 @@ public partial class EditarRolWindow : Window
     private void Encabezado_MouseLeftButtonDown(object sender, MouseButtonEventArgs e) {
         if (e.LeftButton == MouseButtonState.Pressed) 
             DragMove(); 
-    }
-}
-
-public sealed class PermisoFilaDesktop(
-    string codigo, string modulo, string nombre, bool seleccionado = false)
-{
-    public string Codigo { get; } = codigo;
-    public string Modulo { get; } = modulo;
-    public string Nombre { get; } = nombre;
-    public bool Seleccionado { get; set; } = seleccionado;
-}
-
-public sealed class PermisoGrupoDesktop
-{
-    public PermisoGrupoDesktop(string nombre, IEnumerable<PermisoFilaDesktop> permisos)
-    {
-        Nombre = nombre;
-        Permisos = [.. permisos];
-        ActualizarEstado();
-    }
-
-    public string Nombre { get; }
-    public IReadOnlyList<PermisoFilaDesktop> Permisos { get; }
-    public bool EstaExpandido { get; set; } = true;
-    public bool? TodosSeleccionados { get; private set; }
-
-    public void ActualizarEstado()
-    {
-        TodosSeleccionados = Permisos.Count > 0 && Permisos.All(p => p.Seleccionado)
-            ? true
-            : Permisos.Any(p => p.Seleccionado) ? null : false;
     }
 }

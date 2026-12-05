@@ -24,44 +24,22 @@ public sealed class ValidadorPaciente : IValidador<EntradaPaciente, ResultadoVal
 {
     private const string PatronNombre = @"^[\p{L}]+(?:[ '\-][\p{L}]+)*$";
     private const string PatronIdentidad = @"^([0-9]{13}|[0-9]{4}-[0-9]{4}-[0-9]{5})$";
-    private const string PatronTelefono = @"^([23789][0-9]{7}|[23789][0-9]{3}-[0-9]{4})$";
-
-    // Municipios por departamento (01 a 18), según INE Honduras.
-    private static readonly int[] MunicipiosPorDepartamento =
-    {
-        0, 8, 10, 21, 23, 12, 16, 19, 28, 6, 17,
-        4, 19, 28, 16, 23, 28, 9, 11
-    };
-
-    private static bool EsIdentidadHondurenaValida(string digitos)
-    {
-        if (!Regex.IsMatch(digitos, @"^[0-9]{13}$"))
-            return false;
-
-        int departamento = int.Parse(digitos.Substring(0, 2));
-        int municipio = int.Parse(digitos.Substring(2, 2));
-        int anio = int.Parse(digitos.Substring(4, 4));
-
-        return departamento >= 1 && departamento <= 18 &&
-               municipio >= 1 && municipio <= MunicipiosPorDepartamento[departamento] &&
-               anio >= 1900 && anio <= DateTime.Today.Year;
-    }
 
     public ResultadoValidacionPaciente Validar(EntradaPaciente entrada)
     {
         var resultado = new ResultadoValidacionPaciente
         {
-            IdentidadNormalizada = Regex.Replace(entrada.Identidad.Trim(), @"[ -]", ""),
+            IdentidadNormalizada = ReglasExtensiones.NormalizarIdentidad(entrada.Identidad),
             NombresNormalizados = NormalizarTexto(entrada.Nombres),
             ApellidosNormalizados = NormalizarTexto(entrada.Apellidos),
-            TelefonoNormalizado = entrada.Telefono.Trim().Replace("-", "")
+            TelefonoNormalizado = ReglasExtensiones.NormalizarTelefono(entrada.Telefono)
         };
 
         resultado.Campo<string?>(nameof(entrada.Identidad), entrada.Identidad)
             .Requerido("Ingresa una identidad.");
         if (!string.IsNullOrWhiteSpace(entrada.Identidad) &&
             (!Regex.IsMatch(entrada.Identidad.Trim(), PatronIdentidad) ||
-             !EsIdentidadHondurenaValida(resultado.IdentidadNormalizada)))
+             !ReglasExtensiones.EsIdentidadHondurenaValida(resultado.IdentidadNormalizada)))
             resultado.RegistrarError(nameof(entrada.Identidad),
                 "Ingresa una identidad hondureña válida (departamento, municipio y año).");
 
@@ -88,8 +66,8 @@ public sealed class ValidadorPaciente : IValidador<EntradaPaciente, ResultadoVal
         resultado.Campo<string?>(nameof(entrada.Telefono), entrada.Telefono)
             .Requerido("Ingresa un teléfono.");
         if (!string.IsNullOrWhiteSpace(entrada.Telefono) &&
-            !Regex.IsMatch(entrada.Telefono.Trim(), PatronTelefono))
-            resultado.RegistrarError(nameof(entrada.Telefono), "Ingresa un teléfono hondureño válido de 8 dígitos.");
+            !ReglasExtensiones.EsTelefonoValido(entrada.Telefono))
+            resultado.RegistrarError(nameof(entrada.Telefono), "Ingresa un teléfono local de 8 dígitos o un teléfono E.164 válido. Se permiten espacios, guiones y paréntesis.");
 
         return resultado;
     }

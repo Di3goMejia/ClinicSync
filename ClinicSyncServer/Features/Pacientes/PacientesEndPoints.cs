@@ -31,26 +31,6 @@ namespace ClinicSyncServer.Features.Pacientes
 
     public static class PacientesEndpoints
     {
-        private static readonly int[] MunicipiosPorDepartamento =
-        {
-            0, 8, 10, 21, 23, 12, 16, 19, 28, 6, 17,
-            4, 19, 28, 16, 23, 28, 9, 11
-        };
-
-        private static bool EsIdentidadHondurenaValida(string digitos)
-        {
-            if (!Regex.IsMatch(digitos, @"^[0-9]{13}$"))
-                return false;
-
-            int departamento = int.Parse(digitos.Substring(0, 2));
-            int municipio = int.Parse(digitos.Substring(2, 2));
-            int anio = int.Parse(digitos.Substring(4, 4));
-
-            return departamento >= 1 && departamento <= 18 &&
-                   municipio >= 1 && municipio <= MunicipiosPorDepartamento[departamento] &&
-                   anio >= 1900 && anio <= DateTime.Today.Year;
-        }
-
         private static bool DatosValidos(
             string identidad,
             string nombres,
@@ -62,7 +42,8 @@ namespace ClinicSyncServer.Features.Pacientes
             return Regex.IsMatch(
                     identidad ?? "",
                     @"^[0-9]{4}-[0-9]{4}-[0-9]{5}$")
-                && EsIdentidadHondurenaValida(identidad.Replace("-", ""))
+                && ClinicSyncServer.Common.ValidacionIdentidad.SonDigitosValidos(
+                    ClinicSyncServer.Common.ValidacionIdentidad.Normalizar(identidad))
                 && !string.IsNullOrWhiteSpace(nombres)
                 && nombres.Length <= 50
                 && Regex.IsMatch(

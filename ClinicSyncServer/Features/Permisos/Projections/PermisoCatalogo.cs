@@ -6,4 +6,7 @@ public sealed record PermisoCatalogo(
     string Nombre, 
     string Codigo, 
     string Descripcion
-);
+)
+{
+    public IReadOnlyList<string> Requiere { get; init; } = [];
+}
