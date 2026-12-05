@@ -65,11 +65,56 @@ namespace ClinicSyncDesktop.Data
 
     public static class ClienteApi
     {
+        private const string VariableUrlApi = "CLINICSYNC_API_URL";
+
         private static readonly HttpClient cliente = new()
         {
-            BaseAddress = new Uri("http://localhost:5227/"),
+            BaseAddress = ObtenerUrlApi(),
             Timeout = TimeSpan.FromSeconds(60)
         };
+
+        public static Uri UrlApi => cliente.BaseAddress!;
+
+        private static Uri ObtenerUrlApi()
+        {
+            string? valor = Environment.GetEnvironmentVariable(VariableUrlApi)
+                ?? LeerUrlDesdeConfiguracion();
+
+            if (string.IsNullOrWhiteSpace(valor))
+            {
+                throw new InvalidOperationException(
+                    "No está configurada la URL base de ClinicSyncServer. " +
+                    $"Defínala en appsettings.json o mediante {VariableUrlApi}.");
+            }
+
+            if (!Uri.TryCreate(valor.Trim(), UriKind.Absolute, out var url) ||
+                (url.Scheme != Uri.UriSchemeHttp && url.Scheme != Uri.UriSchemeHttps))
+            {
+                throw new InvalidOperationException(
+                    $"La variable de entorno {VariableUrlApi} debe contener una URL HTTP o HTTPS válida.");
+            }
+
+            return new Uri(url.AbsoluteUri.EndsWith('/')
+                ? url.AbsoluteUri
+                : url.AbsoluteUri + "/");
+        }
+
+        private static string? LeerUrlDesdeConfiguracion()
+        {
+            string ruta = Path.Combine(
+                AppContext.BaseDirectory,
+                "appsettings.json");
+
+            if (!File.Exists(ruta))
+                return null;
+
+            using var documento = JsonDocument.Parse(File.ReadAllText(ruta));
+
+            return documento.RootElement
+                .GetProperty("Api")
+                .GetProperty("BaseUrl")
+                .GetString();
+        }
 
         // CAMBIAR CONTRASEÑA DEL USUARIO AUTENTICADO
         public static async Task CambiarMiContrasenaAsync(
