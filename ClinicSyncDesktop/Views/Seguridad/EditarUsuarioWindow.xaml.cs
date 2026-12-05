@@ -34,9 +34,11 @@ public partial class EditarUsuarioWindow : Window
         TxtNombres.TextChanged += (_, _) => LimpiarError();
         TxtApellidos.TextChanged += (_, _) => LimpiarError();
         TxtTelefono.TextChanged += (_, _) => LimpiarError();
-        DpFechaNacimiento.SelectedDateChanged += (_, _) => LimpiarError();
+        TxtFechaNacimiento.TextChanged += (_, _) => LimpiarError();
         CmbGenero.SelectionChanged += (_, _) => LimpiarError();
         CmbRol.SelectionChanged += (_, _) => LimpiarError();
+        TxtNombreUsuario.TextChanged += (_, _) => LimpiarError();
+        TxtCorreo.TextChanged += (_, _) => LimpiarError();
 
         Loaded += async (_, _) =>
         {
@@ -67,12 +69,15 @@ public partial class EditarUsuarioWindow : Window
         TxtIdentidad.Text = _original.Identidad;
         TxtNombres.Text = _original.Nombres;
         TxtApellidos.Text = _original.Apellidos;
-        DpFechaNacimiento.SelectedDate = _original.FechaNacimiento.ToDateTime(TimeOnly.MinValue);
+        TxtFechaNacimiento.Text = _original.FechaNacimiento.ToString("yyyy/MM/dd");
         TxtTelefono.Text = _original.Telefono;
         TxtNombreUsuario.Text = _original.NombreUsuario;
         TxtCorreo.Text = _original.CorreoLogin;
         TxtEstado.Text = _original.Estado;
-        BtnReenviar.Visibility = _original.Estado.Equals("PENDIENTE", StringComparison.OrdinalIgnoreCase) ? Visibility.Visible : Visibility.Collapsed;
+        bool pendiente = _original.Estado.Equals("PENDIENTE", StringComparison.OrdinalIgnoreCase);
+        BtnReenviar.Visibility = pendiente ? Visibility.Visible : Visibility.Collapsed;
+        BtnCambiarEstado.Visibility = pendiente ? Visibility.Collapsed : Visibility.Visible;
+        BtnRestablecer.Visibility = pendiente ? Visibility.Collapsed : Visibility.Visible;
         bool inactivo = _original.Estado.Equals("INACTIVO", StringComparison.OrdinalIgnoreCase)
             || _original.Estado.Equals("DESACTIVADO", StringComparison.OrdinalIgnoreCase);
         BtnCambiarEstado.Content = inactivo ? "Reactivar usuario" : "Desactivar usuario";
@@ -81,12 +86,14 @@ public partial class EditarUsuarioWindow : Window
 
     private void Datos_Click(object sender, RoutedEventArgs e)
     {
+        LimpiarError();
         PanelDatos.Visibility = Visibility.Visible;
         PanelCuenta.Visibility = Visibility.Collapsed;
     }
 
     private void Cuenta_Click(object sender, RoutedEventArgs e)
     {
+        LimpiarError();
         PanelDatos.Visibility = Visibility.Collapsed;
         PanelCuenta.Visibility = Visibility.Visible;
     }
@@ -100,27 +107,50 @@ public partial class EditarUsuarioWindow : Window
     private bool Validar()
     {
         LimpiarError();
-        var resultado = new ValidadorUsuario().ValidarDatosPersonales(new EntradaUsuario(
+        var resultado = new ValidadorUsuario().Validar(new EntradaUsuario(
             TxtIdentidad.Text.Trim(), TxtNombres.Text.Trim(), TxtApellidos.Text.Trim(),
-            TxtTelefono.Text.Trim(), DpFechaNacimiento.SelectedDate,
-            CmbGenero.SelectedItem, CmbRol.SelectedItem, "válido", "valido@clinic.local"));
-        if (!HelperValidacion.AplicarResultado(resultado,
-            new Dictionary<string, Control>
-            {
-                [nameof(EntradaUsuario.Identidad)] = TxtIdentidad,
-                [nameof(EntradaUsuario.Nombres)] = TxtNombres,
-                [nameof(EntradaUsuario.Apellidos)] = TxtApellidos,
-                [nameof(EntradaUsuario.Telefono)] = TxtTelefono,
-                [nameof(EntradaUsuario.FechaNacimiento)] = DpFechaNacimiento,
-                [nameof(EntradaUsuario.Genero)] = CmbGenero,
-                [nameof(EntradaUsuario.Rol)] = CmbRol
-            }, mensaje => Error(mensaje, TxtIdentidad), LimpiarError))
-            return false;
-        return true;
+            TxtTelefono.Text.Trim(), TxtFechaNacimiento.Text.Trim(),
+            CmbGenero.SelectedItem, CmbRol.SelectedItem,
+            TxtNombreUsuario.Text.Trim(), TxtCorreo.Text.Trim()));
+
+        var controles = new Dictionary<string, Control>
+        {
+            [nameof(EntradaUsuario.Identidad)] = TxtIdentidad,
+            [nameof(EntradaUsuario.Nombres)] = TxtNombres,
+            [nameof(EntradaUsuario.Apellidos)] = TxtApellidos,
+            [nameof(EntradaUsuario.Telefono)] = TxtTelefono,
+            [nameof(EntradaUsuario.TextoFechaNacimiento)] = TxtFechaNacimiento,
+            [nameof(EntradaUsuario.Genero)] = CmbGenero,
+            [nameof(EntradaUsuario.Rol)] = CmbRol,
+            [nameof(EntradaUsuario.NombreUsuario)] = TxtNombreUsuario,
+            [nameof(EntradaUsuario.Correo)] = TxtCorreo
+        };
+
+        var primerError = resultado.Errores.FirstOrDefault();
+        var campoError = primerError is not null && controles.TryGetValue(primerError.Campo, out var control)
+            ? control
+            : TxtIdentidad;
+
+        return HelperValidacion.AplicarResultado(
+            resultado,
+            controles,
+            mensaje => Error(mensaje, campoError),
+            LimpiarError);
     }
 
     private bool Error(string mensaje, UIElement campo)
     {
+        if (campo == TxtNombreUsuario || campo == TxtCorreo)
+        {
+            PanelDatos.Visibility = Visibility.Collapsed;
+            PanelCuenta.Visibility = Visibility.Visible;
+        }
+        else
+        {
+            PanelDatos.Visibility = Visibility.Visible;
+            PanelCuenta.Visibility = Visibility.Collapsed;
+        }
+
         TxtError.Foreground = new SolidColorBrush(System.Windows.Media.Color.FromRgb(0xB3, 0x26, 0x1E));
         TxtError.Text = mensaje;
         TxtError.Visibility = Visibility.Visible;
@@ -138,20 +168,41 @@ public partial class EditarUsuarioWindow : Window
         {
             _guardando = true;
 
+            var nuevoUsuario = TxtNombreUsuario.Text.Trim();
+            var nuevoCorreo = TxtCorreo.Text.Trim();
+            bool cambioUsuario = !string.Equals(_original.NombreUsuario, nuevoUsuario, StringComparison.OrdinalIgnoreCase);
+            bool cambioCorreo = !string.Equals(_original.CorreoLogin, nuevoCorreo, StringComparison.OrdinalIgnoreCase);
+
+            string? passwordAdmin = null;
+            if (cambioCorreo)
+            {
+                passwordAdmin = SolicitarPassword("Confirma el cambio de correo de acceso ingresando tu contraseña:");
+                if (passwordAdmin is null)
+                    return;
+            }
+
             await _usuarios.ModificarAsync(_original.IdUsuario, new
             {
-                identidad = TxtIdentidad.Text.Trim(),
-                nombres = TxtNombres.Text.Trim(),
-                apellidos = TxtApellidos.Text.Trim(),
-                fechaNacimiento = DateOnly.FromDateTime(DpFechaNacimiento.SelectedDate!.Value),
+                identidad = ValidadorUsuario.NormalizarIdentidad(TxtIdentidad.Text),
+                nombres = ValidadorUsuario.NormalizarTexto(TxtNombres.Text),
+                apellidos = ValidadorUsuario.NormalizarTexto(TxtApellidos.Text),
+                fechaNacimiento = DateOnly.FromDateTime(ValidadorUsuario.TryParseFechaNacimiento(TxtFechaNacimiento.Text, out var fecha)
+                    ? fecha
+                    : throw new InvalidOperationException("La fecha de nacimiento no es válida.")),
                 genero = ((ComboBoxItem)CmbGenero.SelectedItem).Tag.ToString()![0],
-                telefono = TxtTelefono.Text.Trim(),
+                telefono = ValidadorUsuario.NormalizarTelefono(TxtTelefono.Text),
                 correoContacto = _original.CorreoContacto
             });
 
             var rol = (Rol)CmbRol.SelectedItem;
             if (_original.IdRol != rol.IdRol)
                 await _usuarios.ModificarRolAsync(_original.IdUsuario, rol.IdRol);
+
+            if (cambioUsuario)
+                await _usuarios.CambiarNombreUsuarioAsync(_original.IdUsuario, nuevoUsuario);
+
+            if (cambioCorreo && passwordAdmin is not null)
+                await _usuarios.CambiarCorreoLoginAsync(_original.IdUsuario, nuevoCorreo, passwordAdmin);
 
             DialogResult = true;
         }
@@ -173,13 +224,17 @@ public partial class EditarUsuarioWindow : Window
     {
         var dialogo = new OpenFileDialog { Filter = "Imágenes (*.jpg;*.jpeg;*.png)|*.jpg;*.jpeg;*.png" };
         if (dialogo.ShowDialog() != true) return;
-        if (new FileInfo(dialogo.FileName).Length > 5 * 1024 * 1024)
+
+        var errorImagen = ValidadorUsuario.ValidarImagenArchivo(dialogo.FileName);
+        if (errorImagen is not null)
         {
             TxtError.Foreground = new SolidColorBrush(System.Windows.Media.Color.FromRgb(0xB3, 0x26, 0x1E));
-            TxtError.Text = "La imagen no puede superar los 5 MB.";
+            TxtError.Text = errorImagen;
             TxtError.Visibility = Visibility.Visible;
             return;
         }
+
+        LimpiarError();
         try
         {
             await _usuarios.SubirImagenPerfilAsync(_original.IdUsuario, dialogo.FileName);
@@ -238,12 +293,14 @@ public partial class EditarUsuarioWindow : Window
             if (inactivo)
             {
                 await _usuarios.ReactivarAsync(_original.IdUsuario, password);
+                _original.Estado = "ACTIVO";
                 TxtEstado.Text = "ACTIVO";
                 BtnCambiarEstado.Content = "Desactivar usuario";
             }
             else
             {
                 await _usuarios.DesactivarAsync(_original.IdUsuario, password);
+                _original.Estado = "INACTIVO";
                 TxtEstado.Text = "INACTIVO";
                 BtnCambiarEstado.Content = "Reactivar usuario";
             }
@@ -288,7 +345,10 @@ public partial class EditarUsuarioWindow : Window
             TxtNombres.Text != _original.Nombres || 
             TxtApellidos.Text != _original.Apellidos || 
             TxtTelefono.Text != _original.Telefono || 
-            DpFechaNacimiento.SelectedDate?.Date != _original.FechaNacimiento.ToDateTime(TimeOnly.MinValue).Date;
+            TxtFechaNacimiento.Text.Trim() != _original.FechaNacimiento.ToString("yyyy/MM/dd") ||
+            TxtNombreUsuario.Text.Trim() != _original.NombreUsuario ||
+            TxtCorreo.Text.Trim() != _original.CorreoLogin ||
+            (CmbRol.SelectedItem is Rol rol && rol.IdRol != _original.IdRol);
 
         if (cambios)
         {
