@@ -2,6 +2,7 @@
 using ClinicSyncServer.Infrastructure.Facial;
 using Dapper;
 using Microsoft.Data.SqlClient;
+using System.Data;
 
 namespace ClinicSyncServer.Features.Auth.Data
 {
@@ -19,15 +20,9 @@ namespace ClinicSyncServer.Features.Auth.Data
             byte[]? credencialProtegida =
                 await db.QuerySingleOrDefaultAsync<byte[]>(
                     new CommandDefinition(
-                        """
-                        SELECT TOP (1) Credencial
-                        FROM Metodos2FA
-                        WHERE IdUsuario = @IdUsuario
-                          AND Tipo = 'FACIAL'
-                          AND Activo = 1
-                        ORDER BY FechaCreacion DESC, IdMetodo DESC;
-                        """,
+                        "api.usp_Metodos2FA_ObtenerCredencialActiva",
                         new { IdUsuario = idUsuario },
+                        commandType: CommandType.StoredProcedure,
                         cancellationToken: ct));
 
             if (credencialProtegida == null)
@@ -45,19 +40,9 @@ namespace ClinicSyncServer.Features.Auth.Data
 
             return await db.ExecuteScalarAsync<bool>(
                 new CommandDefinition(
-                    """
-                    SELECT CAST(
-                        CASE WHEN EXISTS (
-                            SELECT 1
-                            FROM Metodos2FA
-                            WHERE IdUsuario = @IdUsuario
-                              AND Tipo = 'FACIAL'
-                              AND Activo = 1
-                        )
-                        THEN 1 ELSE 0 END
-                    AS BIT);
-                    """,
+                    "api.usp_Metodos2FA_TieneMetodoActivo",
                     new { IdUsuario = idUsuario },
+                    commandType: CommandType.StoredProcedure,
                     cancellationToken: ct));
         }
 
@@ -79,45 +64,15 @@ namespace ClinicSyncServer.Features.Auth.Data
             await using SqlConnection db = factory.Crear();
             await db.OpenAsync(ct);
 
-            const string sql = """
-                SET XACT_ABORT ON;
-
-                BEGIN TRANSACTION;
-
-                UPDATE Metodos2FA
-                SET Activo = 0
-                WHERE IdUsuario = @IdUsuario
-                  AND Tipo = 'FACIAL'
-                  AND Activo = 1;
-
-                INSERT INTO Metodos2FA
-                (
-                    IdUsuario,
-                    Tipo,
-                    Credencial,
-                    Activo
-                )
-                VALUES
-                (
-                    @IdUsuario,
-                    'FACIAL',
-                    @Credencial,
-                    1
-                );
-
-                SELECT CAST(SCOPE_IDENTITY() AS INT);
-
-                COMMIT TRANSACTION;
-                """;
-
             return await db.ExecuteScalarAsync<int>(
                 new CommandDefinition(
-                    sql,
+                    "api.usp_Metodos2FA_Registrar",
                     new
                     {
                         IdUsuario = idUsuario,
                         Credencial = credencialProtegida
                     },
+                    commandType: CommandType.StoredProcedure,
                     cancellationToken: ct));
         }
 
@@ -130,14 +85,9 @@ namespace ClinicSyncServer.Features.Auth.Data
 
             int filas = await db.ExecuteAsync(
                 new CommandDefinition(
-                    """
-                    UPDATE Metodos2FA
-                    SET Activo = 0
-                    WHERE IdUsuario = @IdUsuario
-                      AND Tipo = 'FACIAL'
-                      AND Activo = 1;
-                    """,
+                    "api.usp_Metodos2FA_Desactivar",
                     new { IdUsuario = idUsuario },
+                    commandType: CommandType.StoredProcedure,
                     cancellationToken: ct));
 
             return filas > 0;

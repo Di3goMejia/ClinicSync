@@ -46,7 +46,7 @@ namespace ClinicSyncServer.Features.Usuarios
             var expira = DateTime.UtcNow.Add(VigenciaActivacion);
 
             // Crear el usuario.
-            var resp = await repo.CrearConEmpleadoAsync(solicitud, tokenHash, expira);
+            var resp = await repo.CrearConEmpleadoAsync(solicitud, tokenHash, expira, ct);
 
             // Enviar el correo.
             await correo.EnviarActivacionAsync(solicitud.CorreoLogin, solicitud.Nombres, token, ct);
@@ -69,7 +69,7 @@ namespace ClinicSyncServer.Features.Usuarios
             if (!puedeVerTodos && idSolicitado != idSolicitante)
                 return null;
 
-            var u = await repo.ObtenerPorIdAsync(idSolicitado);
+            var u = await repo.ObtenerPorIdAsync(idSolicitado, ct);
             if (u is null) return null;
 
             return new UsuarioDetalleResponse(u.IdUsuario, u.IdEmpleado, u.Identidad, 
@@ -78,9 +78,9 @@ namespace ClinicSyncServer.Features.Usuarios
                 u.IdRol, u.Estado, u.FechaRegistro);
         }
 
-        public async Task<IEnumerable<UsuarioListado>> ListarAsync()
+        public async Task<IEnumerable<UsuarioListado>> ListarAsync(CancellationToken ct = default)
         {
-            return await repo.ListarAsync();
+            return await repo.ListarAsync(ct);
         }
 
         public async Task ModificarAsync(ModificarUsuarioRequest req, int idSolicitante, bool puedeEditarTodos, CancellationToken ct = default)
@@ -98,7 +98,7 @@ namespace ClinicSyncServer.Features.Usuarios
                 Nombres = nombres,
                 Apellidos = apellidos,
                 Telefono = telefono
-            });
+            }, ct);
         }
 
         public async Task ModificarRolAsync(ModificarRolUsuarioRequest req, int idSolicitante, CancellationToken ct = default)
@@ -106,7 +106,7 @@ namespace ClinicSyncServer.Features.Usuarios
             if (req.IdUsuario == idSolicitante)
                 throw new ReglaNegocioException("No se puede modificar el rol del usuario activo.", 0);
 
-            await repo.ModificarRolAsync(req);
+            await repo.ModificarRolAsync(req, ct);
         }
 
         public async Task CambiarNombreUsuarioAsync(
@@ -118,10 +118,10 @@ namespace ClinicSyncServer.Features.Usuarios
                 throw new ReglaNegocioException("El usuario es obligatorio.", 0);
 
             var nuevoNombreUsuario = ValidarNombreUsuario(req.NuevoNombreUsuario);
-            var usuario = await repo.ObtenerPorIdAsync(idUsuario)
+            var usuario = await repo.ObtenerPorIdAsync(idUsuario, ct)
                 ?? throw new KeyNotFoundException("El usuario no existe.");
 
-            await repo.CambiarNombreUsuarioAsync(req with { NuevoNombreUsuario = nuevoNombreUsuario });
+            await repo.CambiarNombreUsuarioAsync(req with { NuevoNombreUsuario = nuevoNombreUsuario }, ct);
             await correo.EnviarCambioNombreUsuarioAsync(usuario.CorreoLogin, usuario.NombreUsuario, nuevoNombreUsuario, usuario.Nombres, ct);
         }
 
@@ -135,10 +135,10 @@ namespace ClinicSyncServer.Features.Usuarios
             if (req.IdUsuario is not int idUsuario)
                 throw new ReglaNegocioException("El usuario es obligatorio.", 0);
 
-            var usuario = await repo.ObtenerPorIdAsync(idUsuario)
+            var usuario = await repo.ObtenerPorIdAsync(idUsuario, ct)
                 ?? throw new KeyNotFoundException("El usuario no existe.");
 
-            await repo.CambiarCorreoLoginAsync(req with { NuevoCorreo = req.NuevoCorreo.Trim() });
+            await repo.CambiarCorreoLoginAsync(req with { NuevoCorreo = req.NuevoCorreo.Trim() }, ct);
             await correo.EnviarCambioCorreoLoginAsync(usuario.CorreoLogin, req.NuevoCorreo.Trim(), usuario.Nombres, ct);
         }
 
@@ -156,7 +156,7 @@ namespace ClinicSyncServer.Features.Usuarios
             if (string.Equals(usuario.CorreoLogin, nuevoCorreo, StringComparison.OrdinalIgnoreCase))
                 throw new ReglaNegocioException("El nuevo correo debe ser diferente al actual.", 0);
 
-            await repo.CambiarCorreoLoginAsync(new CambiarCorreoLoginRequest(idUsuario, nuevoCorreo, req.ContrasenaActual));
+            await repo.CambiarCorreoLoginAsync(new CambiarCorreoLoginRequest(idUsuario, nuevoCorreo, req.ContrasenaActual), ct);
             await correo.EnviarCambioCorreoLoginAsync(usuario.CorreoLogin, nuevoCorreo, usuario.Nombres, ct);
         }
 
@@ -243,9 +243,9 @@ namespace ClinicSyncServer.Features.Usuarios
                 throw new ReglaNegocioException("Solo se puede reenviar la activación a cuentas pendientes.", 0);
 
             var (token, tokenHash) = await GenerarTokenActivacionAsync(ct);
-            await tokens.AnularPendientesAsync(idUsuario, PropositoActivacion);
+            await tokens.AnularPendientesAsync(idUsuario, PropositoActivacion, ct);
             await tokens.InsertarAsync(idUsuario, tokenHash, PropositoActivacion,
-                DateTime.UtcNow.Add(VigenciaActivacion));
+                DateTime.UtcNow.Add(VigenciaActivacion), ct);
             await correo.EnviarActivacionAsync(usuario.CorreoLogin, usuario.Nombres, token, ct);
         }
 
@@ -410,7 +410,7 @@ namespace ClinicSyncServer.Features.Usuarios
             if (string.IsNullOrWhiteSpace(password))
                 throw new NoAutorizadoException("La contraseña del administrador es obligatoria.");
 
-            var hash = await repo.ObtenerClavePasswordAsync(idAdministrador);
+            var hash = await repo.ObtenerClavePasswordAsync(idAdministrador, ct);
             if (hash is null || !hasher.Comparar(password, hash))
                 throw new NoAutorizadoException("La contraseña del administrador no es válida.");
         }
@@ -420,7 +420,7 @@ namespace ClinicSyncServer.Features.Usuarios
             if (string.IsNullOrWhiteSpace(password))
                 throw new NoAutorizadoException("Debe ingresar su contraseña actual.");
 
-            var hash = await repo.ObtenerClavePasswordAsync(idUsuario);
+            var hash = await repo.ObtenerClavePasswordAsync(idUsuario, ct);
             if (hash is null || !hasher.Comparar(password, hash))
                 throw new NoAutorizadoException("La contraseña actual no es válida.");
         }

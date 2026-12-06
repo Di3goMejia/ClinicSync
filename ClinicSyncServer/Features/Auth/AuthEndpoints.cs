@@ -1,8 +1,8 @@
 ﻿
 using ClinicSyncServer.Features.Auth.Data;
+using ClinicSyncServer.Features.Auth.Factores;
 using ClinicSyncServer.Features.Auth.Requests;
 using ClinicSyncServer.Features.Auth.Responses;
-using ClinicSyncServer.Features.Auth.Services;
 using ClinicSyncServer.Features.Permisos;
 using ClinicSyncServer.Features.Usuarios;
 using ClinicSyncServer.Features.Usuarios.Requests;

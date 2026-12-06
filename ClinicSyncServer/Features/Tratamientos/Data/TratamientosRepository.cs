@@ -18,8 +18,6 @@ namespace ClinicSyncServer.Features.Tratamientos.Data
             {
                 var parametros = new DynamicParameters();
                 parametros.Add("@Nombre", req.Nombre, DbType.String, size: 100);
-                System.Diagnostics.Debug.WriteLine(
-    $"PRECIO RECIBIDO POR REPOSITORY: {req.Precio}");
                 parametros.Add("@Precio", req.Precio, DbType.Decimal, precision: 10, scale: 2);
                 parametros.Add("@Descripcion", req.Descripcion, DbType.String, size: 200);
 
@@ -98,8 +96,6 @@ namespace ClinicSyncServer.Features.Tratamientos.Data
                 var parametros = new DynamicParameters();
                 parametros.Add("@IdTratamiento", id, DbType.Int32);
                 parametros.Add("@Nombre", req.Nombre, DbType.String, size: 100);
-                System.Diagnostics.Debug.WriteLine(
-    $"PRECIO RECIBIDO POR REPOSITORY: {req.Precio}");
                 parametros.Add("@Precio", req.Precio, DbType.Decimal, precision: 10, scale: 2);
                 parametros.Add("@Descripcion", req.Descripcion, DbType.String, size: 200);
                     

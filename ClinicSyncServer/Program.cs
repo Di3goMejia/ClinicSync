@@ -105,6 +105,8 @@ builder.Services
     .AddPacientes()
     .AddExpedientes()
     .AddEgresos()
+    .AddFinanzas()
+    .AddNotificaciones()
     .AddAgenda();
 
 builder.Services.Configure< Microsoft.AspNetCore.Http.Features.FormOptions>(
@@ -145,11 +147,11 @@ app.MapRoles();
 app.MapTratamientos();
 app.MapInventario();
 app.MapPacientesModule();
-app.MapFinanzasEndpoints();
+app.MapFinanzasModule();
 app.MapExpedientesModule();
 app.MapEgresosModule();
 app.MapAgendaModule();
-app.MapNotificacionesEndpoints();
+app.MapNotificacionesModule();
 app.Run();
 
 static string ObtenerClaveCliente(HttpContext context) =>

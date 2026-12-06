@@ -18,7 +18,7 @@ namespace ClinicSyncServer.Features.Usuarios
             bool puedeVerTodos,
             CancellationToken ct = default);
 
-        Task<IEnumerable<UsuarioListado>> ListarAsync();
+        Task<IEnumerable<UsuarioListado>> ListarAsync(CancellationToken ct = default);
         Task ModificarAsync(ModificarUsuarioRequest req, int idSolicitante, bool puedeEditarTodos, CancellationToken ct = default);
         Task ModificarRolAsync(ModificarRolUsuarioRequest req, int idSolicitante, CancellationToken ct = default);
         Task CambiarNombreUsuarioAsync(CambiarNombreUsuarioRequest req, int idAdministrador, CancellationToken ct = default);
