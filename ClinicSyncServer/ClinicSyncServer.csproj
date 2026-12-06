@@ -20,11 +20,15 @@
     <PackageReference Include="MailKit" Version="4.18.2" />
     <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.14" />
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.14" />
-    <PackageReference Include="Microsoft.Data.SqlClient" Version="7.1.1" />
+    <PackageReference Include="Microsoft.Data.SqlClient" Version="7.1.2" />
     <PackageReference Include="System.Security.Cryptography.Pkcs" Version="10.0.14" />
 
-	<PackageReference Include="Emgu.CV" Version="5.0.0.6584" />
-	<PackageReference Include="Emgu.CV.runtime.windows" Version="5.0.0.6584" />
+	<PackageReference Include="Emgu.CV" Version="5.1.0.6721" />
+	<PackageReference Include="Emgu.CV.runtime.windows" Version="5.1.0.6721" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="Features\Inventario\Imagenes\" />
   </ItemGroup>
 
 </Project>

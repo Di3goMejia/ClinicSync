@@ -4,6 +4,7 @@ using Dapper;
 using ClinicSyncServer.Common.Data;
 using System.Text.Json;
 using Microsoft.AspNetCore.Mvc;
+using PermisosSeguridad = ClinicSyncServer.Common.Seguridad.Permisos;
 
 namespace ClinicSyncServer.Features.Finanzas
 {
@@ -157,7 +158,8 @@ namespace ClinicSyncServer.Features.Finanzas
                         commandType: CommandType.StoredProcedure);
 
                     return Results.Ok(datos);
-                });
+                })
+                .RequireAuthorization(PermisosSeguridad.IngresosCrear);
 
             grupo.MapGet("/materiales",
                 async (SqlConnectionFactory factory) =>
@@ -169,7 +171,8 @@ namespace ClinicSyncServer.Features.Finanzas
                         commandType: CommandType.StoredProcedure);
 
                     return Results.Ok(datos);
-                });
+                })
+                .RequireAuthorization(PermisosSeguridad.IngresosCrear);
 
             grupo.MapGet("/ingresos",
                 async (SqlConnectionFactory factory) =>
@@ -181,7 +184,8 @@ namespace ClinicSyncServer.Features.Finanzas
                         commandType: CommandType.StoredProcedure);
 
                     return Results.Ok(datos);
-                });
+                })
+                .RequireAuthorization(PermisosSeguridad.IngresosLeer);
 
             grupo.MapPost("/ingresos",
                 async (
@@ -282,7 +286,8 @@ namespace ClinicSyncServer.Features.Finanzas
                     }
 
 
-                });
+                })
+                .RequireAuthorization(PermisosSeguridad.IngresosCrear);
 
             grupo.MapGet("/tratamientos-catalogo",
                 async (SqlConnectionFactory factory) =>
@@ -296,7 +301,8 @@ namespace ClinicSyncServer.Features.Finanzas
                         ORDER BY Nombre
                         """);
                     return Results.Ok(tratamientos);
-                });
+                })
+                .RequireAuthorization(PermisosSeguridad.IngresosCrear);
 
             // OBTENER INGRESO PARA EDICIÓN
             grupo.MapGet("/ingresos/{idIngreso:int}",
@@ -324,7 +330,8 @@ namespace ClinicSyncServer.Features.Finanzas
                         (await resultado.ReadAsync<MaterialDetalleDto>()).ToList();
 
                     return Results.Ok(ingreso);
-                });
+                })
+                .RequireAuthorization(PermisosSeguridad.IngresosLeer);
 
             // GUARDAR EDICIÓN
             grupo.MapPut("/ingresos/{idIngreso:int}",
@@ -420,7 +427,8 @@ namespace ClinicSyncServer.Features.Finanzas
                             title: "No se pudo actualizar el ingreso.",
                             statusCode: 500);
                     }
-                });
+                })
+                .RequireAuthorization(PermisosSeguridad.IngresosModificar);
 
             // DATOS PARA EL GRÁFICO FINANCIERO
             grupo.MapGet("/graficos", async (
@@ -475,7 +483,8 @@ namespace ClinicSyncServer.Features.Finanzas
                         }
                     }
                 );
-            });
+            })
+            .RequireAuthorization(PermisosSeguridad.IngresosLeer);
 
             grupo.MapGet("/resumen", async (
                 [FromQuery] Periodo periodo,
@@ -498,7 +507,8 @@ namespace ClinicSyncServer.Features.Finanzas
                     commandType: CommandType.StoredProcedure);
 
                 return Results.Ok(movimientos);
-            });
+            })
+            .RequireAuthorization(PermisosSeguridad.IngresosLeer);
         }
     }
 }

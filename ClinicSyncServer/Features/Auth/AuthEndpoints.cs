@@ -19,7 +19,9 @@ namespace ClinicSyncServer.Features.Auth
             // ENDPOINTS PÚBLICOS
             // ==========================================
 
-            var publico = app.MapGroup("/api/auth").AllowAnonymous();
+            var publico = app.MapGroup("/api/auth")
+                .AllowAnonymous()
+                .RequireRateLimiting("auth");
 
             // INICIAR SESIÓN
             publico.MapPost("/login", async (
