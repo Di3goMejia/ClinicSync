@@ -14,9 +14,9 @@ namespace ClinicSyncServer.Features.Usuarios
             var usuarios = app.MapGroup("/api/usuarios/").RequireAuthorization();
 
             // ENDPOINT CREAR
-            usuarios.MapPost("/", async (IUsuariosService svc, [FromBody] CrearUsuarioRequest usuario) =>
+            usuarios.MapPost("/", async (IUsuariosService svc, [FromBody] CrearUsuarioRequest usuario, CancellationToken ct) =>
             {
-                var resp = await svc.CrearAsync(usuario);
+                var resp = await svc.CrearAsync(usuario, ct);
 
                 return Results.Created($"/api/usuarios/{resp.IdUsuario}", resp);
             })
@@ -44,9 +44,9 @@ namespace ClinicSyncServer.Features.Usuarios
             .RequireAuthorization();
 
             // ENDPOINT LISTAR
-            usuarios.MapGet("/", async (IUsuariosService svc) =>
+            usuarios.MapGet("/", async (IUsuariosService svc, CancellationToken ct) =>
             {
-                var listado = await svc.ListarAsync();
+                var listado = await svc.ListarAsync(ct);
                 return Results.Ok(listado);
             })
             .WithName("ListarUsuarios")
@@ -66,7 +66,7 @@ namespace ClinicSyncServer.Features.Usuarios
             .RequireAuthorization(PermisosSeguridad.UsuariosLeer);
 
             // ENDPOINT OBTENER USUARIO POR ID
-            usuarios.MapGet("/{id:int}", async (int id, ClaimsPrincipal usuario, IUsuariosService svc) =>
+            usuarios.MapGet("/{id:int}", async (int id, ClaimsPrincipal usuario, IUsuariosService svc, CancellationToken ct) =>
             {
                 var idSolicitante = int.Parse(usuario.FindFirstValue("sub")!);
                 var puedeLeerTodos = usuario.HasClaim(
@@ -74,7 +74,7 @@ namespace ClinicSyncServer.Features.Usuarios
                     PermisosSeguridad.UsuariosLeer
                 );
 
-                var detalle = await svc.ObtenerAsync(id, idSolicitante, puedeLeerTodos);
+                var detalle = await svc.ObtenerAsync(id, idSolicitante, puedeLeerTodos, ct);
                 return detalle is null
                     ? Results.NotFound()
                     : Results.Ok(detalle);
@@ -83,7 +83,7 @@ namespace ClinicSyncServer.Features.Usuarios
             .RequireAuthorization(PermisosSeguridad.UsuariosLeer);
 
             // ENDPOINT MODIFICAR USUARIO POR ID
-            usuarios.MapPut("/{id:int}", async (int id, [FromBody] ModificarUsuarioRequest req, ClaimsPrincipal usuario, IUsuariosService svc) =>
+            usuarios.MapPut("/{id:int}", async (int id, [FromBody] ModificarUsuarioRequest req, ClaimsPrincipal usuario, IUsuariosService svc, CancellationToken ct) =>
             {
                 var idSolicitante = int.Parse(usuario.FindFirstValue("sub")!);
                 var puedeEditarTodos = usuario.HasClaim(
@@ -92,19 +92,19 @@ namespace ClinicSyncServer.Features.Usuarios
                 );
 
                 var solicitud = req with { IdUsuario = id };
-                await svc.ModificarAsync(solicitud, idSolicitante, puedeEditarTodos);
+                await svc.ModificarAsync(solicitud, idSolicitante, puedeEditarTodos, ct);
 
                 return Results.NoContent();
             })
             .WithName("ModificarUsuario");
 
             // ENDPOINT MODIFICAR ROL DE USUARIO
-            usuarios.MapPatch("/{id:int}/rol", async (int id, [FromBody] ModificarRolUsuarioRequest req, ClaimsPrincipal usuario, IUsuariosService svc) =>
+            usuarios.MapPatch("/{id:int}/rol", async (int id, [FromBody] ModificarRolUsuarioRequest req, ClaimsPrincipal usuario, IUsuariosService svc, CancellationToken ct) =>
             {
                 var idSolicitante = int.Parse(usuario.FindFirstValue("sub")!);
 
                 var solicitud = req with { IdUsuario = id };
-                await svc.ModificarRolAsync(solicitud, idSolicitante);
+                await svc.ModificarRolAsync(solicitud, idSolicitante, ct);
 
                 return Results.NoContent();
             })

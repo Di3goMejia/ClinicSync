@@ -43,7 +43,7 @@ namespace ClinicSyncServer.Features.Auth
                 throw new NoAutorizadoException(MensajeGenerico);
             }
 
-            var u = await credenciales.ObtenerParaLoginAsync(identificador);
+            var u = await credenciales.ObtenerParaLoginAsync(identificador, ct);
 
             if (u is null || u.ClaveHash is null)
             {
@@ -69,7 +69,7 @@ namespace ClinicSyncServer.Features.Auth
                 return new LoginResponse(true, desafio, null, null);
             }
 
-            return await EmitirSesionAsync(u.IdUsuario, cliente);
+            return await EmitirSesionAsync(u.IdUsuario, cliente, ct);
         }
 
         public async Task<LoginResponse> VerificarSegundoFactorAsync(
@@ -83,7 +83,7 @@ namespace ClinicSyncServer.Features.Auth
                 throw new NoAutorizadoException("La verificación no es válida.");
             }
 
-            return await EmitirSesionAsync(idUsuario, cliente);
+            return await EmitirSesionAsync(idUsuario, cliente, ct);
         }
 
         public async Task<LoginResponse> RenovarAsync(string refreshToken, CancellationToken ct = default)
@@ -232,8 +232,8 @@ namespace ClinicSyncServer.Features.Auth
         }
 
         public async Task SolicitarRestablecimientoAsync(
-    string identificador,
-    CancellationToken ct = default)
+            string identificador,
+            CancellationToken ct = default)
         {
             if (string.IsNullOrWhiteSpace(identificador))
                 throw new ReglaNegocioException(
@@ -304,16 +304,16 @@ namespace ClinicSyncServer.Features.Auth
             await credenciales.EstablecerPasswordAsync(hash, proposito, hasher.Hash(nuevaPassword));
         }
 
-        private async Task<LoginResponse> EmitirSesionAsync(int idUsuario, DatosCliente cliente)
+        private async Task<LoginResponse> EmitirSesionAsync(int idUsuario, DatosCliente cliente, CancellationToken ct)
         {
-            var perfil = await permisos.ObtenerPorUsuarioAsync(idUsuario)
+            var perfil = await permisos.ObtenerPorUsuarioAsync(idUsuario, ct)
                 ?? throw new NoAutorizadoException(MensajeGenerico);
 
             var refresh = tokenService.GenerarRefreshToken();
             var idSesion = await sesiones.CrearAsync(idUsuario, refresh.Hash, cliente.Equipo,
-                cliente.Ip, DateTime.UtcNow.AddDays(DiasRefresh));
+                cliente.Ip, DateTime.UtcNow.AddDays(DiasRefresh), ct);
 
-            await credenciales.RegistrarLoginExitosoAsync(idUsuario);
+            await credenciales.RegistrarLoginExitosoAsync(idUsuario, ct);
 
             var acceso = tokenService.GenerarAccesoJwt(idUsuario, idSesion, perfil);
             return new LoginResponse(false, null, acceso, refresh.Token);

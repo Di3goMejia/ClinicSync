@@ -7,22 +7,23 @@ namespace ClinicSyncServer.Features.Auth.Data
 {
     public class TokensUsuarioRepository(SqlConnectionFactory factory)
     {
-        public async Task InsertarAsync(int idUsuario, byte[] tokenHash, string proposito, DateTime expira)
+        public async Task InsertarAsync(int idUsuario, byte[] tokenHash, string proposito, DateTime expira, CancellationToken ct = default)
         {
             await using SqlConnection db = factory.Crear();
-            await db.OpenAsync();
-            await db.ExecuteAsync("api.usp_TokensUsuario_Insertar",
+            await db.OpenAsync(ct);
+            await db.ExecuteAsync(new CommandDefinition("api.usp_TokensUsuario_Insertar",
                 new { IdUsuario = idUsuario, TokenHash = tokenHash, Proposito = proposito, FechaExpiracion = expira },
-                commandType: CommandType.StoredProcedure);
+                commandType: CommandType.StoredProcedure, cancellationToken: ct));
         }
 
-        public async Task AnularPendientesAsync(int idUsuario, string proposito)
+        public async Task AnularPendientesAsync(int idUsuario, string proposito, CancellationToken ct = default)
         {
             await using var db = factory.Crear();
-            await db.OpenAsync();
-            await db.ExecuteAsync(
-                "UPDATE dbo.TokensUsuario SET FechaUso = SYSUTCDATETIME() WHERE IdUsuario = @IdUsuario AND Proposito = @Proposito AND FechaUso IS NULL",
-                new { IdUsuario = idUsuario, Proposito = proposito });
+            await db.OpenAsync(ct);
+            await db.ExecuteAsync(new CommandDefinition(
+                "api.usp_TokensUsuario_AnularPendientes",
+                new { IdUsuario = idUsuario, Proposito = proposito },
+                commandType: CommandType.StoredProcedure, cancellationToken: ct));
         }
 
         public async Task<bool> ExisteTokenHashAsync(byte[] tokenHash, CancellationToken ct = default)
@@ -32,8 +33,9 @@ namespace ClinicSyncServer.Features.Auth.Data
 
             var count = await db.ExecuteScalarAsync<int>(
                 new CommandDefinition(
-                    "SELECT COUNT(1) FROM dbo.TokensUsuario WHERE TokenHash = @TokenHash",
+                    "api.usp_TokensUsuario_ExisteTokenHash",
                     new { TokenHash = tokenHash },
+                    commandType: CommandType.StoredProcedure,
                     cancellationToken: ct));
 
             return count > 0;
@@ -46,13 +48,9 @@ namespace ClinicSyncServer.Features.Auth.Data
 
             var count = await db.ExecuteScalarAsync<int>(
                 new CommandDefinition(
-                    @"SELECT COUNT(1) 
-                      FROM dbo.TokensUsuario 
-                      WHERE TokenHash = @TokenHash 
-                        AND Proposito = @Proposito 
-                        AND FechaUso IS NULL 
-                        AND FechaExpiracion > SYSUTCDATETIME()",
+                    "api.usp_TokensUsuario_ValidarToken",
                     new { TokenHash = tokenHash, Proposito = proposito },
+                    commandType: CommandType.StoredProcedure,
                     cancellationToken: ct));
 
             return count > 0;

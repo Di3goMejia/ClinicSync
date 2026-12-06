@@ -4,11 +4,12 @@ using Emgu.CV;
 using ClinicSyncServer.Features.Auth.Data;
 using ClinicSyncServer.Infrastructure.Facial;
 
-namespace ClinicSyncServer.Features.Auth.Services
+namespace ClinicSyncServer.Features.Auth.Factores
 {
     public sealed class RegistroCredencialFacialService(
         Metodos2FARepository metodos2FA,
-        ServicioReconocimientoFacial reconocimiento)
+        ServicioReconocimientoFacial reconocimiento
+    ) : IRegistroCredencialFacialService
     {
         private const int MinimoMuestras = 5;
         private const int MaximoMuestras = 10;
