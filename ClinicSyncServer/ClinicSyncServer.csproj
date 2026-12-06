@@ -27,6 +27,11 @@
 	<PackageReference Include="Emgu.CV.runtime.windows" Version="5.1.0.6721" />
   </ItemGroup>
 
+  <PropertyGroup>
+	<RuntimeIdentifier>win-x64</RuntimeIdentifier>
+	<SelfContained>false</SelfContained>
+  </PropertyGroup>
+	
   <ItemGroup>
     <Folder Include="Features\Inventario\Imagenes\" />
   </ItemGroup>
