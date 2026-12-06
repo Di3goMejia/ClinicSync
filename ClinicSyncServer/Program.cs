@@ -23,6 +23,14 @@ using System.Threading.RateLimiting;
 
 var builder = WebApplication.CreateBuilder(args);
 
+if (args.Any(arg => string.Equals(
+        arg,
+        "--bootstrap-admin",
+        StringComparison.OrdinalIgnoreCase)))
+{
+    Environment.Exit(await BootstrapAdminCli.EjecutarAsync(builder.Configuration));
+}
+
 builder.Services.AddAntiforgery();
 
 // Limita el consumo por dirección IP para proteger la instancia y la base de datos.

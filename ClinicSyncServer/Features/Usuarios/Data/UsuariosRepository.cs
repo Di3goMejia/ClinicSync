@@ -65,7 +65,7 @@ namespace ClinicSyncServer.Features.Usuarios.Data
             await db.OpenAsync();
 
             await db.ExecuteAsync("api.usp_Usuarios_EstablecerPassword",
-                new { TokenHash = tokenHash, TipoToken = tipo, Clave = clave },
+                new { TokenHash = tokenHash, Proposito = tipo, ClaveHash = clave },
                 commandType: CommandType.StoredProcedure);
         }
 
