@@ -44,7 +44,6 @@ namespace ClinicSyncDesktop.Views
                 [nameof(EntradaTratamiento.Descripcion)] = TxtDescripcion
             };
 
-            // Capturar el estado original antes de permitir cambios.
             _estadoInicialActivo = _tratamiento.Activo;
 
             TxtNombre.Text = _tratamiento.Nombre;
@@ -62,7 +61,6 @@ namespace ClinicSyncDesktop.Views
             ActualizarControlesEstado();
         }
 
-        // ACTUALIZAR TEXTO DEL ESTADO
         private void ActualizarTextoEstado()
         {
             TxtEstado.Text = ChkActivo.IsChecked == true
@@ -70,45 +68,36 @@ namespace ClinicSyncDesktop.Views
                 : "Deshabilitado";
         }
 
-        // ACTUALIZAR CAMPOS SEGÚN EL ESTADO GUARDADO
         private void ActualizarControlesEstado()
         {
-            // El estado inicial determina si se pueden editar los datos.
-            // Cambiar el interruptor no modifica este valor.
+
             bool permitirEdicion = _estadoInicialActivo;
 
             TxtNombre.IsEnabled = permitirEdicion;
             TxtPrecio.IsEnabled = permitirEdicion;
             TxtDescripcion.IsEnabled = permitirEdicion;
 
-            // El interruptor siempre debe poder utilizarse.
             ChkActivo.IsEnabled = true;
 
-            // Evitar varios guardados simultáneos.
             BtnGuardar.IsEnabled = !_guardando;
 
-            // Mostrar el aviso si el tratamiento ya estaba deshabilitado
-            // al abrir la ventana.
             TxtAvisoEstado.Visibility = permitirEdicion
                 ? Visibility.Collapsed
                 : Visibility.Visible;
         }
 
-        // MOSTRAR ERROR
         private void MostrarError(string mensaje)
         {
             TxtErrorGeneral.Text = mensaje;
             TxtErrorGeneral.Visibility = Visibility.Visible;
         }
 
-        // OCULTAR ERROR
         private void OcultarError()
         {
             TxtErrorGeneral.Text = string.Empty;
             TxtErrorGeneral.Visibility = Visibility.Collapsed;
         }
 
-        // CAMBIOS EN EL NOMBRE
         private void TxtNombre_TextChanged(
             object sender,
             TextChangedEventArgs e)
@@ -116,7 +105,6 @@ namespace ClinicSyncDesktop.Views
             OcultarError();
         }
 
-        // CAMBIOS EN EL PRECIO
         private void TxtPrecio_TextChanged(
             object sender,
             TextChangedEventArgs e)
@@ -124,7 +112,6 @@ namespace ClinicSyncDesktop.Views
             OcultarError();
         }
 
-        // CAMBIOS EN LA DESCRIPCIÓN
         private void TxtDescripcion_TextChanged(
             object sender,
             TextChangedEventArgs e)
@@ -132,7 +119,6 @@ namespace ClinicSyncDesktop.Views
             OcultarError();
         }
 
-        // CERRAR VENTANA
         private void Cerrar_Click(
             object sender,
             RoutedEventArgs e)
@@ -167,7 +153,6 @@ namespace ClinicSyncDesktop.Views
 
             DialogResult = false;
         }
-
 
         private bool ValidarFormulario(out decimal precio,out string nombreNormalizado)
         {
@@ -241,7 +226,6 @@ namespace ClinicSyncDesktop.Views
 
             try
             {
-                // Actualizar datos solo cuando corresponda.
                 if (cambioDatos)
                 {
                     await _tratamientosService.ModificarAsync(
@@ -251,7 +235,6 @@ namespace ClinicSyncDesktop.Views
                         descripcion);
                 }
 
-                // Guardar la activación o desactivación.
                 if (cambioEstado)
                 {
                     await _tratamientosService.CambiarEstadoAsync(
@@ -259,7 +242,6 @@ namespace ClinicSyncDesktop.Views
                         activo);
                 }
 
-                // Actualizar el objeto local después de guardar.
                 _tratamiento.Nombre = nombre;
                 _tratamiento.Descripcion = descripcion;
                 _tratamiento.Precio = precio;
@@ -307,7 +289,6 @@ namespace ClinicSyncDesktop.Views
             }
         }
 
-        // CAMBIAR EL INTERRUPTOR NO BLOQUEA LOS CAMPOS INMEDIATAMENTE
         private void ChkActivo_Checked(
             object sender,
             RoutedEventArgs e)
@@ -324,7 +305,6 @@ namespace ClinicSyncDesktop.Views
             OcultarError();
         }
 
-        // MOVER VENTANA
         private void Barra_MouseLeftButtonDown(
             object sender,
             MouseButtonEventArgs e)

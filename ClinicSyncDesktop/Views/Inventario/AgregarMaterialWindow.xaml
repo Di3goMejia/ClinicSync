@@ -88,7 +88,6 @@
                 <RowDefinition Height="40"/>
             </Grid.RowDefinitions>
 
-            <!-- ENCABEZADO -->
             <Border Grid.Row="0"
                     Background="{StaticResource Turquesa}"
                     CornerRadius="14,14,0,0"
@@ -116,7 +115,6 @@
                 </Grid>
             </Border>
 
-            <!-- CUERPO -->
             <Grid Grid.Row="1"
                   Margin="30,8,30,16">
 
@@ -129,7 +127,6 @@
                     <RowDefinition Height="24"/>
                 </Grid.RowDefinitions>
 
-                <!-- IMAGEN -->
                 <Grid Grid.Row="0">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="27"/>
@@ -225,7 +222,6 @@
                            Height="1"/>
                 </Grid>
 
-                <!-- NOMBRE -->
                 <Grid Grid.Row="1">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="25"/>
@@ -244,7 +240,6 @@
                              MaxLength="50" Height="20" Margin="0,1,0,0" VerticalAlignment="Top"/>
                 </Grid>
 
-                <!-- CÓDIGO Y PRECIO -->
                 <Grid Grid.Row="2" Margin="0,0,0,5">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="120"/>
@@ -306,7 +301,6 @@
                     </Grid>
                 </Grid>
 
-                <!-- CANTIDAD INICIAL Y MÍNIMA -->
                 <Grid Grid.Row="3">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="128"/>
@@ -375,7 +369,6 @@
                              Text="0"/>
                 </Grid>
 
-                <!-- DESCRIPCIÓN -->
                 <Grid Grid.Row="4" Margin="0,10,0,14" Grid.RowSpan="2">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="24"/>
@@ -398,7 +391,6 @@
                              MaxLength="200"/>
                 </Grid>
 
-                <!-- MENSAJE ROJO DE VALIDACIÓN -->
                 <TextBlock x:Name="txtAvisoValidacion"
                            Grid.Row="5"
                            Foreground="#E83C53"
@@ -408,7 +400,6 @@
                            Visibility="Collapsed"/>
             </Grid>
 
-            <!-- PIE -->
             <Border Grid.Row="2"
                     Background="{StaticResource Turquesa}"
                     CornerRadius="0,0,14,14"

@@ -155,7 +155,6 @@
                     <RowDefinition Height="*"/>
                 </Grid.RowDefinitions>
 
-                <!-- BARRA SUPERIOR -->
                 <Border Grid.Row="0"
                         Background="{StaticResource DegradadoTurquesa}"
                         CornerRadius="12,12,0,0">
@@ -200,7 +199,6 @@
                     </Grid>
                 </Border>
 
-                <!-- TABLA DE TRATAMIENTOS -->
                 <DataGrid x:Name="dgTratamientos"
                           Grid.Row="1"
                           Background="Transparent"

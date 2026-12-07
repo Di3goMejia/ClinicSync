@@ -30,7 +30,6 @@ namespace ClinicSyncDesktop.Views
             Loaded += TratamientosView_Loaded;
         }
 
-        // Mostrar notificaciones.
         private void MostrarAviso(string mensaje, bool exitoso)
         {
             PanelAvisos.Children.Clear();

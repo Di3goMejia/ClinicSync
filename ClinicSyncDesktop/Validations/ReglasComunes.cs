@@ -8,7 +8,6 @@ public static class ReglasExtensiones
 {
     private const string PatronTelefonoE164 = @"^\+[1-9]\d{6,14}$";
     private const string PatronTelefonoLocal = @"^[23789]\d{7}$";
-    // Municipios por departamento (01 a 18), según INE Honduras.
     private static readonly int[] MunicipiosPorDepartamento =
     [
         0, 8, 10, 21, 23, 12, 16, 19, 28, 6, 17,

@@ -122,7 +122,6 @@ public sealed class ValidadorPerfil :
                 "Selecciona una opción de sexo.");
         }
 
-        // TELÉFONO
         resultado.Campo<string?>(
                 nameof(entrada.Telefono), entrada.Telefono)
             .Requerido("Ingresa un teléfono.");
@@ -135,7 +134,6 @@ public sealed class ValidadorPerfil :
                 "Ingresa un teléfono hondureño válido de 8 dígitos.");
         }
 
-        // CORREO DE CONTACTO
         resultado.Campo<string?>(
                 nameof(entrada.CorreoContacto),
                 entrada.CorreoContacto)

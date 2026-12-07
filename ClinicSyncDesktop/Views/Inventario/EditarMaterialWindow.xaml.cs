@@ -31,7 +31,6 @@ namespace ClinicSyncDesktop.Views
             CargarDatosMaterial();
         }
 
-        // CARGAR LOS DATOS ACTUALES
         private void CargarDatosMaterial()
         {
             txtNombre.Text = materialOriginal.Nombre;
@@ -72,7 +71,6 @@ namespace ClinicSyncDesktop.Views
             }
         }
 
-        // HABILITAR O BLOQUEAR LOS CAMPOS EDITABLES
         private void EstablecerEdicionHabilitada(bool habilitada)
         {
             txtNombre.IsEnabled = habilitada;
@@ -80,15 +78,9 @@ namespace ClinicSyncDesktop.Views
             txtPrecioCompra.IsEnabled = habilitada;
             txtStockMinimo.IsEnabled = habilitada;
             txtDescripcion.IsEnabled = habilitada;
-
-            // El stock puede editarse si el material está habilitado.
             txtStockActual.IsEnabled = habilitada;
-
-            // La unidad de medida siempre permanece bloqueada.
             txtUnidadMedida.IsReadOnly = true;
             txtUnidadMedida.Focusable = false;
-
-            // El motivo solo puede editarse si el material está habilitado.
             txtMotivoAjuste.IsEnabled = habilitada;
 
             btnQuitarImagen.IsEnabled = habilitada;
@@ -99,7 +91,6 @@ namespace ClinicSyncDesktop.Views
             }
         }
 
-        // LOCALIZAR EL BOTÓN ELEGIR IMAGEN
         private System.Collections.Generic.IEnumerable<System.Windows.Controls.Button>
             BuscarBotonesImagen()
         {
@@ -144,7 +135,6 @@ namespace ClinicSyncDesktop.Views
             return Path.GetFileName(ruta);
         }
 
-        // MOSTRAR LA VISTA PREVIA DE LA IMAGEN
         private void CargarVistaPrevia(string ruta)
         {
             try
@@ -172,11 +162,10 @@ namespace ClinicSyncDesktop.Views
             }
             catch
             {
-                // La imagen puede no estar disponible localmente.
+                
             }
         }
 
-        // SELECCIONAR UNA IMAGEN NUEVA
         private void SeleccionarImagen_Click(
             object sender,
             RoutedEventArgs e)
@@ -225,7 +214,6 @@ namespace ClinicSyncDesktop.Views
             }
         }
 
-        // QUITAR LA IMAGEN
         private void QuitarImagen_Click(
             object sender,
             RoutedEventArgs e)
@@ -245,7 +233,6 @@ namespace ClinicSyncDesktop.Views
             LimpiarErrorValidacion();
         }
 
-        // MOSTRAR MENSAJES DE VALIDACIÓN
         private void MostrarErrorValidacion(string mensaje)
         {
             txtAvisoValidacion.Text = mensaje;
@@ -258,7 +245,6 @@ namespace ClinicSyncDesktop.Views
             txtAvisoValidacion.Visibility = Visibility.Collapsed;
         }
 
-        // LEER DECIMALES SEGÚN LA CONFIGURACIÓN REGIONAL
         private static bool TryLeerDecimal(
             string texto,
             out decimal valor)
@@ -281,7 +267,6 @@ namespace ClinicSyncDesktop.Views
                 out valor);
         }
 
-        // COMPROBAR SI SE CAMBIÓ ALGÚN DATO
         private bool TieneCambios()
         {
             TryLeerDecimal(txtPrecioCompra.Text, out decimal precioActual);
@@ -305,7 +290,6 @@ namespace ClinicSyncDesktop.Views
                 chkActivo.IsChecked != materialOriginal.Activo;
         }
 
-        // CANCELAR Y CONFIRMAR DESCARTE
         private void Cancelar_Click(
             object sender,
             RoutedEventArgs e)
@@ -327,7 +311,6 @@ namespace ClinicSyncDesktop.Views
             }
         }
 
-        // GUARDAR CAMBIOS
         private async void Guardar_Click(
             object sender,
             RoutedEventArgs e)
@@ -336,7 +319,6 @@ namespace ClinicSyncDesktop.Views
 
             bool activoNuevo = chkActivo.IsChecked == true;
 
-            // SI ESTABA DESHABILITADO, SOLO SE PERMITE REACTIVARLO
             if (!materialOriginal.Activo)
             {
                 if (!activoNuevo)
@@ -412,7 +394,6 @@ namespace ClinicSyncDesktop.Views
 
             try
             {
-                // ACTUALIZAR LOS DATOS DEL MATERIAL
                 await inventarioService.ModificarAsync(
                     materialOriginal.IdMaterial,
                     codigo,
@@ -428,7 +409,6 @@ namespace ClinicSyncDesktop.Views
                     materialOriginal.StockActual,
                     cambioStock ? motivoAjuste : null);
 
-                // CAMBIAR EL ESTADO SI CAMBIÓ
                 if (activoNuevo != materialOriginal.Activo)
                 {
                     await inventarioService.CambiarEstadoAsync(

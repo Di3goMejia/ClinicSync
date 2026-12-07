@@ -19,7 +19,6 @@ namespace ClinicSyncDesktop.Views
 
         private List<Material> materiales = new();
 
-        // Evita descargar repetidamente las mismas imágenes.
         private readonly Dictionary<string, BitmapImage> imagenesCache =
             new(StringComparer.OrdinalIgnoreCase);
 
@@ -38,8 +37,6 @@ namespace ClinicSyncDesktop.Views
             Loaded -= InventarioView_Loaded;
             await CargarMaterialesAsync();
         }
-
-        // MOSTRAR AVISOS
         private void MostrarAviso(string mensaje, bool exitoso)
         {
             PanelAvisos.Children.Add(
@@ -48,7 +45,6 @@ namespace ClinicSyncDesktop.Views
             PanelAvisos.Visibility = Visibility.Visible;
         }
 
-        // CARGAR MATERIALES
         private async Task CargarMaterialesAsync()
         {
             try
@@ -64,7 +60,6 @@ namespace ClinicSyncDesktop.Views
             }
         }
 
-        // BUSCAR MATERIAL
         private void txtBuscar_TextChanged(
             object sender,
             TextChangedEventArgs e)
@@ -93,7 +88,6 @@ namespace ClinicSyncDesktop.Views
             dgMateriales.ItemsSource = resultado;
         }
 
-        // ABRIR VENTANA PARA AGREGAR
         private async void btnAgregar_Click(
             object sender,
             RoutedEventArgs e)
@@ -113,7 +107,6 @@ namespace ClinicSyncDesktop.Views
             }
         }
 
-        // CARGAR MINIATURA DESDE LA API
         private async void ImagenMaterial_Loaded(
             object sender,
             RoutedEventArgs e)
@@ -147,7 +140,6 @@ namespace ClinicSyncDesktop.Views
                     await ClienteApi.DescargarImagenMaterialAsync(
                         referencia);
 
-                // La fila puede haber cambiado mientras se descargaba.
                 if (!string.Equals(
                     material.Imagen,
                     referencia,
@@ -165,13 +157,11 @@ namespace ClinicSyncDesktop.Views
             }
             catch
             {
-                // Si la descarga falla, se conserva el icono de respaldo.
                 imagenControl.Source = null;
                 imagenControl.Visibility = Visibility.Collapsed;
             }
         }
 
-        // CREAR IMAGEN DESDE BYTES
         private static BitmapImage CrearBitmap(byte[] bytes)
         {
             using var flujo = new MemoryStream(bytes);
@@ -187,7 +177,6 @@ namespace ClinicSyncDesktop.Views
             return bitmap;
         }
 
-        // AMPLIAR IMAGEN
         private async void VerImagen_Click(
             object sender,
             RoutedEventArgs e)
@@ -245,7 +234,6 @@ namespace ClinicSyncDesktop.Views
             }
         }
 
-        // ABRIR VENTANA PARA EDITAR
         private async void Editar_Click(
             object sender,
             RoutedEventArgs e)

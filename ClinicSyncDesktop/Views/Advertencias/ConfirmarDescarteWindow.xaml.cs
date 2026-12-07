@@ -11,7 +11,6 @@ namespace ClinicSyncDesktop.Views
             txtMensaje.Text = mensaje;
         }
 
-        // SÍ: DESCARTAR EL REGISTRO
         private void Si_Click(
             object sender,
             RoutedEventArgs e)
@@ -19,7 +18,6 @@ namespace ClinicSyncDesktop.Views
             DialogResult = true;
         }
 
-        // NO: REGRESAR AL FORMULARIO
         private void No_Click(
             object sender,
             RoutedEventArgs e)

@@ -22,7 +22,6 @@ public class ValidadorTratamiento :
     {
         var resultado = new ResultadoValidacionTratamiento();
 
-        // NORMALIZAR NOMBRE
         string nombreNormalizado = Regex.Replace(
             entrada.Nombre?.Trim() ?? string.Empty,
             @"\s+",
@@ -30,7 +29,6 @@ public class ValidadorTratamiento :
 
         resultado.NombreNormalizado = nombreNormalizado;
 
-        // NOMBRE
         resultado.Campo<string?>(
                 nameof(entrada.Nombre),
                 nombreNormalizado)
@@ -60,7 +58,6 @@ public class ValidadorTratamiento :
             }
         }
 
-        // PRECIO
         resultado.Campo<string?>(
                 nameof(entrada.TextoPrecio),
                 entrada.TextoPrecio)
@@ -84,7 +81,6 @@ public class ValidadorTratamiento :
                     "El precio solo puede tener dos decimales.");
         }
 
-        // DESCRIPCIÓN
         resultado.Campo(
                 nameof(entrada.Descripcion),
                 entrada.Descripcion)

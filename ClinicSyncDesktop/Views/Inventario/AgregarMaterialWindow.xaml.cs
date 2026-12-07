@@ -31,7 +31,6 @@ namespace ClinicSyncDesktop.Views
             };
         }
 
-        // SELECCIONAR IMAGEN
         private void SeleccionarImagen_Click(
             object sender,
             RoutedEventArgs e)
@@ -76,7 +75,6 @@ namespace ClinicSyncDesktop.Views
             }
         }
 
-        // QUITAR IMAGEN
         private void QuitarImagen_Click(
             object sender,
             RoutedEventArgs e)
@@ -90,21 +88,18 @@ namespace ClinicSyncDesktop.Views
             btnQuitarImagen.Visibility = Visibility.Collapsed;
         }
 
-        // MOSTRAR ERROR DE VALIDACIÓN
         private void MostrarErrorValidacion(string mensaje)
         {
             txtAvisoValidacion.Text = mensaje;
             txtAvisoValidacion.Visibility = Visibility.Visible;
         }
 
-        // OCULTAR ERROR DE VALIDACIÓN
         private void LimpiarErrorValidacion()
         {
             txtAvisoValidacion.Text = "";
             txtAvisoValidacion.Visibility = Visibility.Collapsed;
         }
 
-        // COMPROBAR SI EL FORMULARIO TIENE CAMBIOS
         private bool TieneCambios()
         {
             return
@@ -141,7 +136,6 @@ namespace ClinicSyncDesktop.Views
             return string.IsNullOrWhiteSpace(texto);
         }
 
-        // CERRAR CON LA X
         private void Cancelar_Click(
             object sender,
             RoutedEventArgs e)
@@ -163,7 +157,6 @@ namespace ClinicSyncDesktop.Views
             }
         }
 
-        // REGISTRAR MATERIAL
         private async void Guardar_Click(
             object sender,
             RoutedEventArgs e)
@@ -209,7 +202,6 @@ namespace ClinicSyncDesktop.Views
             {
                 string mensajeError = ex.Message;
 
-                // MATERIAL DUPLICADO: MOSTRAR DENTRO DEL FORMULARIO
                 if (mensajeError.Contains(
                     "Ya existe un material con ese nombre",
                     StringComparison.OrdinalIgnoreCase))
@@ -233,27 +225,5 @@ namespace ClinicSyncDesktop.Views
             }
         }
 
-        // CONVERTIR TEXTO A DECIMAL
-        private static bool TryLeerDecimal(
-            string texto,
-            out decimal valor)
-        {
-            texto = texto.Trim();
-
-            if (decimal.TryParse(
-                texto,
-                NumberStyles.Number,
-                CultureInfo.CurrentCulture,
-                out valor))
-            {
-                return true;
-            }
-
-            return decimal.TryParse(
-                texto,
-                NumberStyles.Number,
-                CultureInfo.InvariantCulture,
-                out valor);
-        }
     }
 }
