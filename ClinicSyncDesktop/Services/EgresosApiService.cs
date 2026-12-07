@@ -15,7 +15,6 @@ namespace ClinicSyncDesktop.Services
 {
     public class EgresosApiService
     {
-        // LISTAR EGRESOS POR RANGO DE FECHAS
         public async Task<List<Egreso>> ListarAsync(
             DateTime desde,
             DateTime hasta,
@@ -38,7 +37,6 @@ namespace ClinicSyncDesktop.Services
                 ruta);
         }
 
-        // REGISTRAR EGRESO
         public async Task<int> RegistrarAsync(
             string tipo,
             DateTime fecha,
@@ -132,8 +130,6 @@ namespace ClinicSyncDesktop.Services
             }
         }
 
-
-        // LEER MENSAJE DE ERROR DE LA API
         private static async Task<string> ObtenerMensajeErrorAsync(
             HttpResponseMessage respuesta,
             string mensajePredeterminado,
@@ -164,13 +160,12 @@ namespace ClinicSyncDesktop.Services
             }
             catch (JsonException)
             {
-                // La respuesta no tiene formato JSON.
+               
             }
 
             return mensajePredeterminado;
         }
 
-        // RESPUESTA DEL REGISTRO
         private sealed class RespuestaRegistro
         {
             public int IdEgreso { get; set; }

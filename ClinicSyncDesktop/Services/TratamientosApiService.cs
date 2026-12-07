@@ -55,7 +55,7 @@ namespace ClinicSyncDesktop.Services
                 }
                 catch (JsonException)
                 {
-                    // Conservar el mensaje general.
+                    
                 }
 
                 throw new HttpRequestException(
@@ -103,7 +103,7 @@ namespace ClinicSyncDesktop.Services
                 }
                 catch (JsonException)
                 {
-                    // Conservar el mensaje general.
+                    
                 }
 
                 throw new HttpRequestException(
@@ -151,7 +151,7 @@ namespace ClinicSyncDesktop.Services
                 }
                 catch (JsonException)
                 {
-                    // Conservar el mensaje general.
+                    
                 }
 
                 throw new HttpRequestException(

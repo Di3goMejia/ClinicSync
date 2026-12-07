@@ -14,7 +14,6 @@ namespace ClinicSyncDesktop.Services
 {
     public class InventarioApiService
     {
-        // LISTAR MATERIALES
         public async Task<List<Material>> ListarAsync(
             string? buscar = null,
             bool? activo = null,
@@ -47,7 +46,6 @@ namespace ClinicSyncDesktop.Services
                 ruta);
         }
 
-        // OBTENER MATERIAL POR ID
         public async Task<Material> ObtenerPorIdAsync(
             int idMaterial,
             CancellationToken ct = default)
@@ -58,7 +56,6 @@ namespace ClinicSyncDesktop.Services
                 $"api/inventario/materiales/{idMaterial}");
         }
 
-        // REGISTRAR MATERIAL
         public async Task<int> RegistrarAsync(
             string codigo,
             string nombre,
@@ -115,7 +112,6 @@ namespace ClinicSyncDesktop.Services
                     "La API no devolvió el identificador del material.");
         }
 
-        // MODIFICAR MATERIAL, INCLUYENDO EL STOCK
         public async Task<Material> ModificarAsync(
             int idMaterial,
             string codigo,
@@ -147,8 +143,6 @@ namespace ClinicSyncDesktop.Services
                 PrecioCompra = precioCompra,
                 Imagen = referenciaImagen,
                 Descripcion = descripcion,
-
-                // Si son null, el procedimiento no modifica el stock.
                 StockActual = stockActual,
                 StockEsperado = stockEsperado,
                 Motivo = motivo
@@ -179,7 +173,6 @@ namespace ClinicSyncDesktop.Services
                     "La API no devolvió el material actualizado.");
         }
 
-        // RESOLVER LA IMAGEN DEL MATERIAL
         private static async Task<string?> ResolverImagenAsync(
             string? imagen,
             CancellationToken ct = default)
@@ -234,7 +227,6 @@ namespace ClinicSyncDesktop.Services
             return referencia;
         }
 
-        // CAMBIAR ESTADO DEL MATERIAL
         public async Task CambiarEstadoAsync(
             int idMaterial,
             bool activo,
@@ -259,7 +251,6 @@ namespace ClinicSyncDesktop.Services
             }
         }
 
-        // LEER MENSAJE DE ERROR DE LA API
         private static async Task<string> ObtenerMensajeErrorAsync(
             HttpResponseMessage respuesta,
             string mensajePredeterminado,
@@ -291,7 +282,7 @@ namespace ClinicSyncDesktop.Services
             }
             catch (JsonException)
             {
-                // La respuesta no tiene formato JSON.
+                
             }
 
             if (!string.IsNullOrWhiteSpace(contenido))
@@ -302,7 +293,6 @@ namespace ClinicSyncDesktop.Services
             return $"HTTP {codigo}: {mensajePredeterminado}";
         }
 
-        // RESPUESTA DEL REGISTRO
         private sealed class RespuestaRegistro
         {
             public int IdMaterial { get; set; }

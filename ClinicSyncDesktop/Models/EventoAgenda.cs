@@ -3,7 +3,6 @@ using System.Collections.Generic;
 
 namespace ClinicSyncDesktop.Models
 {
-    // Una cita o bloqueo del calendario (GET /api/agenda).
     public class EventoAgenda
     {
         public int IdEvento { get; set; }
@@ -22,7 +21,6 @@ namespace ClinicSyncDesktop.Models
         public bool TodoElDia { get; set; }
     }
 
-    // Una fila del panel "Próximas citas" (GET /api/agenda/proximas).
     public class ProximaCita
     {
         public int IdEvento { get; set; }
@@ -36,8 +34,6 @@ namespace ClinicSyncDesktop.Models
         public string? Direccion { get; set; }
         public bool TodoElDia { get; set; }
     }
-
-    // Respuesta de GET /api/agenda/disponibilidad.
     public class DisponibilidadAgenda
     {
         public bool Disponible { get; set; }

@@ -13,8 +13,6 @@ namespace ClinicSyncDesktop.Services
 {
     public class IngresosApiService
     {
-
-
         public async Task ActualizarIngresoAsync(
             int idIngreso,
             EditarIngresoRequest request)
