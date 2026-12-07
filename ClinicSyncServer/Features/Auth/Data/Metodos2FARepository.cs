@@ -76,21 +76,19 @@ namespace ClinicSyncServer.Features.Auth.Data
                     cancellationToken: ct));
         }
 
-        public async Task<bool> DesactivarAsync(
-            int idUsuario,
-            CancellationToken ct = default)
+        public async Task<bool> DesactivarAsync(int idUsuario,CancellationToken ct = default)
         {
             await using SqlConnection db = factory.Crear();
             await db.OpenAsync(ct);
 
-            int filas = await db.ExecuteAsync(
+            int? idMetodo = await db.ExecuteScalarAsync<int?>(
                 new CommandDefinition(
                     "api.usp_Metodos2FA_Desactivar",
                     new { IdUsuario = idUsuario },
                     commandType: CommandType.StoredProcedure,
                     cancellationToken: ct));
 
-            return filas > 0;
+            return idMetodo.HasValue;
         }
     }
 }

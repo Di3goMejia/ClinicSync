@@ -15,15 +15,11 @@ namespace ClinicSyncServer.Features.Auth
     {
         public static void MapAuthEndpoints(this WebApplication app)
         {
-            // ==========================================
-            // ENDPOINTS PÚBLICOS
-            // ==========================================
 
             var publico = app.MapGroup("/api/auth")
                 .AllowAnonymous()
                 .RequireRateLimiting("auth");
 
-            // INICIAR SESIÓN
             publico.MapPost("/login", async (
                 LoginRequest req,
                 HttpContext ctx,
@@ -34,7 +30,6 @@ namespace ClinicSyncServer.Features.Auth
                     await auth.LoginAsync(req, DatosDe(ctx), ct));
             });
 
-            // VERIFICAR SEGUNDO FACTOR
             publico.MapPost("/2fa", async (
                 VerificarSegundoFactorRequest req,
                 HttpContext ctx,
@@ -46,7 +41,6 @@ namespace ClinicSyncServer.Features.Auth
                         req, DatosDe(ctx), ct));
             });
 
-            // RENOVAR TOKEN
             publico.MapPost("/refresh", async (
                 RefreshRequest req,
                 IAuthService auth,
@@ -56,7 +50,6 @@ namespace ClinicSyncServer.Features.Auth
                     await auth.RenovarAsync(req.RefreshToken, ct));
             });
 
-            // VALIDAR TOKEN
             publico.MapPost("/validar-token", async (
                 ValidarTokenRequest req,
                 IAuthService auth,
@@ -68,7 +61,6 @@ namespace ClinicSyncServer.Features.Auth
                 return Results.Ok();
             });
 
-            // VALIDAR ACTIVACIÓN
             publico.MapPost("/validar-activacion", async (
                 ValidarTokenRequest req,
                 IAuthService auth,
@@ -80,7 +72,6 @@ namespace ClinicSyncServer.Features.Auth
                 return Results.Ok();
             });
 
-            // ACTIVAR CUENTA
             publico.MapPost("/activar", async (
                 ActivarCuentaRequest req,
                 IAuthService auth) =>
@@ -93,7 +84,6 @@ namespace ClinicSyncServer.Features.Auth
                 return Results.NoContent();
             });
 
-            // OLVIDÉ MI CONTRASEÑA
             publico.MapPost("/olvide-contrasena", async (
                 OlvideContrasenaRequest req,
                 IAuthService auth,
@@ -105,7 +95,6 @@ namespace ClinicSyncServer.Features.Auth
                 return Results.Accepted();
             });
 
-            // VALIDAR CÓDIGO DE RECUPERACIÓN
             publico.MapPost("/validar-codigo-recuperacion", async (
                 ValidarCodigoRecuperacionRequest req,
                 IAuthService auth,
@@ -119,7 +108,6 @@ namespace ClinicSyncServer.Features.Auth
                 return Results.Ok();
             });
 
-            // RESTABLECER CONTRASEÑA
             publico.MapPost("/restablecer", async (
                 RestablecerContrasenaRequest req,
                 IAuthService auth) =>
@@ -133,9 +121,6 @@ namespace ClinicSyncServer.Features.Auth
                 return Results.NoContent();
             });
 
-            // ==========================================
-            // REGISTRAR RECONOCIMIENTO FACIAL
-            // ==========================================
 
             app.MapPost("/api/auth/2fa/facial", async (
                 ClaimsPrincipal usuario,
@@ -162,7 +147,6 @@ namespace ClinicSyncServer.Features.Auth
             })
             .RequireAuthorization();
 
-            // DESACTIVAR RECONOCIMIENTO FACIAL
             app.MapDelete("/api/auth/2fa/facial", async (
                 ClaimsPrincipal usuario,
                 Metodos2FARepository metodos2FA,
@@ -194,10 +178,6 @@ namespace ClinicSyncServer.Features.Auth
             })
             .RequireAuthorization();
 
-            // ==========================================
-            // CONSULTAR ESTADO DE AUTENTICACIÓN 2FA
-            // ==========================================
-
             app.MapGet("/api/auth/2fa/estado", async (
                 ClaimsPrincipal usuario,
                 Metodos2FARepository metodos2FA,
@@ -222,11 +202,6 @@ namespace ClinicSyncServer.Features.Auth
             })
             .RequireAuthorization();
 
-            // ==========================================
-            // PERFIL DEL USUARIO AUTENTICADO
-            // ==========================================
-
-            // CONSULTAR DATOS DEL PERFIL
             app.MapGet("/api/auth/me", async (
                 ClaimsPrincipal usuario,
                 IUsuariosService usuarios,
@@ -243,7 +218,6 @@ namespace ClinicSyncServer.Features.Auth
                     return Results.Unauthorized();
                 }
 
-                // CONSULTAR ROL Y PERMISOS
                 var perfilPermisos =
                     await permisos.ObtenerPorUsuarioAsync(
                         idUsuario,
@@ -252,7 +226,6 @@ namespace ClinicSyncServer.Features.Auth
                 if (perfilPermisos is null)
                     return Results.Unauthorized();
 
-                // CONSULTAR DATOS DEL USUARIO
                 var detalle =
                     await usuarios.ObtenerAsync(
                         idUsuario,
@@ -263,13 +236,11 @@ namespace ClinicSyncServer.Features.Auth
                 if (detalle is null)
                     return Results.NotFound();
 
-                // VALIDAR ACCESO A FINANZAS
                 var tieneFinanzas =
                     perfilPermisos.Rol.Equals(
                         "ADMINISTRADOR",
                         StringComparison.OrdinalIgnoreCase);
 
-                // CONSTRUIR RESPUESTA
                 var respuesta = new PerfilActualResponse(
                     detalle.NombreUsuario,
                     perfilPermisos.Rol,
@@ -290,18 +261,13 @@ namespace ClinicSyncServer.Features.Auth
             })
             .RequireAuthorization();
 
-            // ==========================================
-            // MODIFICAR DATOS PERSONALES DEL PERFIL
-            // ==========================================
-
-            // MODIFICAR DATOS DEL USUARIO AUTENTICADO
             app.MapPut("/api/auth/me/datos", async (
                 ClaimsPrincipal usuario,
                 ModificarUsuarioRequest req,
                 IUsuariosService usuarios,
                 CancellationToken ct) =>
             {
-                // OBTENER ID DEL USUARIO AUTENTICADO
+
                 if (!int.TryParse(
                     usuario.FindFirstValue("sub"),
                     out int idUsuario))
@@ -309,14 +275,11 @@ namespace ClinicSyncServer.Features.Auth
                     return Results.Unauthorized();
                 }
 
-                // UTILIZAR EL ID DEL TOKEN
-                // PARA IMPEDIR MODIFICAR OTRO USUARIO
                 var solicitud = req with
                 {
                     IdUsuario = idUsuario
                 };
 
-                // ACTUALIZAR DATOS
                 await usuarios.ModificarAsync(
                     solicitud,
                     idUsuario,
@@ -326,10 +289,6 @@ namespace ClinicSyncServer.Features.Auth
                 return Results.NoContent();
             })
             .RequireAuthorization();
-
-            // ==========================================
-            // CAMBIAR CONTRASEÑA DESDE PERFIL
-            // ==========================================
 
             app.MapPut("/api/auth/me/contrasena", async (
                 ClaimsPrincipal usuario,
@@ -343,7 +302,6 @@ namespace ClinicSyncServer.Features.Auth
                     "CAMBIO CONTRASEÑA: inicio de solicitud {IdSolicitud}",
                     idSolicitud);
 
-                // IDENTIFICAR AL USUARIO AUTENTICADO
                 if (!int.TryParse(
                     usuario.FindFirstValue("sub"),
                     out int idUsuario))
@@ -351,15 +309,12 @@ namespace ClinicSyncServer.Features.Auth
                     return Results.Unauthorized();
                 }
 
-                // IDENTIFICAR LA SESIÓN ACTUAL
                 if (!Guid.TryParse(
                     usuario.FindFirstValue("sid"),
                     out Guid idSesion))
                 {
                     return Results.Unauthorized();
                 }
-
-                // VERIFICAR Y ACTUALIZAR LA CONTRASEÑA
 
                 try
                 {
@@ -389,9 +344,6 @@ namespace ClinicSyncServer.Features.Auth
             })
             .RequireAuthorization();
 
-            // ==========================================
-            // MODIFICAR CORREO DE ACCESO DEL USUARIO AUTENTICADO
-            // ==========================================
             app.MapPut("/api/auth/me/correo", async (
                 ClaimsPrincipal usuario,
                 ClinicSyncServer.Features.Auth.Requests.CambiarMiCorreoRequest req,
@@ -406,11 +358,6 @@ namespace ClinicSyncServer.Features.Auth
             })
             .RequireAuthorization();
 
-            // ==========================================
-            // FOTOGRAFÍA DEL PERFIL
-            // ==========================================
-
-            // SUBIR FOTO DEL USUARIO AUTENTICADO
             app.MapPost("/api/auth/me/imagen", async (
                 ClaimsPrincipal usuario,
                 IFormFile archivo,
@@ -435,7 +382,6 @@ namespace ClinicSyncServer.Features.Auth
             .DisableAntiforgery()
             .RequireAuthorization();
 
-            // OBTENER FOTO DEL USUARIO AUTENTICADO
             app.MapGet("/api/auth/me/imagen", async (
                 ClaimsPrincipal usuario,
                 IUsuariosService usuarios,
@@ -462,7 +408,6 @@ namespace ClinicSyncServer.Features.Auth
             })
             .RequireAuthorization();
 
-            // ELIMINAR FOTO DEL USUARIO AUTENTICADO
             app.MapDelete("/api/auth/me/imagen", async (
                 ClaimsPrincipal usuario,
                 IUsuariosService usuarios,
@@ -482,10 +427,6 @@ namespace ClinicSyncServer.Features.Auth
                 return Results.NoContent();
             })
             .RequireAuthorization();
-
-            // ==========================================
-            // CERRAR SESIÓN
-            // ==========================================
 
             app.MapPost("/api/auth/logout", async (
                 ClaimsPrincipal usuario,
@@ -507,10 +448,6 @@ namespace ClinicSyncServer.Features.Auth
             })
             .RequireAuthorization();
         }
-
-        // ==========================================
-        // INFORMACIÓN DEL EQUIPO DEL CLIENTE
-        // ==========================================
 
         private static DatosCliente DatosDe(
             HttpContext ctx) => new(
