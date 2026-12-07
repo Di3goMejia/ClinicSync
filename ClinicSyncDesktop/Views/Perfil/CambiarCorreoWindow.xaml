@@ -40,26 +40,33 @@
             </Setter>
         </Style>
 
+
+
         <Style x:Key="CampoTexto" TargetType="TextBox">
-            <Setter Property="Height" Value="32"/>
+            <Setter Property="Height" Value="36"/>
             <Setter Property="Background" Value="#D9DDDA"/>
             <Setter Property="Foreground" Value="#17475A"/>
             <Setter Property="BorderThickness" Value="0"/>
-            <Setter Property="Padding" Value="12,7"/>
+            <Setter Property="Padding" Value="12,0"/>
             <Setter Property="FontSize" Value="14"/>
             <Setter Property="VerticalContentAlignment" Value="Center"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="TextBox">
-                        <Border Background="{TemplateBinding Background}" CornerRadius="16">
+                        <Border Background="{TemplateBinding Background}"
+                        CornerRadius="16">
                             <ScrollViewer x:Name="PART_ContentHost"
-                                          Margin="{TemplateBinding Padding}"
-                                          VerticalAlignment="Center"/>
+                                  Margin="{TemplateBinding Padding}"
+                                  VerticalAlignment="Center"
+                                  VerticalScrollBarVisibility="Hidden"
+                                  HorizontalScrollBarVisibility="Hidden"/>
                         </Border>
                     </ControlTemplate>
                 </Setter.Value>
             </Setter>
         </Style>
+
+
 
         <Style x:Key="Etiqueta" TargetType="TextBlock">
             <Setter Property="FontSize" Value="15"/>
@@ -96,21 +103,20 @@
                                FontWeight="Bold"
                                VerticalAlignment="Center"/>
 
-                    <Button Content="✕"
-                            Click="Cerrar_Click"
+                    <Button Click="Cerrar_Click"
                             Width="30"
                             Height="29"
                             HorizontalAlignment="Right"
-                            Background="#D83356"
-                            Foreground="White"
                             BorderThickness="0"
-                            FontSize="15"
-                            FontWeight="Bold"
-                             Cursor="Hand">
+                            Background="Transparent"
+                            Cursor="Hand">
                         <Button.Template>
                             <ControlTemplate TargetType="Button">
-                                <Border Background="{TemplateBinding Background}" CornerRadius="12">
-                                    <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                <Border Background="{TemplateBinding Background}"
+                                        CornerRadius="12">
+                                    <Image Source="/Resources/ImagenesPacientes/cerrar-ventana.png"
+                                       Width="25"
+                                       Height="25"/>
                                 </Border>
                             </ControlTemplate>
                         </Button.Template>
@@ -148,28 +154,28 @@
                     <Grid Margin="0,0,0,12">
                         <PasswordBox x:Name="PbContrasena"
                                      Style="{StaticResource CampoClave}"
-                                     PasswordChanged="Campos_PasswordChanged"/>
+                                     PasswordChanged="Campos_PasswordChanged" Margin="0,-1,0,0" Password="" Height="35" VerticalAlignment="Top"/>
 
                         <TextBox x:Name="TxtContrasenaVisible"
                                  Style="{StaticResource CampoTexto}"
                                  Visibility="Collapsed"
                                  TextChanged="ContrasenaVisible_TextChanged"/>
 
-                        <Button Content="👁"
-                                Click="AlternarVisibilidadContrasena_Click"
-                                 Width="32"
-                                 Height="32"
+                        <Button Click="AlternarVisibilidadContrasena_Click"
+                                Width="32"
+                                Height="32"
                                 HorizontalAlignment="Right"
                                 Background="Transparent"
                                 BorderThickness="0"
                                 Cursor="Hand"
-                                FontSize="16"
-                                Foreground="#65777C"
-                                 ToolTip="Mostrar u ocultar contraseña">
+                                ToolTip="Mostrar u ocultar contraseña">
                             <Button.Template>
                                 <ControlTemplate TargetType="Button">
-                                    <Border Background="{TemplateBinding Background}" CornerRadius="16">
-                                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    <Border Background="{TemplateBinding Background}"
+                                            CornerRadius="16">
+                                        <Image Source="/Resources/ImagenesLogin/mostrar-contraseña.png"
+                                           Width="25"
+                                           Height="25" Margin="-3,3,10,4"/>
                                     </Border>
                                 </ControlTemplate>
                             </Button.Template>
