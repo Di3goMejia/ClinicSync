@@ -22,7 +22,6 @@ namespace ClinicSyncServer.Features.Auth.Factores
             if (string.IsNullOrWhiteSpace(prueba))
                 return false;
 
-            // Limitar el tamaño antes de convertir Base64 a bytes.
             int maximoCaracteresBase64 =
                 ((MaximoBytesImagen + 2) / 3) * 4;
 
@@ -42,7 +41,6 @@ namespace ClinicSyncServer.Features.Auth.Factores
                     return false;
                 }
 
-                // Recuperar el modelo facial descifrado.
                 modeloBytes =
                     await metodos2FA.ObtenerCredencialActivaAsync(
                         idUsuario, ct);
@@ -50,13 +48,10 @@ namespace ClinicSyncServer.Features.Auth.Factores
                 if (modeloBytes == null || modeloBytes.Length == 0)
                     return false;
 
-                // Cargar el modelo correspondiente al usuario.
                 reconocimiento.CargarModeloDesdeBytes(modeloBytes);
 
-                // Comparar la captura con el modelo almacenado.
                 var resultado = reconocimiento.Predecir(imagenBytes);
 
-                // El umbral debe estar calibrado y configurado.
                 string? valorUmbral =
                     config["Facial:UmbralDistancia"];
 
@@ -83,17 +78,14 @@ namespace ClinicSyncServer.Features.Auth.Factores
             }
             catch (FormatException)
             {
-                // La prueba recibida no tiene formato Base64 válido.
                 return false;
             }
             catch (ArgumentException)
             {
-                // La imagen no cumple las validaciones faciales.
                 return false;
             }
             catch (CryptographicException)
             {
-                // La credencial no pudo descifrarse.
                 return false;
             }
             finally

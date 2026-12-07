@@ -123,10 +123,8 @@ namespace ClinicSyncServer.Features.Inventario.Data
                 p.Add("@Imagen", req.Imagen, DbType.String, size: 255);
                 p.Add("@Descripcion", req.Descripcion, DbType.String, size: 200);
 
-                // No cambiar el estado desde esta operación.
                 p.Add("@Activo", dbType: DbType.Boolean, value: null);
 
-                // Stock actual y stock original al abrir el formulario.
                 p.Add("@StockActual", req.StockActual,
                     DbType.Decimal, precision: 12, scale: 2);
 

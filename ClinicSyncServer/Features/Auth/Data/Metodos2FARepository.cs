@@ -58,7 +58,6 @@ namespace ClinicSyncServer.Features.Auth.Data
                     nameof(credencial));
             }
 
-            // Cifrar antes de almacenar en SQL Server.
             byte[] credencialProtegida = protector.Proteger(credencial);
 
             await using SqlConnection db = factory.Crear();

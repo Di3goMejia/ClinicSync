@@ -12,12 +12,10 @@ namespace ClinicSyncServer.Features.Inventario
     {
         public static void MapInventarioEndpoints(this WebApplication app)
         {
-            // Fuerza la reevaluación del código migrado tras retirar referencias al servicio local.
             var materiales = app
                 .MapGroup("/api/inventario/materiales")
                 .RequireAuthorization();
 
-            // LISTAR MATERIALES
             materiales.MapGet(
                 "/",
                 async (
@@ -32,7 +30,6 @@ namespace ClinicSyncServer.Features.Inventario
                 .RequireAuthorization(
                     PermisosSeguridad.InventarioLeer);
 
-            // OBTENER MATERIAL POR ID
             materiales.MapGet(
                 "/{id:int}",
                 async (
@@ -54,7 +51,6 @@ namespace ClinicSyncServer.Features.Inventario
                 .RequireAuthorization(
                     PermisosSeguridad.InventarioLeer);
 
-            // REGISTRAR MATERIAL
             materiales.MapPost(
                 "/",
                 async (
@@ -83,7 +79,6 @@ namespace ClinicSyncServer.Features.Inventario
                 .RequireAuthorization(
                     PermisosSeguridad.InventarioCrear);
 
-            // MODIFICAR MATERIAL
             materiales.MapPut(
                 "/{id:int}",
                 async (
@@ -118,7 +113,6 @@ namespace ClinicSyncServer.Features.Inventario
                 .RequireAuthorization(
                     PermisosSeguridad.InventarioModificar);
 
-            // CAMBIAR ESTADO DEL MATERIAL
             materiales.MapPatch(
                 "/{id:int}/estado",
                 async (
@@ -144,7 +138,6 @@ namespace ClinicSyncServer.Features.Inventario
                 .RequireAuthorization(
                     PermisosSeguridad.InventarioEstado);
 
-            // SUBIR IMAGEN DE MATERIAL
             materiales.MapPost(
                 "/imagenes",
                 async (
@@ -231,7 +224,6 @@ namespace ClinicSyncServer.Features.Inventario
                 .RequireAuthorization(
                     PermisosSeguridad.InventarioCrear);
 
-            // OBTENER IMAGEN DE MATERIAL
             materiales.MapGet(
                 "/imagenes/{nombreArchivo}",
                 async (

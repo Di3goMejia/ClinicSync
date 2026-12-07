@@ -58,12 +58,10 @@ namespace ClinicSyncServer.Features.Auth.Data
             }
             catch (SqlException ex) when (SqlErrorTranslator.EsTraducible(ex))
             {
-                // Traduce el 50011 (enlace inválido o expirado) a ReglaNegocioException
                 throw SqlErrorTranslator.Traducir(ex);
             }
         }
 
-        // OBTENER HASH DE CONTRASEÑA DEL USUARIO
         public async Task<string?> ObtenerClaveAsync(int idUsuario, CancellationToken ct = default)
         {
             await using SqlConnection db = factory.Crear();
@@ -75,7 +73,6 @@ namespace ClinicSyncServer.Features.Auth.Data
                 commandType: CommandType.StoredProcedure, cancellationToken: ct));
         }
 
-        // CAMBIAR CONTRASEÑA DESDE PERFIL
         public async Task CambiarMiPasswordAsync(
             int idUsuario,
             Guid idSesionActual,

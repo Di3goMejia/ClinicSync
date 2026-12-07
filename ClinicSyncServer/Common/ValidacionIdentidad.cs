@@ -2,12 +2,8 @@ using System.Text.RegularExpressions;
 
 namespace ClinicSyncServer.Common;
 
-/// <summary>
-/// Reglas comunes de normalización y validación de identidad hondureña (DNI).
-/// </summary>
 public static class ValidacionIdentidad
 {
-    // Municipios por departamento (01 a 18), según INE Honduras.
     private static readonly int[] MunicipiosPorDepartamento =
     [
         0, 8, 10, 21, 23, 12, 16, 19, 28, 6, 17,
