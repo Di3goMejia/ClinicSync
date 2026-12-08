@@ -5,24 +5,61 @@ using System.Windows.Media.Imaging;
 
 namespace ClinicSyncDesktop.Validations;
 
+/// <summary>
+/// 
+/// </summary>
+/// <seealso cref="System.IEquatable&lt;ClinicSyncDesktop.Validations.EntradaUsuario&gt;" />
 public record EntradaUsuario(
     string Identidad, string Nombres, string Apellidos, string Telefono,
     string TextoFechaNacimiento, object? Genero, object? Rol,
     string NombreUsuario, string Correo);
 
+/// <summary>
+/// 
+/// </summary>
+/// <seealso cref="ClinicSyncDesktop.Validations.IValidador&lt;ClinicSyncDesktop.Validations.EntradaUsuario, ClinicSyncDesktop.Validations.ResultadoValidacion&gt;" />
 public class ValidadorUsuario : IValidador<EntradaUsuario, ResultadoValidacion>
 {
+    /// <summary>
+    /// The patron nombre
+    /// </summary>
     private const string PatronNombre = @"^[\p{L}]+(?: [\p{L}]+)*$";
+    /// <summary>
+    /// The patron nombre usuario
+    /// </summary>
     private const string PatronNombreUsuario = @"^[\p{L}0-9_.\-]+$";
+    /// <summary>
+    /// The patron telefono
+    /// </summary>
     private const string PatronTelefono =
     @"^[23789]\d{7}$|^[23789]\d{3}-\d{4}$";
 
+    /// <summary>
+    /// The anio nacimiento minimo
+    /// </summary>
     public const int AnioNacimientoMinimo = 1900;
+    /// <summary>
+    /// The edad minima
+    /// </summary>
     public const int EdadMinima = 18;
+    /// <summary>
+    /// The tamano maximo imagen bytes
+    /// </summary>
     public const long TamanoMaximoImagenBytes = 5 * 1024 * 1024;
+    /// <summary>
+    /// The dimension minima imagen
+    /// </summary>
     public const int DimensionMinimaImagen = 200;
+    /// <summary>
+    /// The dimension maxima imagen
+    /// </summary>
     public const int DimensionMaximaImagen = 2000;
 
+    /// <summary>
+    /// Validars the specified entrada.
+    /// </summary>
+    /// <param name="entrada">The entrada.</param>
+    /// <returns></returns>
     public ResultadoValidacion Validar(EntradaUsuario entrada)
     {
         var resultado = new ResultadoValidacion();
@@ -31,6 +68,11 @@ public class ValidadorUsuario : IValidador<EntradaUsuario, ResultadoValidacion>
         return resultado;
     }
 
+    /// <summary>
+    /// Validars the datos personales.
+    /// </summary>
+    /// <param name="entrada">The entrada.</param>
+    /// <returns></returns>
     public ResultadoValidacion ValidarDatosPersonales(EntradaUsuario entrada)
     {
         var resultado = new ResultadoValidacion();
@@ -38,6 +80,11 @@ public class ValidadorUsuario : IValidador<EntradaUsuario, ResultadoValidacion>
         return resultado;
     }
 
+    /// <summary>
+    /// Validars the credenciales.
+    /// </summary>
+    /// <param name="entrada">The entrada.</param>
+    /// <returns></returns>
     public ResultadoValidacion ValidarCredenciales(EntradaUsuario entrada)
     {
         var resultado = new ResultadoValidacion();
@@ -45,21 +92,47 @@ public class ValidadorUsuario : IValidador<EntradaUsuario, ResultadoValidacion>
         return resultado;
     }
 
+    /// <summary>
+    /// Normalizars the identidad.
+    /// </summary>
+    /// <param name="identidad">The identidad.</param>
+    /// <returns></returns>
     public static string NormalizarIdentidad(string? identidad) =>
         ReglasExtensiones.NormalizarIdentidad(identidad);
 
+    /// <summary>
+    /// Normalizars the texto.
+    /// </summary>
+    /// <param name="texto">The texto.</param>
+    /// <returns></returns>
     public static string NormalizarTexto(string? texto) =>
         string.IsNullOrWhiteSpace(texto)
             ? string.Empty
             : Regex.Replace(texto.Trim(), @"\s+", " ");
 
+    /// <summary>
+    /// Tries the parse fecha nacimiento.
+    /// </summary>
+    /// <param name="texto">The texto.</param>
+    /// <param name="fecha">The fecha.</param>
+    /// <returns></returns>
     public static bool TryParseFechaNacimiento(string? texto, out DateTime fecha) =>
         DateTime.TryParseExact(texto?.Trim(), "yyyy/MM/dd", CultureInfo.InvariantCulture,
             DateTimeStyles.None, out fecha);
 
+    /// <summary>
+    /// Normalizars the telefono.
+    /// </summary>
+    /// <param name="telefono">The telefono.</param>
+    /// <returns></returns>
     public static string NormalizarTelefono(string? telefono)
         => ReglasExtensiones.NormalizarTelefono(telefono);
 
+    /// <summary>
+    /// Validars the imagen archivo.
+    /// </summary>
+    /// <param name="rutaArchivo">The ruta archivo.</param>
+    /// <returns></returns>
     public static string? ValidarImagenArchivo(string rutaArchivo)
     {
         if (string.IsNullOrWhiteSpace(rutaArchivo) || !File.Exists(rutaArchivo))
@@ -104,6 +177,11 @@ public class ValidadorUsuario : IValidador<EntradaUsuario, ResultadoValidacion>
         return null;
     }
 
+    /// <summary>
+    /// Validars the datos personales.
+    /// </summary>
+    /// <param name="entrada">The entrada.</param>
+    /// <param name="resultado">The resultado.</param>
     private static void ValidarDatosPersonales(EntradaUsuario entrada, ResultadoValidacion resultado)
     {
         ValidarIdentidad(entrada.Identidad, resultado);
@@ -126,6 +204,11 @@ public class ValidadorUsuario : IValidador<EntradaUsuario, ResultadoValidacion>
             resultado.RegistrarError(nameof(entrada.Rol), "Selecciona un rol.");
     }
 
+    /// <summary>
+    /// Validars the identidad.
+    /// </summary>
+    /// <param name="identidad">The identidad.</param>
+    /// <param name="resultado">The resultado.</param>
     private static void ValidarIdentidad(string? identidad, ResultadoValidacion resultado)
     {
         resultado.Campo<string?>(nameof(EntradaUsuario.Identidad), identidad)
@@ -133,6 +216,14 @@ public class ValidadorUsuario : IValidador<EntradaUsuario, ResultadoValidacion>
             .IdentidadHondurena("Ingresa una identidad válida de 13 dígitos (solo dígitos, espacios o guiones).");
     }
 
+    /// <summary>
+    /// Validars the nombre.
+    /// </summary>
+    /// <param name="campo">The campo.</param>
+    /// <param name="valor">The valor.</param>
+    /// <param name="mensajeRequerido">The mensaje requerido.</param>
+    /// <param name="mensajeInvalido">The mensaje invalido.</param>
+    /// <param name="resultado">The resultado.</param>
     private static void ValidarNombre(
         string campo,
         string? valor,
@@ -162,6 +253,11 @@ public class ValidadorUsuario : IValidador<EntradaUsuario, ResultadoValidacion>
                 "No se permiten tres o más letras iguales consecutivas en el nombre.");
         }
     }
+    /// <summary>
+    /// Validars the telefono.
+    /// </summary>
+    /// <param name="telefono">The telefono.</param>
+    /// <param name="resultado">The resultado.</param>
     private static void ValidarTelefono(string? telefono,ResultadoValidacion resultado)
     {
         resultado.Campo<string?>(nameof(EntradaUsuario.Telefono), telefono)
@@ -178,6 +274,11 @@ public class ValidadorUsuario : IValidador<EntradaUsuario, ResultadoValidacion>
         }
     }
 
+    /// <summary>
+    /// Validars the fecha.
+    /// </summary>
+    /// <param name="fecha">The fecha.</param>
+    /// <param name="resultado">The resultado.</param>
     private static void ValidarFecha(DateTime fecha,ResultadoValidacion resultado)
     {
         var fechaSolo = fecha.Date;
@@ -208,6 +309,11 @@ public class ValidadorUsuario : IValidador<EntradaUsuario, ResultadoValidacion>
     }
 
 
+    /// <summary>
+    /// Validars the credenciales.
+    /// </summary>
+    /// <param name="entrada">The entrada.</param>
+    /// <param name="resultado">The resultado.</param>
     private static void ValidarCredenciales(EntradaUsuario entrada, ResultadoValidacion resultado)
     {
         var usuario = entrada.NombreUsuario?.Trim() ?? string.Empty;

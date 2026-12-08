@@ -12,22 +12,62 @@ using System.Windows.Input;
 
 namespace ClinicSyncDesktop.Views
 {
+    /// <summary>
+    /// 
+    /// </summary>
+    /// <seealso cref="System.Windows.Window" />
+    /// <seealso cref="System.Windows.Markup.IComponentConnector" />
     public partial class EditarTratamientoWindow : Window
     {
+        /// <summary>
+        /// The validador
+        /// </summary>
         private readonly ValidadorTratamiento _validador = new();
+        /// <summary>
+        /// The controles
+        /// </summary>
         private readonly Dictionary<string, Control> _controles;
+        /// <summary>
+        /// The tratamientos service
+        /// </summary>
         private readonly TratamientosApiService _tratamientosService;
+        /// <summary>
+        /// The tratamiento
+        /// </summary>
         private readonly Tratamiento _tratamiento;
 
+        /// <summary>
+        /// The guardando
+        /// </summary>
         private bool _guardando;
 
+        /// <summary>
+        /// The estado inicial activo
+        /// </summary>
         private bool _estadoInicialActivo;
 
+        /// <summary>
+        /// Gets a value indicating whether [error al guardar].
+        /// </summary>
+        /// <value>
+        ///   <c>true</c> if [error al guardar]; otherwise, <c>false</c>.
+        /// </value>
         public bool ErrorAlGuardar { get; private set; }
 
+        /// <summary>
+        /// Gets the mensaje error.
+        /// </summary>
+        /// <value>
+        /// The mensaje error.
+        /// </value>
         public string MensajeError { get; private set; } =
             "No se pudo actualizar el tratamiento.";
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="EditarTratamientoWindow"/> class.
+        /// </summary>
+        /// <param name="tr">The tr.</param>
+        /// <param name="svc">The SVC.</param>
         public EditarTratamientoWindow(
             Tratamiento tr,
             TratamientosApiService svc)
@@ -61,6 +101,9 @@ namespace ClinicSyncDesktop.Views
             ActualizarControlesEstado();
         }
 
+        /// <summary>
+        /// Actualizars the texto estado.
+        /// </summary>
         private void ActualizarTextoEstado()
         {
             TxtEstado.Text = ChkActivo.IsChecked == true
@@ -68,6 +111,9 @@ namespace ClinicSyncDesktop.Views
                 : "Deshabilitado";
         }
 
+        /// <summary>
+        /// Actualizars the controles estado.
+        /// </summary>
         private void ActualizarControlesEstado()
         {
 
@@ -86,18 +132,30 @@ namespace ClinicSyncDesktop.Views
                 : Visibility.Visible;
         }
 
+        /// <summary>
+        /// Mostrars the error.
+        /// </summary>
+        /// <param name="mensaje">The mensaje.</param>
         private void MostrarError(string mensaje)
         {
             TxtErrorGeneral.Text = mensaje;
             TxtErrorGeneral.Visibility = Visibility.Visible;
         }
 
+        /// <summary>
+        /// Ocultars the error.
+        /// </summary>
         private void OcultarError()
         {
             TxtErrorGeneral.Text = string.Empty;
             TxtErrorGeneral.Visibility = Visibility.Collapsed;
         }
 
+        /// <summary>
+        /// Handles the TextChanged event of the TxtNombre control.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">The <see cref="TextChangedEventArgs"/> instance containing the event data.</param>
         private void TxtNombre_TextChanged(
             object sender,
             TextChangedEventArgs e)
@@ -105,6 +163,11 @@ namespace ClinicSyncDesktop.Views
             OcultarError();
         }
 
+        /// <summary>
+        /// Handles the TextChanged event of the TxtPrecio control.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">The <see cref="TextChangedEventArgs"/> instance containing the event data.</param>
         private void TxtPrecio_TextChanged(
             object sender,
             TextChangedEventArgs e)
@@ -112,6 +175,11 @@ namespace ClinicSyncDesktop.Views
             OcultarError();
         }
 
+        /// <summary>
+        /// Handles the TextChanged event of the TxtDescripcion control.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">The <see cref="TextChangedEventArgs"/> instance containing the event data.</param>
         private void TxtDescripcion_TextChanged(
             object sender,
             TextChangedEventArgs e)
@@ -119,6 +187,11 @@ namespace ClinicSyncDesktop.Views
             OcultarError();
         }
 
+        /// <summary>
+        /// Handles the Click event of the Cerrar control.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">The <see cref="RoutedEventArgs"/> instance containing the event data.</param>
         private void Cerrar_Click(
             object sender,
             RoutedEventArgs e)
@@ -154,6 +227,12 @@ namespace ClinicSyncDesktop.Views
             DialogResult = false;
         }
 
+        /// <summary>
+        /// Validars the formulario.
+        /// </summary>
+        /// <param name="precio">The precio.</param>
+        /// <param name="nombreNormalizado">The nombre normalizado.</param>
+        /// <returns></returns>
         private bool ValidarFormulario(out decimal precio,out string nombreNormalizado)
         {
             var entrada = new EntradaTratamiento(
@@ -181,6 +260,11 @@ namespace ClinicSyncDesktop.Views
             return true;
         }
 
+        /// <summary>
+        /// Handles the Click event of the BtnGuardar control.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">The <see cref="RoutedEventArgs"/> instance containing the event data.</param>
         private async void BtnGuardar_Click(
             object sender,
             RoutedEventArgs e)
@@ -289,6 +373,11 @@ namespace ClinicSyncDesktop.Views
             }
         }
 
+        /// <summary>
+        /// Handles the Checked event of the ChkActivo control.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">The <see cref="RoutedEventArgs"/> instance containing the event data.</param>
         private void ChkActivo_Checked(
             object sender,
             RoutedEventArgs e)
@@ -297,6 +386,11 @@ namespace ClinicSyncDesktop.Views
             OcultarError();
         }
 
+        /// <summary>
+        /// Handles the Unchecked event of the ChkActivo control.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">The <see cref="RoutedEventArgs"/> instance containing the event data.</param>
         private void ChkActivo_Unchecked(
             object sender,
             RoutedEventArgs e)
@@ -305,6 +399,11 @@ namespace ClinicSyncDesktop.Views
             OcultarError();
         }
 
+        /// <summary>
+        /// Handles the MouseLeftButtonDown event of the Barra control.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">The <see cref="MouseButtonEventArgs"/> instance containing the event data.</param>
         private void Barra_MouseLeftButtonDown(
             object sender,
             MouseButtonEventArgs e)

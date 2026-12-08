@@ -11,12 +11,31 @@ using ClinicSyncDesktop.Views.Perfil._2FA;
 
 namespace ClinicSyncDesktop.Views
 {
+    /// <summary>
+    /// 
+    /// </summary>
+    /// <seealso cref="System.Windows.Controls.UserControl" />
+    /// <seealso cref="System.Windows.Markup.IComponentConnector" />
     public partial class PerfilView : UserControl
     {
+        /// <summary>
+        /// The cargando perfil
+        /// </summary>
         private bool cargandoPerfil = false;
+        /// <summary>
+        /// The perfil actual
+        /// </summary>
         private PerfilActual? perfilActual;
+        /// <summary>
+        /// The dos fa configurado
+        /// </summary>
         private bool dosFAConfigurado = false;
 
+        /// <summary>
+        /// Mostrars the notificacion.
+        /// </summary>
+        /// <param name="mensaje">The mensaje.</param>
+        /// <param name="exitoso">if set to <c>true</c> [exitoso].</param>
         private void MostrarNotificacion(string mensaje, bool exitoso)
         {
             PanelAvisos.Children.Clear();
@@ -27,8 +46,14 @@ namespace ClinicSyncDesktop.Views
                 new AvisoNotificacion(mensaje, exitoso));
         }
 
+        /// <summary>
+        /// Occurs when [editar solicitado].
+        /// </summary>
         public event Action<PerfilActual>? EditarSolicitado;
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="PerfilView"/> class.
+        /// </summary>
         public PerfilView()
         {
             InitializeComponent();
@@ -36,6 +61,10 @@ namespace ClinicSyncDesktop.Views
         }
 
 
+        /// <summary>
+        /// Mostrars the seccion.
+        /// </summary>
+        /// <param name="seccion">The seccion.</param>
         private void MostrarSeccion(string seccion)
         {
             PanelDatosPersonales.Visibility =
@@ -84,6 +113,11 @@ namespace ClinicSyncDesktop.Views
                 seccion == "acerca" ? activo : inactivo;
         }
 
+        /// <summary>
+        /// Handles the Click event of the DatosPersonales control.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">The <see cref="RoutedEventArgs"/> instance containing the event data.</param>
         private void DatosPersonales_Click(
             object sender,
             RoutedEventArgs e)
@@ -91,6 +125,11 @@ namespace ClinicSyncDesktop.Views
             MostrarSeccion("datos");
         }
 
+        /// <summary>
+        /// Handles the Click event of the Seguridad control.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">The <see cref="RoutedEventArgs"/> instance containing the event data.</param>
         private void Seguridad_Click(
             object sender,
             RoutedEventArgs e)
@@ -98,6 +137,11 @@ namespace ClinicSyncDesktop.Views
             MostrarSeccion("seguridad");
         }
 
+        /// <summary>
+        /// Handles the Click event of the AcercaDe control.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">The <see cref="RoutedEventArgs"/> instance containing the event data.</param>
         private void AcercaDe_Click(
             object sender,
             RoutedEventArgs e)
@@ -106,6 +150,11 @@ namespace ClinicSyncDesktop.Views
         }
 
 
+        /// <summary>
+        /// Handles the Click event of the CambiarPassword control.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">The <see cref="RoutedEventArgs"/> instance containing the event data.</param>
         private void CambiarPassword_Click(
             object sender,
             RoutedEventArgs e)
@@ -130,6 +179,11 @@ namespace ClinicSyncDesktop.Views
         }
 
 
+        /// <summary>
+        /// Handles the Click event of the CambiarCorreo control.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">The <see cref="RoutedEventArgs"/> instance containing the event data.</param>
         private async void CambiarCorreo_Click(
             object sender,
             RoutedEventArgs e)
@@ -155,6 +209,11 @@ namespace ClinicSyncDesktop.Views
             }
         }
 
+        /// <summary>
+        /// Handles the Click event of the Configurar2FA control.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">The <see cref="RoutedEventArgs"/> instance containing the event data.</param>
         private async void Configurar2FA_Click(
             object sender,
             RoutedEventArgs e)
@@ -226,6 +285,9 @@ namespace ClinicSyncDesktop.Views
         }
 
 
+        /// <summary>
+        /// Cargars the estado2 fa asynchronous.
+        /// </summary>
         private async Task CargarEstado2FAAsync()
         {
             try
@@ -252,6 +314,9 @@ namespace ClinicSyncDesktop.Views
             }
         }
 
+        /// <summary>
+        /// Actualizars the visual2 fa.
+        /// </summary>
         private void ActualizarVisual2FA()
         {
             if (dosFAConfigurado)
@@ -286,6 +351,11 @@ namespace ClinicSyncDesktop.Views
             }
         }
 
+        /// <summary>
+        /// Handles the Loaded event of the PerfilView control.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">The <see cref="RoutedEventArgs"/> instance containing the event data.</param>
         private async void PerfilView_Loaded(
             object sender,
             RoutedEventArgs e)
@@ -293,6 +363,9 @@ namespace ClinicSyncDesktop.Views
             await CargarPerfilAsync();
         }
 
+        /// <summary>
+        /// Cargars the perfil asynchronous.
+        /// </summary>
         private async Task CargarPerfilAsync()
         {
             if (cargandoPerfil)
@@ -348,6 +421,9 @@ namespace ClinicSyncDesktop.Views
             }
         }
 
+        /// <summary>
+        /// Cargars the fotografia asynchronous.
+        /// </summary>
         private async Task CargarFotografiaAsync()
         {
             try
@@ -380,6 +456,9 @@ namespace ClinicSyncDesktop.Views
             }
         }
 
+        /// <summary>
+        /// Mostrars the foto predeterminada.
+        /// </summary>
         private void MostrarFotoPredeterminada()
         {
             ImgPerfil.Source = new BitmapImage(
@@ -389,6 +468,11 @@ namespace ClinicSyncDesktop.Views
         }
 
 
+        /// <summary>
+        /// Formatears the rol.
+        /// </summary>
+        /// <param name="rol">The rol.</param>
+        /// <returns></returns>
         private string FormatearRol(string? rol)
         {
             if (string.IsNullOrWhiteSpace(rol))
@@ -411,6 +495,11 @@ namespace ClinicSyncDesktop.Views
             return rol;
         }
 
+        /// <summary>
+        /// Formatears the sexo.
+        /// </summary>
+        /// <param name="genero">The genero.</param>
+        /// <returns></returns>
         private string FormatearSexo(string? genero)
         {
             if (string.IsNullOrWhiteSpace(genero))
@@ -430,6 +519,11 @@ namespace ClinicSyncDesktop.Views
         }
 
 
+        /// <summary>
+        /// Handles the Click event of the EditarFoto control.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">The <see cref="RoutedEventArgs"/> instance containing the event data.</param>
         private void EditarFoto_Click(
             object sender,
             RoutedEventArgs e)
@@ -440,6 +534,11 @@ namespace ClinicSyncDesktop.Views
             EditarSolicitado?.Invoke(perfilActual);
         }
 
+        /// <summary>
+        /// Handles the TextChanged event of the TxtNombres control.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">The <see cref="TextChangedEventArgs"/> instance containing the event data.</param>
         private void TxtNombres_TextChanged(object sender, TextChangedEventArgs e)
         {
 

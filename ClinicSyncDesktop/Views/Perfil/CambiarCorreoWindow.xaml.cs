@@ -7,22 +7,51 @@ using System.Windows.Media;
 
 namespace ClinicSyncDesktop.Views
 {
+    /// <summary>
+    /// 
+    /// </summary>
+    /// <seealso cref="System.Windows.Window" />
+    /// <seealso cref="System.Windows.Markup.IComponentConnector" />
     public partial class CambiarCorreoWindow : Window
     {
+        /// <summary>
+        /// The sincronizando
+        /// </summary>
         private bool sincronizando;
+        /// <summary>
+        /// The guardando
+        /// </summary>
         private bool guardando;
 
+        /// <summary>
+        /// The verde
+        /// </summary>
         private static readonly Brush Verde = new SolidColorBrush(Color.FromRgb(32, 145, 70));
+        /// <summary>
+        /// The rojo
+        /// </summary>
         private static readonly Brush Rojo = new SolidColorBrush(Color.FromRgb(221, 53, 78));
 
+        /// <summary>
+        /// Gets the error cambio.
+        /// </summary>
+        /// <value>
+        /// The error cambio.
+        /// </value>
         public string? ErrorCambio { get; private set; }
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="CambiarCorreoWindow"/> class.
+        /// </summary>
         public CambiarCorreoWindow()
         {
             InitializeComponent();
             Validar();
         }
 
+        /// <summary>
+        /// Validars this instance.
+        /// </summary>
         private void Validar()
         {
             if (BtnGuardar == null)
@@ -62,12 +91,22 @@ namespace ClinicSyncDesktop.Views
             BtnGuardar.IsEnabled = !guardando && nuevoValido && coinciden && !string.IsNullOrWhiteSpace(contrasena);
         }
 
+        /// <summary>
+        /// Handles the TextChanged event of the Campos control.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">The <see cref="System.Windows.Controls.TextChangedEventArgs"/> instance containing the event data.</param>
         private void Campos_TextChanged(object sender, System.Windows.Controls.TextChangedEventArgs e)
         {
             TxtError.Visibility = Visibility.Collapsed;
             Validar();
         }
 
+        /// <summary>
+        /// Handles the PasswordChanged event of the Campos control.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">The <see cref="RoutedEventArgs"/> instance containing the event data.</param>
         private void Campos_PasswordChanged(object sender, RoutedEventArgs e)
         {
             if (sincronizando) return;
@@ -78,6 +117,11 @@ namespace ClinicSyncDesktop.Views
             Validar();
         }
 
+        /// <summary>
+        /// Handles the TextChanged event of the ContrasenaVisible control.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">The <see cref="System.Windows.Controls.TextChangedEventArgs"/> instance containing the event data.</param>
         private void ContrasenaVisible_TextChanged(object sender, System.Windows.Controls.TextChangedEventArgs e)
         {
             if (sincronizando) return;
@@ -88,6 +132,11 @@ namespace ClinicSyncDesktop.Views
             Validar();
         }
 
+        /// <summary>
+        /// Handles the Click event of the AlternarVisibilidadContrasena control.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">The <see cref="RoutedEventArgs"/> instance containing the event data.</param>
         private void AlternarVisibilidadContrasena_Click(object sender, RoutedEventArgs e)
         {
             bool mostrar = PbContrasena.Visibility == Visibility.Visible;
@@ -95,6 +144,11 @@ namespace ClinicSyncDesktop.Views
             TxtContrasenaVisible.Visibility = mostrar ? Visibility.Visible : Visibility.Collapsed;
         }
 
+        /// <summary>
+        /// Handles the Click event of the Guardar control.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">The <see cref="RoutedEventArgs"/> instance containing the event data.</param>
         private async void Guardar_Click(object sender, RoutedEventArgs e)
         {
             if (guardando) return;
@@ -127,6 +181,11 @@ namespace ClinicSyncDesktop.Views
             }
         }
 
+        /// <summary>
+        /// Handles the Click event of the Cerrar control.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">The <see cref="RoutedEventArgs"/> instance containing the event data.</param>
         private void Cerrar_Click(object sender, RoutedEventArgs e)
         {
             if (guardando) return;
@@ -149,6 +208,11 @@ namespace ClinicSyncDesktop.Views
             DialogResult = false;
         }
 
+        /// <summary>
+        /// Handles the MouseLeftButtonDown event of the Encabezado control.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">The <see cref="MouseButtonEventArgs"/> instance containing the event data.</param>
         private void Encabezado_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
         {
             if (e.LeftButton == MouseButtonState.Pressed)

@@ -15,18 +15,42 @@ using System.Windows.Threading;
 
 namespace ClinicSync.Views
 {
+    /// <summary>
+    /// 
+    /// </summary>
+    /// <seealso cref="System.Windows.Window" />
+    /// <seealso cref="System.Windows.Markup.IComponentConnector" />
     public partial class MenuLateral : Window
     {
+        /// <summary>
+        /// The boton seleccionado
+        /// </summary>
         private Button? botonSeleccionado;
 
+        /// <summary>
+        /// The tratamientos service
+        /// </summary>
         private readonly TratamientosApiService tratamientosService = new();
+        /// <summary>
+        /// The notificaciones service
+        /// </summary>
         private readonly NotificacionesApiService notificacionesService = new();
 
+        /// <summary>
+        /// The reloj notificaciones
+        /// </summary>
         private readonly DispatcherTimer relojNotificaciones =
             new() { Interval = TimeSpan.FromMinutes(1) };
 
+        /// <summary>
+        /// The cargando notificaciones
+        /// </summary>
         private bool cargandoNotificaciones;
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="MenuLateral"/> class.
+        /// </summary>
+        /// <param name="modulo">The modulo.</param>
         public MenuLateral(string modulo = "Pacientes")
         {
             InitializeComponent();
@@ -37,6 +61,11 @@ namespace ClinicSync.Views
         }
 
 
+        /// <summary>
+        /// Handles the Loaded event of the Ventana control.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">The <see cref="RoutedEventArgs"/> instance containing the event data.</param>
         private async void Ventana_Loaded(
             object sender,
             RoutedEventArgs e)
@@ -45,6 +74,9 @@ namespace ClinicSync.Views
         }
 
 
+        /// <summary>
+        /// Actualizars the datos usuario asynchronous.
+        /// </summary>
         private async Task ActualizarDatosUsuarioAsync()
         {
             try
@@ -69,6 +101,11 @@ namespace ClinicSync.Views
         }
 
 
+        /// <summary>
+        /// Handles the Click event of the Modulo control.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">The <see cref="RoutedEventArgs"/> instance containing the event data.</param>
         private void Modulo_Click(
             object sender,
             RoutedEventArgs e)
@@ -83,6 +120,10 @@ namespace ClinicSync.Views
         }
 
 
+        /// <summary>
+        /// Abrirs the modulo.
+        /// </summary>
+        /// <param name="modulo">The modulo.</param>
         public void AbrirModulo(string modulo)
         {
             switch (modulo)
@@ -186,6 +227,10 @@ namespace ClinicSync.Views
         }
 
 
+        /// <summary>
+        /// Resaltars the boton.
+        /// </summary>
+        /// <param name="boton">The boton.</param>
         private void ResaltarBoton(Button? boton)
         {
             if (botonSeleccionado != null)
@@ -214,6 +259,11 @@ namespace ClinicSync.Views
         }
 
 
+        /// <summary>
+        /// Crears the vista temporal.
+        /// </summary>
+        /// <param name="modulo">The modulo.</param>
+        /// <returns></returns>
         private static UserControl CrearVistaTemporal(
             string modulo)
         {
@@ -247,6 +297,10 @@ namespace ClinicSync.Views
         }
 
 
+        /// <summary>
+        /// Abrirs the expediente.
+        /// </summary>
+        /// <param name="idPaciente">The identifier paciente.</param>
         public void AbrirExpediente(int idPaciente)
         {
             ContenidoPrincipal.Content =
@@ -255,12 +309,20 @@ namespace ClinicSync.Views
             ResaltarBoton(btnPacientes);
         }
 
+        /// <summary>
+        /// Volvers a pacientes.
+        /// </summary>
         public void VolverAPacientes()
         {
             AbrirModulo("Pacientes");
         }
 
 
+        /// <summary>
+        /// Handles the Click event of the Campana control.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">The <see cref="RoutedEventArgs"/> instance containing the event data.</param>
         private async void Campana_Click(
             object sender,
             RoutedEventArgs e)
@@ -277,6 +339,11 @@ namespace ClinicSync.Views
         }
 
 
+        /// <summary>
+        /// Handles the Click event of the Usuario control.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">The <see cref="RoutedEventArgs"/> instance containing the event data.</param>
         private void Usuario_Click(
             object sender,
             RoutedEventArgs e)
@@ -288,6 +355,11 @@ namespace ClinicSync.Views
         }
 
 
+        /// <summary>
+        /// Handles the Click event of the MarcarLeidas control.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">The <see cref="RoutedEventArgs"/> instance containing the event data.</param>
         private async void MarcarLeidas_Click(
             object sender,
             RoutedEventArgs e)
@@ -306,6 +378,11 @@ namespace ClinicSync.Views
         }
 
 
+        /// <summary>
+        /// Handles the Click event of the VerTodas control.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">The <see cref="RoutedEventArgs"/> instance containing the event data.</param>
         private void VerTodas_Click(
             object sender,
             RoutedEventArgs e)
@@ -316,6 +393,11 @@ namespace ClinicSync.Views
         }
 
 
+        /// <summary>
+        /// Handles the Click event of the Configuracion control.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">The <see cref="RoutedEventArgs"/> instance containing the event data.</param>
         private void Configuracion_Click(
             object sender,
             RoutedEventArgs e)
@@ -326,6 +408,11 @@ namespace ClinicSync.Views
         }
 
 
+        /// <summary>
+        /// Handles the Click event of the CerrarSesion control.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">The <see cref="RoutedEventArgs"/> instance containing the event data.</param>
         private async void CerrarSesion_Click(
             object sender,
             RoutedEventArgs e)
@@ -358,6 +445,9 @@ namespace ClinicSync.Views
         }
 
 
+        /// <summary>
+        /// Preparars the notificaciones.
+        /// </summary>
         private void PrepararNotificaciones()
         {
             relojNotificaciones.Tick += async (_, _) =>
@@ -375,6 +465,9 @@ namespace ClinicSync.Views
         }
 
 
+        /// <summary>
+        /// Cargars the notificaciones asynchronous.
+        /// </summary>
         private async Task CargarNotificacionesAsync()
         {
             if (cargandoNotificaciones)
@@ -456,6 +549,9 @@ namespace ClinicSync.Views
         }
 
 
+        /// <summary>
+        /// Mostrars the perfil.
+        /// </summary>
         private void MostrarPerfil()
         {
             PerfilView vista = new PerfilView();
@@ -465,6 +561,10 @@ namespace ClinicSync.Views
             ContenidoPrincipal.Content = vista;
         }
 
+        /// <summary>
+        /// Abrirs the editar perfil.
+        /// </summary>
+        /// <param name="perfil">The perfil.</param>
         private void AbrirEditarPerfil(
             PerfilActual perfil)
         {

@@ -4,6 +4,10 @@ using System.Text.RegularExpressions;
 
 namespace ClinicSyncDesktop.Validations;
 
+/// <summary>
+/// 
+/// </summary>
+/// <seealso cref="System.IEquatable&lt;ClinicSyncDesktop.Validations.EntradaPerfil&gt;" />
 public record EntradaPerfil(
     string Identidad,
     string Nombres,
@@ -13,28 +17,86 @@ public record EntradaPerfil(
     string Telefono,
     string CorreoContacto);
 
+/// <summary>
+/// 
+/// </summary>
+/// <seealso cref="ClinicSyncDesktop.Validations.ResultadoValidacion" />
 public sealed class ResultadoValidacionPerfil : ResultadoValidacion
 {
+    /// <summary>
+    /// Gets or sets the identidad normalizada.
+    /// </summary>
+    /// <value>
+    /// The identidad normalizada.
+    /// </value>
     public string IdentidadNormalizada { get; set; } = string.Empty;
+    /// <summary>
+    /// Gets or sets the nombres normalizados.
+    /// </summary>
+    /// <value>
+    /// The nombres normalizados.
+    /// </value>
     public string NombresNormalizados { get; set; } = string.Empty;
+    /// <summary>
+    /// Gets or sets the apellidos normalizados.
+    /// </summary>
+    /// <value>
+    /// The apellidos normalizados.
+    /// </value>
     public string ApellidosNormalizados { get; set; } = string.Empty;
+    /// <summary>
+    /// Gets or sets the telefono normalizado.
+    /// </summary>
+    /// <value>
+    /// The telefono normalizado.
+    /// </value>
     public string TelefonoNormalizado { get; set; } = string.Empty;
+    /// <summary>
+    /// Gets or sets the correo contacto normalizado.
+    /// </summary>
+    /// <value>
+    /// The correo contacto normalizado.
+    /// </value>
     public string CorreoContactoNormalizado { get; set; } = string.Empty;
+    /// <summary>
+    /// Gets or sets the fecha nacimiento.
+    /// </summary>
+    /// <value>
+    /// The fecha nacimiento.
+    /// </value>
     public DateTime FechaNacimiento { get; set; }
 }
 
+/// <summary>
+/// 
+/// </summary>
+/// <seealso cref="ClinicSyncDesktop.Validations.IValidador&lt;ClinicSyncDesktop.Validations.EntradaPerfil, ClinicSyncDesktop.Validations.ResultadoValidacionPerfil&gt;" />
 public sealed class ValidadorPerfil :
     IValidador<EntradaPerfil, ResultadoValidacionPerfil>
 {
+    /// <summary>
+    /// The patron nombre
+    /// </summary>
     private const string PatronNombre =
         @"^[\p{L}]+(?:[ '\-][\p{L}]+)*$";
 
+    /// <summary>
+    /// The patron identidad
+    /// </summary>
     private const string PatronIdentidad =
         @"^(\d{13}|\d{4}-\d{4}-\d{5})$";
 
+    /// <summary>
+    /// The patron telefono
+    /// </summary>
     private const string PatronTelefono =
         @"^[23789]\d{7}$|^[23789]\d{3}-\d{4}$";
 
+    /// <summary>
+    /// Validars the specified entrada.
+    /// </summary>
+    /// <param name="entrada">The entrada.</param>
+    /// <returns></returns>
     public ResultadoValidacionPerfil Validar(EntradaPerfil entrada)
     {
         var resultado = new ResultadoValidacionPerfil
@@ -146,6 +208,14 @@ public sealed class ValidadorPerfil :
         return resultado;
     }
 
+    /// <summary>
+    /// Validars the nombre.
+    /// </summary>
+    /// <param name="resultado">The resultado.</param>
+    /// <param name="campo">The campo.</param>
+    /// <param name="valor">The valor.</param>
+    /// <param name="requerido">The requerido.</param>
+    /// <param name="invalido">The invalido.</param>
     private static void ValidarNombre(
         ResultadoValidacion resultado,
         string campo,
@@ -178,6 +248,11 @@ public sealed class ValidadorPerfil :
         }
     }
 
+    /// <summary>
+    /// Normalizars the texto.
+    /// </summary>
+    /// <param name="valor">The valor.</param>
+    /// <returns></returns>
     private static string NormalizarTexto(string valor) =>
         Regex.Replace(valor.Trim(), @"\s+", " ");
 }
