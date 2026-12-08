@@ -1,10 +1,6 @@
 ﻿namespace ClinicSyncServer.Features.Expedientes.Responses
 {
-    /* Detalles:
-	   - IdExpediente e IdVisita se excluyen; son implícitos.
-	   - NombreArchivo aparece solo como Nombre.
-	   - HashArchivo se excluye. Se envía mediante header.
-    */
+    
     public class ArchivoExpedienteListado
     {
 

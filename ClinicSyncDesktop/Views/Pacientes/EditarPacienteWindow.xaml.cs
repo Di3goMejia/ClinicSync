@@ -241,9 +241,6 @@ namespace ClinicSyncDesktop.Views
             EstablecerFecha(fecha);
         }
 
-        // =====================================
-        // ABRIR CALENDARIO
-        // =====================================
         private void Calendario_Click(
             object sender,
             RoutedEventArgs e)
@@ -316,9 +313,6 @@ namespace ClinicSyncDesktop.Views
             popupCalendario.IsOpen = true;
         }
 
-        // =====================================
-        // CERRAR VENTANA
-        // =====================================
         private void Cerrar_Click(
             object sender,
             RoutedEventArgs e)
@@ -390,10 +384,6 @@ namespace ClinicSyncDesktop.Views
                 return;
             }
 
-            // =================================
-            // PACIENTE ACTIVO
-            // OBTENER INFORMACIÓN
-            // =================================
             string identidadTexto =
                 txtIdentidad.Text.Trim();
 
@@ -455,9 +445,6 @@ namespace ClinicSyncDesktop.Views
             DateTime fechaNacimiento = resultadoValidacion.FechaNacimiento;
             string sexo = sexoSeleccionado!;
 
-            // =================================
-            // FORMATEAR INFORMACIÓN
-            // =================================
             string identidadFormateada =
                 identidad.Substring(0, 4) + "-" +
                 identidad.Substring(4, 4) + "-" +
@@ -467,9 +454,6 @@ namespace ClinicSyncDesktop.Views
                 telefono.Substring(0, 4) + "-" +
                 telefono.Substring(4, 4);
 
-            // =================================
-            // GUARDAR EN SQL SERVER
-            // =================================
             guardando = true;
             btnGuardar.IsEnabled = false;
 
@@ -512,8 +496,6 @@ namespace ClinicSyncDesktop.Views
                     return;
                 }
 
-                // CAMBIAR ESTADO DESPUÉS DE
-                // GUARDAR CORRECTAMENTE
                 if (!nuevoEstado)
                 {
                     await ClienteApi.CambiarEstadoPacienteAsync(

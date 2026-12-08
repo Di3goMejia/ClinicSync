@@ -15,7 +15,6 @@ namespace ClinicSyncServer.Features.Expedientes
             var grupo = app.MapGroup("/api/pacientes")
                 .RequireAuthorization();
 
-            // OBTENER EXPEDIENTE DEL PACIENTE
             grupo.MapGet(
                 "/{idPaciente:int}/expediente",
                 async (
@@ -30,7 +29,6 @@ namespace ClinicSyncServer.Features.Expedientes
                 }
             ).RequireAuthorization(PermisosSeguridad.ExpedientesLeer);
 
-            // MODIFICAR EXPEDIENTE DEL PACIENTE
             grupo.MapPatch(
                 "/{idPaciente:int}/expediente",
                 async (
@@ -44,7 +42,6 @@ namespace ClinicSyncServer.Features.Expedientes
                 }
             ).RequireAuthorization(PermisosSeguridad.ExpedientesModificar);
 
-            // LISTAR VISITAS DEL PACIENTE
             grupo.MapGet(
                 "/{idPaciente:int}/expediente/visitas",
                 async (

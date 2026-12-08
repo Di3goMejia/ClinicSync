@@ -15,7 +15,6 @@ namespace ClinicSyncServer.Features.Expedientes
             var grupo = app.MapGroup("/api/visitas")
                 .RequireAuthorization();
 
-            // OBTENER VISITA
             grupo.MapGet(
                 "/{idVisita:int}",
                 async (
@@ -30,7 +29,6 @@ namespace ClinicSyncServer.Features.Expedientes
                 }
             ).RequireAuthorization(PermisosSeguridad.ExpedientesLeer);
 
-            // LISTAR TRATAMIENTOS DE UNA VISITA
             grupo.MapGet(
                 "/{idVisita:int}/tratamientos",
                 async (
@@ -50,7 +48,6 @@ namespace ClinicSyncServer.Features.Expedientes
                 }
             ).RequireAuthorization(PermisosSeguridad.ExpedientesLeer);
 
-            // CREAR VISITA
             grupo.MapPost(
                 "/",
                 async (
@@ -68,7 +65,6 @@ namespace ClinicSyncServer.Features.Expedientes
                 }
             ).RequireAuthorization(PermisosSeguridad.ExpedientesModificar);
 
-            // MODIFICAR VISITA
             grupo.MapPut(
                 "/{idVisita:int}",
                 async (
@@ -84,7 +80,6 @@ namespace ClinicSyncServer.Features.Expedientes
                 }
             ).RequireAuthorization(PermisosSeguridad.ExpedientesModificar);
 
-            // CREAR VISITA COMPLETA CON TRATAMIENTOS
             grupo.MapPost(
                 "/completa",
                 async (
@@ -102,8 +97,6 @@ namespace ClinicSyncServer.Features.Expedientes
                 }
             ).RequireAuthorization(PermisosSeguridad.ExpedientesModificar);
 
-
-            // MODIFICAR VISITA COMPLETA CON TRATAMIENTOS
             grupo.MapPut(
                 "/{idVisita:int}/completa",
                 async (

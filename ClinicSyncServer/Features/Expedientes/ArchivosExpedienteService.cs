@@ -16,7 +16,7 @@ namespace ClinicSyncServer.Features.Expedientes
         IExpedientesService expedientes,
         IStorageService almacen) : IArchivosExpedienteService
     {
-        private const long TamanoMaximo = 10 * 1024 * 1024; // 10 MiB
+        private const long TamanoMaximo = 10 * 1024 * 1024;
         private readonly IReadOnlyList<string> ExtensionesPermitidas = [
             ".png", ".jpg", ".jpeg", ".pdf"
         ];
@@ -106,16 +106,13 @@ namespace ClinicSyncServer.Features.Expedientes
                 ct) ?? throw new ReglaNegocioException(
                     "El expediente no existe.", 0);
 
-            // VALIDAR TAMAÑO
             if (archivo.Length > TamanoMaximo)
                 throw new ReglaNegocioException("El archivo supera el máximo permitido (10 MiB).", 0);
 
-            // VALIDAR EXTENSIÓN
             string extension = Path.GetExtension(archivo.FileName).ToLowerInvariant();
             if (!ExtensionesPermitidas.Contains(extension))
                 throw new ReglaNegocioException("Extensión no permitida. Se permiten .jpg, .jpeg, .png y .pdf.", 0);
 
-            // LEER CONTENIDO
             byte[] contenido;
             using var mem = new MemoryStream();
 
@@ -123,13 +120,11 @@ namespace ClinicSyncServer.Features.Expedientes
             contenido = mem.ToArray();
             mem.Position = 0;
 
-            // VALIDAR CONTENIDO REAL
             if (!TipoValido(contenido, extension))
                 throw new ReglaNegocioException("El contenido no corresponde al tipo de archivo", 0);
 
             string tipoMime = MimesExtension[extension];
 
-            // GENERAR HASH SHA256
             var hash = CalcularHash(contenido);
 
             var idArchivo = Guid.NewGuid();

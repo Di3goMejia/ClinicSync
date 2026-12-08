@@ -326,7 +326,6 @@ namespace ClinicSyncDesktop.Views
                 });
         }
 
-        // BOTÓN SIGUIENTE
         private void Siguiente_Click(
             object sender,
             RoutedEventArgs e)
@@ -345,7 +344,6 @@ namespace ClinicSyncDesktop.Views
             }
         }
 
-        // BOTÓN REGRESAR
         private void Regresar_Click(
             object sender,
             RoutedEventArgs e)
@@ -356,12 +354,10 @@ namespace ClinicSyncDesktop.Views
             }
         }
 
-        // ABRIR CALENDARIO
         private void CalendarioVisita_Click(
             object sender,
             RoutedEventArgs e)
         {
-            // BLOQUEAR FECHAS FUTURAS
             calFechaVisita.DisplayDateEnd =
                 DateTime.Today;
 
@@ -389,7 +385,6 @@ namespace ClinicSyncDesktop.Views
             PopupCalendarioVisita.IsOpen = true;
         }
 
-        // SELECCIONAR FECHA DEL CALENDARIO
         private void CalendarioVisita_SelectedDatesChanged(
             object sender,
             SelectionChangedEventArgs e)
@@ -414,7 +409,6 @@ namespace ClinicSyncDesktop.Views
             }
         }
 
-        // VALIDAR FECHA ESCRITA MANUALMENTE
         private void FechaVisita_LostFocus(
             object sender,
             RoutedEventArgs e)
@@ -450,7 +444,6 @@ namespace ClinicSyncDesktop.Views
                 fecha.ToString("yyyy/MM/dd");
         }
 
-        // FILTRAR TRATAMIENTOS
         private bool FiltrarTratamiento(object objeto)
         {
             if (objeto is not TratamientoOpcion t)
@@ -467,7 +460,6 @@ namespace ClinicSyncDesktop.Views
                     StringComparison.OrdinalIgnoreCase);
         }
 
-        // BUSCAR TRATAMIENTO
         private void BuscarTratamiento_TextChanged(
             object sender,
             TextChangedEventArgs e)
@@ -604,7 +596,6 @@ namespace ClinicSyncDesktop.Views
         }
 
 
-        // SUBIR ARCHIVOS PENDIENTES
         private void SubirArchivo_Click(
             object sender,
             RoutedEventArgs e)
@@ -707,12 +698,10 @@ namespace ClinicSyncDesktop.Views
             MostrarPaso(1);
         }
 
-        // CERRAR CON CONFIRMACIÓN DE DESCARTE
         private void Cancelar_Click(
             object sender,
             RoutedEventArgs e)
         {
-            // REUTILIZAR VENTANA EXISTENTE
             ConfirmarDescarteWindow confirmar =
                 new ConfirmarDescarteWindow();
 
@@ -720,13 +709,11 @@ namespace ClinicSyncDesktop.Views
 
             bool? respuesta = confirmar.ShowDialog();
 
-            // SÍ: DESCARTAR Y CERRAR
             if (respuesta == true)
             {
                 DialogResult = false;
             }
 
-            // NO: MANTENER EL FORMULARIO ABIERTO
         }
     }
 }

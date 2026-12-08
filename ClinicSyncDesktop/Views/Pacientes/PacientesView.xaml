@@ -10,7 +10,6 @@
 
     <UserControl.Resources>
 
-        <!-- DEGRADADO TURQUESA -->
         <LinearGradientBrush x:Key="Turquesa"
                              StartPoint="0,0"
                              EndPoint="1,0">
@@ -18,7 +17,6 @@
             <GradientStop Color="#138DAA" Offset="1"/>
         </LinearGradientBrush>
 
-        <!-- BUSCADOR REDONDEADO -->
         <Style x:Key="Buscador" TargetType="{x:Type TextBox}">
             <Setter Property="Background" Value="#F5F7F4"/>
             <Setter Property="Foreground" Value="#17475A"/>
@@ -42,7 +40,6 @@
             </Setter>
         </Style>
 
-        <!-- INTERRUPTOR DE ESTADO -->
         <Style x:Key="Interruptor" TargetType="{x:Type CheckBox}">
             <Setter Property="Width" Value="34"/>
             <Setter Property="Height" Value="17"/>
@@ -84,7 +81,6 @@
             </Setter>
         </Style>
 
-        <!-- ENCABEZADOS -->
         <Style TargetType="{x:Type DataGridColumnHeader}">
             <Setter Property="Background" Value="#D9DDD8"/>
             <Setter Property="Foreground" Value="#17475A"/>
@@ -98,7 +94,6 @@
             <Setter Property="BorderThickness" Value="0"/>
         </Style>
 
-        <!-- FILAS -->
         <Style TargetType="{x:Type DataGridRow}">
             <Setter Property="Height" Value="42"/>
             <Setter Property="BorderThickness" Value="0"/>
@@ -106,7 +101,6 @@
                     Value="Center"/>
         </Style>
 
-        <!-- CELDAS -->
         <Style TargetType="{x:Type DataGridCell}">
             <Setter Property="BorderThickness" Value="0"/>
             <Setter Property="Background" Value="Transparent"/>
@@ -125,7 +119,6 @@
             </Style.Triggers>
         </Style>
 
-        <!-- TEXTO CENTRADO -->
         <Style x:Key="TextoCentrado" TargetType="{x:Type TextBlock}">
             <Setter Property="HorizontalAlignment" Value="Center"/>
             <Setter Property="VerticalAlignment" Value="Center"/>
@@ -134,7 +127,6 @@
             <Setter Property="FontSize" Value="15"/>
         </Style>
 
-        <!-- BOTONES DE ICONOS -->
         <Style x:Key="BotonIcono" TargetType="{x:Type Button}">
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="BorderThickness" Value="0"/>
@@ -170,11 +162,9 @@
         </Style>
 
     </UserControl.Resources>
-
-    <!-- CONTENIDO DEL MÓDULO -->
+    
     <Grid Margin="18,20,18,18">
 
-        <!-- FONDO CON LAS CUATRO ESQUINAS REDONDEADAS -->
         <Border Background="#D9DDD8"
                 CornerRadius="12">
 
@@ -184,7 +174,6 @@
                     <RowDefinition Height="*"/>
                 </Grid.RowDefinitions>
 
-                <!-- BARRA SUPERIOR -->
                 <Border Grid.Row="0"
                         Background="{StaticResource Turquesa}"
                         CornerRadius="12,12,0,0">
@@ -196,7 +185,6 @@
                             <ColumnDefinition Width="190"/>
                         </Grid.ColumnDefinitions>
 
-                        <!-- AGREGAR NUEVO -->
                         <Button Grid.Column="0"
                                 Style="{StaticResource BotonAgregar}"
                                 HorizontalAlignment="Left"
@@ -216,8 +204,7 @@
                                            VerticalAlignment="Center"/>
                             </StackPanel>
                         </Button>
-
-                        <!-- BUSCADOR -->
+                        
                         <TextBlock Grid.Column="1"
                                    Text="Buscar:"
                                    Foreground="White"
@@ -234,7 +221,6 @@
                     </Grid>
                 </Border>
 
-                <!-- TABLA DE PACIENTES -->
                 <DataGrid x:Name="dgPacientes"
                           Grid.Row="1"
                           Background="Transparent"
@@ -259,7 +245,6 @@
                           HorizontalScrollBarVisibility="Auto"
                           VerticalScrollBarVisibility="Auto">
 
-                    <!-- RECORTE DE LAS ESQUINAS INFERIORES -->
                     <DataGrid.OpacityMask>
                         <VisualBrush Stretch="Fill">
                             <VisualBrush.Visual>
@@ -273,42 +258,36 @@
 
                     <DataGrid.Columns>
 
-                        <!-- IDENTIDAD -->
                         <DataGridTextColumn
                             Header="Identidad"
                             Binding="{Binding Identidad}"
                             ElementStyle="{StaticResource TextoCentrado}"
                             Width="1.5*"/>
 
-                        <!-- NOMBRE -->
                         <DataGridTextColumn
                             Header="Nombre del paciente"
                             Binding="{Binding NombreCompleto}"
                             ElementStyle="{StaticResource TextoCentrado}"
                             Width="2.2*"/>
 
-                        <!-- SEXO -->
                         <DataGridTextColumn
                             Header="Sexo"
                             Binding="{Binding Sexo}"
                             ElementStyle="{StaticResource TextoCentrado}"
                             Width="0.5*"/>
 
-                        <!-- EDAD -->
                         <DataGridTextColumn
                             Header="Edad"
                             Binding="{Binding Edad}"
                             ElementStyle="{StaticResource TextoCentrado}"
                             Width="0.55*"/>
 
-                        <!-- TELÉFONO -->
                         <DataGridTextColumn
                             Header="Teléfono"
                             Binding="{Binding Telefono}"
                             ElementStyle="{StaticResource TextoCentrado}"
                             Width="1.1*"/>
 
-                        <!-- ESTADO -->
                         <DataGridTemplateColumn
                             Header="Estado"
                             Width="0.8*"
@@ -328,7 +307,6 @@
                             </DataGridTemplateColumn.CellTemplate>
                         </DataGridTemplateColumn>
 
-                        <!-- EXPEDIENTE -->
                         <DataGridTemplateColumn
                             Header=""
                             Width="50"
@@ -351,7 +329,6 @@
                             </DataGridTemplateColumn.CellTemplate>
                         </DataGridTemplateColumn>
 
-                        <!-- EDITAR -->
                         <DataGridTemplateColumn
                             Header=""
                             Width="60"
@@ -379,7 +356,6 @@
             </Grid>
         </Border>
 
-        <!-- AVISOS DE ÉXITO Y ERROR -->
         <StackPanel x:Name="PanelAvisos"
                     HorizontalAlignment="Right"
                     VerticalAlignment="Bottom"
