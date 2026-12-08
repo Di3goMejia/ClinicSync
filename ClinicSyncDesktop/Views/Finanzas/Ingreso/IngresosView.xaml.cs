@@ -11,52 +11,32 @@ namespace ClinicSyncDesktop.Views
 {
     public partial class IngresosView : UserControl
     {
-        // SERVICIO DE INGRESOS
         private readonly IngresosApiService servicio = new();
-
-        // LISTA COMPLETA DE INGRESOS
-        private IngresoListado[] ingresos =
-            Array.Empty<IngresoListado>();
-
-        // FILTRO SELECCIONADO
+        private IngresoListado[] ingresos = Array.Empty<IngresoListado>();
         private string filtroActual = "Todos";
         private string estadoActual = "Todos";
-        // EVENTO PARA EDICIÓN
         public event Action<IngresoListado>? EditarIngresoSolicitado;
-
-        // EVITA CARGAS SIMULTÁNEAS
         private bool cargandoIngresos = false;
 
-        // CONSTRUCTOR
         public IngresosView()
         {
             InitializeComponent();
-
-            // Al abrir, seleccionar Todos.
             filtroActual = "Todos";
-
-            // Actualizar colores de los botones.
             ActualizarBotones();
-
-            // Cargar ingresos cuando aparezca la pantalla.
             Loaded += IngresosView_Loaded;
         }
-
-        // CARGAR INGRESOS AL ABRIR LA PANTALLA
         private async void IngresosView_Loaded(
             object sender, RoutedEventArgs e)
         {
             await CargarIngresosAsync();
         }
 
-        // OBTENER INGRESOS DESDE LA API
         private async Task CargarIngresosAsync()
         {
             if (cargandoIngresos)
                 return;
 
             cargandoIngresos = true;
-
             ErrorListado.Text = "";
             ErrorListado.Visibility = Visibility.Collapsed;
 
@@ -64,14 +44,9 @@ namespace ClinicSyncDesktop.Views
             {
                 var resultado =
                     await servicio.ObtenerIngresosAsync();
-
                 ingresos = resultado ??
                     Array.Empty<IngresoListado>();
-
-                // Aplicar el filtro activo a los nuevos datos.
                 AplicarFiltro();
-
-                // Actualizar la tabla.
                 DgIngresos.Items.Refresh();
             }
             catch (Exception ex)
@@ -84,7 +59,6 @@ namespace ClinicSyncDesktop.Views
             }
         }
 
-        // MOSTRAR ERRORES EN PANTALLA
         private void MostrarError(string mensaje, bool exitoso)
         {
             PanelAvisos.Children.Clear();
@@ -95,8 +69,7 @@ namespace ClinicSyncDesktop.Views
 
             PanelAvisos.Children.Add(aviso);
         }
-
-        // FILTRAR LOS INGRESOS SEGÚN LA FECHA
+        
         private void AplicarFiltro()
         {
             DateTime hoy = DateTime.Today;
@@ -106,7 +79,6 @@ namespace ClinicSyncDesktop.Views
             switch (filtroActual)
             {
                 case "Todos":
-                    // Mostrar todos sin filtrar por fecha.
                     break;
 
                 case "Hoy":
@@ -151,16 +123,10 @@ namespace ClinicSyncDesktop.Views
                 .ThenByDescending(i => i.IdIngreso)
                 .ToList();
         }
-
-        // CAMBIAR FILTRO Y ACTUALIZAR LA TABLA
         private void CambiarFiltro(string filtro)
         {
             filtroActual = filtro;
-
-            // Oscurecer el botón seleccionado.
             ActualizarBotones();
-
-            // Mostrar los ingresos correspondientes.
             AplicarFiltro();
         }
 
@@ -178,15 +144,11 @@ namespace ClinicSyncDesktop.Views
 
             AplicarFiltro();
         }
-        // ACTUALIZAR LOS COLORES DE LOS CUATRO BOTONES
         private void ActualizarBotones()
         {
-            // Color del botón seleccionado.
             Brush colorSeleccionado =
                 new SolidColorBrush(
                     Color.FromRgb(124, 194, 207));
-
-            // Color de los botones no seleccionados.
             Brush colorNormal = Brushes.WhiteSmoke;
 
             BtnHoy.Background =
@@ -209,36 +171,26 @@ namespace ClinicSyncDesktop.Views
                     ? colorSeleccionado
                     : colorNormal;
         }
-
-        // BOTÓN HOY
         private void Hoy_Click(
             object sender, RoutedEventArgs e)
         {
             CambiarFiltro("Hoy");
         }
-
-        // BOTÓN SEMANA
         private void Semana_Click(
             object sender, RoutedEventArgs e)
         {
             CambiarFiltro("Semana");
         }
-
-        // BOTÓN MES
         private void Mes_Click(
             object sender, RoutedEventArgs e)
         {
             CambiarFiltro("Mes");
         }
-
-        // BOTÓN TODOS
         private void BtnTodos_Click(
             object sender, RoutedEventArgs e)
         {
             CambiarFiltro("Todos");
         }
-
-        // AGREGAR NUEVO INGRESO
         private async void AgregarNuevo_Click(
             object sender, RoutedEventArgs e)
         {
@@ -264,8 +216,6 @@ namespace ClinicSyncDesktop.Views
                     false);
             }
         }
-
-        // EDITAR INGRESO CON EL BOTÓN ENGRANAJE
         private async void EditarIngreso_Click(
             object sender, RoutedEventArgs e)
         {
@@ -281,9 +231,7 @@ namespace ClinicSyncDesktop.Views
                 Owner = Window.GetWindow(this)
             };
 
-            bool? resultado = ventana.ShowDialog();
-
-            if (resultado == true)
+            if (ventana.ShowDialog() == true)
             {
                 await CargarIngresosAsync();
 

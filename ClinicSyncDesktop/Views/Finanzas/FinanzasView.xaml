@@ -3,55 +3,44 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              Background="#F0F3EF">
 
-    <!-- RECURSOS Y ESTILOS -->
     <UserControl.Resources>
 
-        <!-- ESTILO DE LAS PESTAÑAS -->
         <Style x:Key="EstiloPestanas"
                TargetType="Button">
 
-            <!-- TAMAÑO -->
             <Setter Property="Width" Value="125"/>
             <Setter Property="Height" Value="35"/>
 
-            <!-- COLORES -->
             <Setter Property="Background"
                     Value="#F7F9F7"/>
 
             <Setter Property="Foreground"
                     Value="#17475A"/>
 
-            <!-- TEXTO -->
             <Setter Property="FontSize" Value="13"/>
             <Setter Property="FontWeight"
                     Value="SemiBold"/>
 
-            <!-- BORDES -->
             <Setter Property="BorderThickness"
                     Value="0"/>
 
-            <!-- SEPARACIÓN -->
             <Setter Property="Margin"
                     Value="10,0"/>
 
-            <!-- CURSOR -->
             <Setter Property="Cursor"
                     Value="Hand"/>
 
-            <!-- PLANTILLA DEL BOTÓN -->
             <Setter Property="Template">
 
                 <Setter.Value>
 
                     <ControlTemplate TargetType="Button">
 
-                        <!-- CONTENEDOR DEL BOTÓN -->
                         <Border
                             x:Name="BordeBoton"
                             Background="{TemplateBinding Background}"
                             CornerRadius="20">
 
-                            <!-- SOMBRA DIFUMINADA -->
                             <Border.Effect>
 
                                 <DropShadowEffect
@@ -63,17 +52,14 @@
 
                             </Border.Effect>
 
-                            <!-- CONTENIDO -->
                             <ContentPresenter
                                 HorizontalAlignment="Center"
                                 VerticalAlignment="Center"/>
 
                         </Border>
 
-                        <!-- EFECTOS -->
                         <ControlTemplate.Triggers>
 
-                            <!-- AL PASAR EL MOUSE -->
                             <Trigger
                                 Property="IsMouseOver"
                                 Value="True">
@@ -97,7 +83,6 @@
 
                             </Trigger>
 
-                            <!-- BOTÓN PRESIONADO -->
                             <Trigger
                                 Property="IsPressed"
                                 Value="True">
@@ -121,25 +106,15 @@
 
     </UserControl.Resources>
 
-    <!-- ===================================== -->
-    <!-- CONTENEDOR PRINCIPAL DE FINANZAS      -->
-    <!-- ===================================== -->
-
     <Grid Margin="16,-25,16,15">
 
         <Grid.RowDefinitions>
 
-            <!-- FILA DE BOTONES -->
             <RowDefinition Height="Auto"/>
 
-            <!-- ÁREA DE CONTENIDO -->
             <RowDefinition Height="*"/>
 
         </Grid.RowDefinitions>
-
-        <!-- ===================================== -->
-        <!-- BOTONES SUPERIORES                    -->
-        <!-- ===================================== -->
 
         <StackPanel
             Grid.Row="0"
@@ -149,7 +124,6 @@
             Margin="-600,8,0,18">
             
 
-            <!-- RESUMEN -->
             <Button
                 x:Name="BtnResumen"
                 Content="Resumen"
@@ -157,7 +131,6 @@
                 Style="{StaticResource EstiloPestanas}"
                 Click="Pestana_Click"/>
 
-            <!-- INGRESOS -->
             <Button
                 x:Name="BtnIngresos"
                 Content="Ingresos"
@@ -165,7 +138,6 @@
                 Style="{StaticResource EstiloPestanas}"
                 Click="Pestana_Click"/>
 
-            <!-- EGRESOS -->
             <Button
                 x:Name="BtnEgresos"
                 Content="Egresos"
@@ -173,7 +145,6 @@
                 Style="{StaticResource EstiloPestanas}"
                 Click="Pestana_Click"/>
 
-            <!-- GRÁFICOS -->
             <Button
                 x:Name="BtnGraficos"
                 Content="Gráficos"
@@ -183,17 +154,12 @@
 
         </StackPanel>
 
-        <!-- ===================================== -->
-        <!-- CONTENEDOR DE LOS MÓDULOS             -->
-        <!-- ===================================== -->
-
         <Border
             Grid.Row="1"
             Background="#D9DDDA"
             CornerRadius="13"
             Margin="2,0,0,0">
 
-            <!-- CONTENIDO DINÁMICO -->
             <ContentControl
                 x:Name="ContenidoFinanzas"
                 HorizontalContentAlignment="Stretch"

@@ -449,7 +449,6 @@ namespace ClinicSyncDesktop.Views
 
             var medio = CmbMedioPago.SelectedItem as ComboBoxItem;
 
-            // El validador compartido recibe un valor fijo porque el formulario usa solo la fecha.
             var resultado = new ValidadorIngreso().Validar(new EntradaIngreso(
                 idPacienteSeleccionado > 0 ? new object() : null,
                 fecha,

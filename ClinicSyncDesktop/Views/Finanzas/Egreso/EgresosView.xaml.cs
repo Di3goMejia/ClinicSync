@@ -9,8 +9,6 @@ namespace ClinicSyncDesktop.Views
     public partial class EgresosView : UserControl
     {
         private readonly EgresosApiService? _egresosService;
-
-        // FILTRO INICIAL
         private string _filtro = "Todos";
         private string _estado = "Todos";
         private bool cargando;
@@ -50,15 +48,12 @@ namespace ClinicSyncDesktop.Views
         }
 
 
-        // CARGAR EGRESOS
         private async void EgresosView_Loaded(
             object sender,
             RoutedEventArgs e)
         {
             await CargarEgresosAsync();
         }
-
-        // RANGO DE FECHAS SEGÚN EL FILTRO
 
         private (DateTime desde, DateTime hasta) ObtenerRango()
         {
@@ -81,9 +76,6 @@ namespace ClinicSyncDesktop.Views
                 _ => (hoy, hoy)
             };
         }
-
-
-        // CONSULTAR EGRESOS
         private async Task CargarEgresosAsync()
         {
             if (_egresosService is null)
@@ -157,8 +149,6 @@ namespace ClinicSyncDesktop.Views
                 cargando = false;
             }
         }
-
-        // CAMBIAR FILTRO
         private async void Filtro_Click(
             object sender,
             RoutedEventArgs e)
@@ -172,7 +162,6 @@ namespace ClinicSyncDesktop.Views
             }
         }
 
-        // AGREGAR EGRESO
         private async void btnAgregar_Click(
             object sender,
             RoutedEventArgs e)
@@ -204,7 +193,6 @@ namespace ClinicSyncDesktop.Views
             }
         }
 
-        // EDITAR EGRESO
         private async void EditarEgreso_Click(
             object sender,
             RoutedEventArgs e)
@@ -246,6 +234,5 @@ namespace ClinicSyncDesktop.Views
 
             await CargarEgresosAsync();
         }
-
     }
 }

@@ -43,16 +43,12 @@ namespace ClinicSyncDesktop.Views
         private readonly List<PacienteIngreso> pacientes = new();
         private readonly List<TratamientoFila> tratamientos = new();
         private readonly ObservableCollection<MaterialFila> materiales = new();
-
         public PacienteIngreso? PacienteElegido { get; private set; }
-
         public List<TratamientoIngreso> TratamientosElegidos
         { get; private set; } = new();
-
         public List<MaterialConsumido> MaterialesElegidos
         { get; private set; } = new();
 
-        // CONSTRUCTOR PARA PACIENTES
         public SeleccionIngresoWindow(
             IEnumerable<PacienteIngreso> catalogo,
             PacienteIngreso? seleccionado)
@@ -74,8 +70,6 @@ namespace ClinicSyncDesktop.Views
             LstPacientes.SelectedItem = pacientes.FirstOrDefault(
                 p => p.IdPaciente == seleccionado?.IdPaciente);
         }
-
-        // CONSTRUCTOR PARA TRATAMIENTOS
         public SeleccionIngresoWindow(
             IEnumerable<TratamientoIngreso> catalogo,
             IEnumerable<TratamientoIngreso> seleccionados)
@@ -103,8 +97,6 @@ namespace ClinicSyncDesktop.Views
             LstTratamientos.ItemsSource = tratamientos;
 
         }
-
-        // CONSTRUCTOR PARA MATERIALES
         public SeleccionIngresoWindow(
             IEnumerable<MaterialIngreso> catalogo,
             IEnumerable<MaterialConsumido> seleccionados)
@@ -150,8 +142,6 @@ namespace ClinicSyncDesktop.Views
                 TxtError.Text = "";
             }
         }
-
-        // BUSCADOR DE LOS TRES MODOS
         private void Buscar_TextChanged(
             object sender, TextChangedEventArgs e)
         {
@@ -203,8 +193,6 @@ namespace ClinicSyncDesktop.Views
 
             }
         }
-
-        // CONFIRMAR SELECCIÓN
         private void Aceptar_Click(
             object sender, RoutedEventArgs e)
         {
@@ -241,7 +229,6 @@ namespace ClinicSyncDesktop.Views
                 return;
             }
 
-            // VALIDAR CANTIDADES DE MATERIALES
             var seleccion = new List<MaterialConsumido>();
 
             foreach (var m in materiales)

@@ -15,11 +15,7 @@ namespace ClinicSyncDesktop.Views
     public partial class GraficosView : UserControl
     {
         private readonly GraficosApiService? _graficosService;
-
-        // FILTRO INICIAL
         private string filtroActual = "Todos";
-
-        // IDENTIFICA LA CONSULTA MÁS RECIENTE
         private int numeroConsulta = 0;
 
         public GraficosView()
@@ -34,8 +30,6 @@ namespace ClinicSyncDesktop.Views
         {
             _graficosService = service;
         }
-
-        // CARGAR DATOS DEL GRÁFICO
         private async Task CargarDatosAsync()
         {
             if (_graficosService is null)
@@ -50,7 +44,6 @@ namespace ClinicSyncDesktop.Views
                     await _graficosService.ObtenerGraficoAsync(
                         filtroSolicitado);
 
-                // IGNORAR RESPUESTAS DE FILTROS ANTERIORES
                 if (consultaActual != numeroConsulta)
                     return;
 
@@ -63,7 +56,6 @@ namespace ClinicSyncDesktop.Views
                 TxtSaldoNeto.Text =
                     datos.SaldoNeto.ToString("C2");
 
-                // COLOR DEL SALDO
                 TxtSaldoNeto.Foreground =
                     datos.SaldoNeto < 0
                         ? new SolidColorBrush(Colors.DarkRed)
@@ -78,7 +70,6 @@ namespace ClinicSyncDesktop.Views
                     return;
                 }
 
-                // SERIES DEL GRÁFICO
                 ChartIngresosEgresos.Series =
                 [
                     new ColumnSeries<decimal>
@@ -98,7 +89,6 @@ namespace ClinicSyncDesktop.Views
                     }
                 ];
 
-                // EJE HORIZONTAL
                 ChartIngresosEgresos.XAxes =
                 [
                     new Axis
@@ -110,7 +100,6 @@ namespace ClinicSyncDesktop.Views
                     }
                 ];
 
-                // EJE VERTICAL
                 ChartIngresosEgresos.YAxes =
                 [
                     new Axis
@@ -134,8 +123,6 @@ namespace ClinicSyncDesktop.Views
                     MessageBoxImage.Warning);
             }
         }
-
-        // CARGAR AL ABRIR LA VISTA
         private async void GraficosView_Loaded(
             object sender,
             RoutedEventArgs e)
@@ -143,7 +130,6 @@ namespace ClinicSyncDesktop.Views
             await CargarDatosAsync();
         }
 
-        // CAMBIAR FILTRO
         private async void CambiarFiltro(string filtro)
         {
             filtroActual = filtro;
@@ -152,8 +138,6 @@ namespace ClinicSyncDesktop.Views
 
             await CargarDatosAsync();
         }
-
-        // ACTUALIZAR COLOR DE LOS BOTONES
         private void ActualizarBotones()
         {
             var colorSeleccion = new SolidColorBrush(
@@ -181,32 +165,24 @@ namespace ClinicSyncDesktop.Views
                     ? colorSeleccion
                     : normal;
         }
-
-        // BOTÓN HOY
         private void Hoy_Click(
             object sender,
             RoutedEventArgs e)
         {
             CambiarFiltro("Hoy");
         }
-
-        // BOTÓN SEMANA
         private void Semana_Click(
             object sender,
             RoutedEventArgs e)
         {
             CambiarFiltro("Semana");
         }
-
-        // BOTÓN MES
         private void Mes_Click(
             object sender,
             RoutedEventArgs e)
         {
             CambiarFiltro("Mes");
         }
-
-        // BOTÓN TODOS
         private void Todos_Click(
             object sender,
             RoutedEventArgs e)

@@ -28,6 +28,5 @@ namespace ClinicSyncServer.Infrastructure.Email
             string correo, string usuarioAntiguo, string usuarioNuevo, string nombre, CancellationToken ct = default)
             => Task.CompletedTask;
     }
-
 }
 

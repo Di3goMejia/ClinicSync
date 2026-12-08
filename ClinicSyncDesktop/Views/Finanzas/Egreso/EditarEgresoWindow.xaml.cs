@@ -36,8 +36,6 @@ namespace ClinicSyncDesktop.Views
 
             Loaded += EditarEgresoWindow_Loaded;
         }
-
-        // CARGAR LOS DATOS DEL EGRESO
         private async void EditarEgresoWindow_Loaded(
             object sender, RoutedEventArgs e)
         {
@@ -49,7 +47,6 @@ namespace ClinicSyncDesktop.Views
                 Egreso egreso =
                     await _servicio.ObtenerAsync(_idEgreso);
 
-                // FECHA
                 dpFecha.SelectedDate = egreso.Fecha.Date;
                 txtFecha.Text = egreso.Fecha.ToString("yyyy/MM/dd", Cultura);
                 _tipoOriginal = egreso.Tipo.Trim().ToUpperInvariant();
@@ -60,18 +57,14 @@ namespace ClinicSyncDesktop.Views
                     _ => egreso.Tipo
                 };
 
-                // HORA
                 txtHora.Text =
                     egreso.Fecha.ToString("HH:mm", Cultura);
 
-                // CONCEPTO
                 txtConcepto.Text = egreso.Concepto;
 
-                // MONTO
                 txtMonto.Text =
                     egreso.Monto.ToString("0.00", Cultura);
 
-                // MEDIO DE PAGO
                 cmbMedio.SelectedItem = null;
 
                 foreach (ComboBoxItem item in cmbMedio.Items)
@@ -86,7 +79,6 @@ namespace ClinicSyncDesktop.Views
                     }
                 }
 
-                // ESTADO ACTUAL DEL EGRESO
                 chkActivo.IsChecked = egreso.Activo;
 
                 if (_tipoOriginal == "MATERIALES")
@@ -178,7 +170,6 @@ namespace ClinicSyncDesktop.Views
                 Cultura, DateTimeStyles.None, out fecha);
         }
 
-        // OBTENER FECHA Y HORA
         private bool TryObtenerFechaHora(out DateTime fecha)
         {
             fecha = default;
@@ -197,8 +188,6 @@ namespace ClinicSyncDesktop.Views
 
             return true;
         }
-
-        // GUARDAR CAMBIOS
 
         private async void Guardar_Click(
             object sender, RoutedEventArgs e)
@@ -230,7 +219,6 @@ namespace ClinicSyncDesktop.Views
                 }, mensaje => txtError.Text = mensaje, () => txtError.Text = ""))
                 return;
 
-            // VALIDAR FECHA Y HORA
             if (!TryObtenerFechaHora(out DateTime fecha) ||
                 fecha > DateTime.Now)
             {
@@ -240,14 +228,12 @@ namespace ClinicSyncDesktop.Views
                 return;
             }
 
-            // VALIDAR MEDIO DE PAGO
             if (cmbMedio.SelectedItem is not ComboBoxItem medio)
             {
                 txtError.Text = "Seleccione un medio de pago.";
                 return;
             }
 
-            // VALIDAR MONTO
             if (!decimal.TryParse(
                     txtMonto.Text.Trim(),
                     NumberStyles.Number,
@@ -260,7 +246,6 @@ namespace ClinicSyncDesktop.Views
                 return;
             }
 
-            // VALIDAR CONCEPTO
             if (string.IsNullOrWhiteSpace(txtConcepto.Text))
             {
                 txtError.Text =
@@ -268,7 +253,6 @@ namespace ClinicSyncDesktop.Views
                 return;
             }
 
-            // OBTENER ESTADO DEL EGRESO
             bool activo = chkActivo.IsChecked == true;
 
             _guardando = true;
@@ -276,7 +260,6 @@ namespace ClinicSyncDesktop.Views
 
             try
             {
-                // ENVIAR LOS DATOS AL SERVIDOR
                 await _servicio.ActualizarAsync(
                     _idEgreso,
                     fecha,
@@ -288,7 +271,6 @@ namespace ClinicSyncDesktop.Views
                         ? _materiales!.Select(m => (m.IdMaterial, m.Cantidad))
                         : null);
 
-                // CERRAR SOLO SI LA ACTUALIZACIÓN TERMINÓ SIN ERROR
                 DialogResult = true;
             }
             catch (Exception ex)
@@ -306,8 +288,6 @@ namespace ClinicSyncDesktop.Views
             }
         }
 
-
-        // CANCELAR EDICIÓN
         private void Cancelar_Click(
             object sender, RoutedEventArgs e)
         {

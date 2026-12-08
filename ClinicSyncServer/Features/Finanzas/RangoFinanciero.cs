@@ -26,7 +26,7 @@ namespace ClinicSyncServer.Features.Finanzas
                     new DateOnly(hoy.Year, hoy.Month, DateTime.DaysInMonth(hoy.Year, hoy.Month)),
                     Agrupacion.Dia),
 
-                Periodo.Todos => new(null, hoy, Agrupacion.Mes),   // SQL usa el primer movimiento
+                Periodo.Todos => new(null, hoy, Agrupacion.Mes), 
 
                 Periodo.Personalizado => Personalizado(desde, hasta),
 

@@ -25,10 +25,6 @@ namespace ClinicSyncDesktop.Views
             DataObject.AddPastingHandler(TxtToken, OnPastingToken);
         }
 
-        // ============================================
-        // FUNCIONES GENERALES PARA MOSTRAR ERRORES
-        // ============================================
-
         private void MostrarError(
             Control campo,
             TextBlock etiqueta,
@@ -72,10 +68,6 @@ namespace ClinicSyncDesktop.Views
                 Visibility.Collapsed;
         }
 
-        // ============================================
-        // VALIDACIÓN DEL TOKEN / CÓDIGO
-        // ============================================
-
         private bool ValidarTokenLocal()
         {
             string token = TxtToken.Text.Trim();
@@ -90,10 +82,6 @@ namespace ClinicSyncDesktop.Views
             return false;
         }
 
-        // ============================================
-        // VALIDACIÓN DE NUEVA CONTRASEÑA
-        // ============================================
-
         private bool ValidarNuevaPassword()
         {
             string password = TxtNuevaPassword.Password;
@@ -106,10 +94,6 @@ namespace ClinicSyncDesktop.Views
             MostrarError(TxtNuevaPassword, LblErrorPassword, resultado.Errores[0].Mensaje);
             return false;
         }
-
-        // ============================================
-        // VALIDACIÓN DE CONFIRMAR CONTRASEÑA
-        // ============================================
 
         private bool ValidarConfirmarPassword()
         {
@@ -125,10 +109,6 @@ namespace ClinicSyncDesktop.Views
             MostrarError(TxtConfirmarPassword, LblErrorConfirmar, resultado.Errores[0].Mensaje);
             return false;
         }
-
-        // ============================================
-        // BOTÓN VALIDAR TOKEN (PASO 1)
-        // ============================================
 
         private async void BtnValidarToken_Click(
             object sender,
@@ -176,10 +156,6 @@ namespace ClinicSyncDesktop.Views
             }
         }
 
-        // ============================================
-        // BOTÓN ACTIVAR CUENTA (PASO 2)
-        // ============================================
-
         private async void BtnActivarCuenta_Click(
             object sender,
             RoutedEventArgs e)
@@ -218,7 +194,6 @@ namespace ClinicSyncDesktop.Views
             {
                 string mensaje = ex.Message;
 
-                // Errores relacionados con el token expirado o inválido
                 if (mensaje.Contains("token", StringComparison.OrdinalIgnoreCase) ||
                     mensaje.Contains("código", StringComparison.OrdinalIgnoreCase) ||
                     mensaje.Contains("expir", StringComparison.OrdinalIgnoreCase) ||
@@ -248,10 +223,6 @@ namespace ClinicSyncDesktop.Views
             }
         }
 
-        // ============================================
-        // MANEJO DEL PORTAPAPELES Y ENTRADA DE TEXTO
-        // ============================================
-
         private void BtnPegar_Click(object sender, RoutedEventArgs e)
         {
             PegarCodigoDesdePortapapeles();
@@ -277,9 +248,7 @@ namespace ClinicSyncDesktop.Views
                 }
             }
             catch
-            {
-                // Ignorar si el portapapeles no está disponible
-            }
+            { }
         }
 
         private void OnPastingToken(object sender, DataObjectPastingEventArgs e)
@@ -349,10 +318,6 @@ namespace ClinicSyncDesktop.Views
                 TxtConfirmarPassword,
                 LblErrorConfirmar);
         }
-
-        // ============================================
-        // BOTÓN REGRESAR
-        // ============================================
 
         private void BtnRegresar_Click(
             object sender,
