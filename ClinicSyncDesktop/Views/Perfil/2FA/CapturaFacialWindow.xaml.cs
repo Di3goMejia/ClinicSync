@@ -15,19 +15,15 @@ namespace ClinicSyncDesktop.Views.Perfil._2FA
 {
     public partial class CapturaFacialWindow : Window
     {
-        // SERVICIOS
         private readonly ServicioCamara _servicioCamara = new();
         private ServicioReconocimientoFacial? _servicioReconocimiento;
         private readonly FacialApiService _facialApi = new();
-        // CÁMARA Y TEMPORIZADOR
         private DispatcherTimer? _temporizador;
-        // IMÁGENES ORIGINALES PARA ENVIAR A LA API
         private readonly List<string> _muestrasOriginales = new();
         private Rectangle[] _rostrosActuales =
             Array.Empty<Rectangle>();
         private BitmapSource? _ultimaImagen;
 
-        // ESTADOS
         private bool _cerrando;
         private bool _capturaPreparada;
         private bool _capturaConfirmada;
@@ -45,11 +41,6 @@ namespace ClinicSyncDesktop.Views.Perfil._2FA
 
         [DllImport("gdi32.dll")]
         private static extern bool DeleteObject(IntPtr hObject);
-
-
-        // ==========================================
-        // INICIALIZAR CÁMARA
-        // ==========================================
 
         private void CapturaFacialWindow_Loaded(
             object sender,
@@ -102,11 +93,6 @@ namespace ClinicSyncDesktop.Views.Perfil._2FA
                 Close();
             }
         }
-
-
-        // ==========================================
-        // ACTUALIZAR IMAGEN DE LA CÁMARA
-        // ==========================================
 
         private void ActualizarImagen(
             object? sender,
@@ -184,11 +170,6 @@ namespace ClinicSyncDesktop.Views.Perfil._2FA
             }
         }
 
-
-        // ==========================================
-        // ACTUALIZAR ESTADO DE LAS MUESTRAS
-        // ==========================================
-
         private void ActualizarEstadoMuestras()
         {
             if (_capturaPreparada)
@@ -220,10 +201,6 @@ namespace ClinicSyncDesktop.Views.Perfil._2FA
             }
         }
 
-
-        // ==========================================
-        // REGISTRAR MUESTRAS FACIALES
-        // ==========================================
 
         private void Registrar_Click(
             object sender,
@@ -277,7 +254,6 @@ namespace ClinicSyncDesktop.Views.Perfil._2FA
                     return;
                 }
 
-                // CONVERTIR LA IMAGEN ORIGINAL A JPEG Y BASE64
                 string imagenBase64;
 
                 using (Bitmap imagenOriginal = fotograma.ToBitmap())
@@ -303,7 +279,7 @@ namespace ClinicSyncDesktop.Views.Perfil._2FA
                     return;
                 }
 
-                // COMPLETAR LAS DIEZ MUESTRAS
+
                 _capturaPreparada = true;
 
                 _temporizador?.Stop();
@@ -333,10 +309,6 @@ namespace ClinicSyncDesktop.Views.Perfil._2FA
             }
         }
 
-
-        // ==========================================
-        // VOLVER A CAPTURAR
-        // ==========================================
 
         private void VolverCapturar_Click(
             object sender,
@@ -371,9 +343,6 @@ namespace ClinicSyncDesktop.Views.Perfil._2FA
         }
 
 
-        // ==========================================
-        // REGISTRAR CREDENCIAL FACIAL EN EL SERVIDOR
-        // ==========================================
 
         private async void Confirmar_Click(
             object sender,
@@ -399,7 +368,6 @@ namespace ClinicSyncDesktop.Views.Perfil._2FA
                 TxtEstadoCamara.Text =
                     "Enviando muestras al servidor. Espera un momento...";
 
-                // REGISTRAR LA CREDENCIAL EN EL SERVIDOR
                 await _facialApi.RegistrarCredencialAsync(
                     _muestrasOriginales);
 
@@ -407,7 +375,6 @@ namespace ClinicSyncDesktop.Views.Perfil._2FA
 
                 _temporizador?.Stop();
 
-                // DEVOLVER RESULTADO POSITIVO A LA VENTANA ANTERIOR
                 DialogResult = true;
                 Close();
             }
@@ -428,10 +395,6 @@ namespace ClinicSyncDesktop.Views.Perfil._2FA
             }
         }
 
-        // ==========================================
-        // CANCELAR
-        // ==========================================
-
         private void Cancelar_Click(
             object sender,
             RoutedEventArgs e)
@@ -440,10 +403,6 @@ namespace ClinicSyncDesktop.Views.Perfil._2FA
         }
 
 
-        // ==========================================
-        // CERRAR VENTANA
-        // ==========================================
-
         private void CapturaFacialWindow_Closed(
             object? sender,
             EventArgs e)
@@ -451,19 +410,10 @@ namespace ClinicSyncDesktop.Views.Perfil._2FA
             LiberarCamara();
         }
 
-
-        // ==========================================
-        // LIBERAR MUESTRAS
-        // ==========================================
         private void LiberarMuestras()
         {
             _muestrasOriginales.Clear();
         }
-
-
-        // ==========================================
-        // LIBERAR CÁMARA Y RECURSOS
-        // ==========================================
 
         private void LiberarCamara()
         {

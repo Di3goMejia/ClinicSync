@@ -114,7 +114,6 @@ namespace ClinicSyncDesktop.Views
                 if (versionActual != versionImagen || rutaImagenSeleccionada != null || imagenOcultaTemporalmente)
                     return;
 
-                // Un error de conexión no significa que la fotografía se eliminó.
                 MostrarError("No se pudo cargar la fotografía guardada: " + ex.Message);
             }
         }
@@ -143,9 +142,6 @@ namespace ClinicSyncDesktop.Views
                 !guardando && (rutaImagenSeleccionada != null || fotografiaGuardada != null);
         }
 
-        // ==========================================
-        // CONVERTIR BYTES EN IMAGEN
-        // ==========================================
 
         private BitmapImage ConvertirImagen(
             byte[] contenido)
@@ -170,26 +166,17 @@ namespace ClinicSyncDesktop.Views
             return imagen;
         }
 
-        // ==========================================
-        // MOSTRAR IMAGEN SELECCIONADA
-        // ==========================================
-
         private void MostrarImagen(
             byte[] contenido)
         {
             BitmapImage imagen =
                 ConvertirImagen(contenido);
 
-            // FOTOGRAFÍA SUPERIOR
             ImgPerfil.Source = imagen;
 
-            // VISTA PREVIA DEL FORMULARIO
             ImgVistaPrevia.Source = imagen;
         }
 
-        // ==========================================
-        // IMAGEN PREDETERMINADA DEL PERFIL
-        // ==========================================
 
         private void MostrarFotoPerfilPredeterminada()
         {
@@ -198,11 +185,6 @@ namespace ClinicSyncDesktop.Views
                     "pack://application:,,,/Resources/ImagenesPerfil/perfil.png",
                     UriKind.Absolute));
         }
-
-        // ==========================================
-        // IMAGEN PREDETERMINADA DEL FORMULARIO
-        // ==========================================
-
         private void MostrarVistaPreviaPredeterminada()
         {
             ImgVistaPrevia.Source =
@@ -212,9 +194,6 @@ namespace ClinicSyncDesktop.Views
                         UriKind.Relative));
         }
 
-        // ==========================================
-        // RESTAURAR AMBAS IMÁGENES
-        // ==========================================
 
         private void MostrarImagenPredeterminada()
         {
@@ -223,18 +202,12 @@ namespace ClinicSyncDesktop.Views
             MostrarVistaPreviaPredeterminada();
         }
 
-        // ==========================================
-        // RESTAURAR FOTOGRAFÍA GUARDADA
-        // ==========================================
 
         private void RestaurarImagenAnterior()
         {
             MostrarFotografiaGuardada();
         }
 
-        // ==========================================
-        // ELEGIR IMAGEN
-        // ==========================================
 
         private void ElegirImagen_Click(
             object sender,
@@ -265,7 +238,6 @@ namespace ClinicSyncDesktop.Views
                 FileInfo archivo =
                     new FileInfo(dialogo.FileName);
 
-                // VALIDAR TAMAÑO
                 if (archivo.Length == 0 ||
                     archivo.Length > 5 * 1024 * 1024)
                 {
@@ -275,34 +247,25 @@ namespace ClinicSyncDesktop.Views
                     return;
                 }
 
-                // LEER IMAGEN
                 byte[] contenido =
                     File.ReadAllBytes(
                         dialogo.FileName);
 
-                // CONVERTIR Y MOSTRAR ANTES
-                // DE CONFIRMAR LA SELECCIÓN
                 BitmapImage imagen =
                     ConvertirImagen(contenido);
 
-                // INVALIDAR DESCARGAS ANTERIORES
                 versionImagen++;
                 imagenOcultaTemporalmente = false;
 
-                // GUARDAR RUTA SELECCIONADA
                 rutaImagenSeleccionada =
                     dialogo.FileName;
 
-                // MOSTRAR EN EL ENCABEZADO
                 ImgPerfil.Source = imagen;
 
-                // MOSTRAR EN VISTA PREVIA
                 ImgVistaPrevia.Source = imagen;
 
-                // HABILITAR BASURERO
                 BtnEliminarImagen.IsEnabled = true;
 
-                // LIMPIAR ERROR
                 TxtError.Text = "";
 
                 TxtError.Visibility =
@@ -316,9 +279,6 @@ namespace ClinicSyncDesktop.Views
             }
         }
 
-        // ==========================================
-        // QUITAR IMAGEN SELECCIONADA
-        // ==========================================
 
 
         private void EliminarImagen_Click(object sender, RoutedEventArgs e)
@@ -326,7 +286,6 @@ namespace ClinicSyncDesktop.Views
             if (guardando)
                 return;
 
-            // Quitar únicamente del formulario, sin modificar SQL ni almacenamiento.
             rutaImagenSeleccionada = null;
             imagenOcultaTemporalmente = true;
             versionImagen++;
@@ -338,13 +297,6 @@ namespace ClinicSyncDesktop.Views
             TxtError.Text = "";
             TxtError.Visibility = Visibility.Collapsed;
         }
-
-        // ==========================================
-        // VALIDAR FORMULARIO
-        // ==========================================
-
-
-
 
         private bool ValidarDatos()
         {
@@ -388,7 +340,6 @@ namespace ClinicSyncDesktop.Views
                 }
             );
         }
-
 
         private async void Guardar_Click(
             object sender,
@@ -479,9 +430,6 @@ namespace ClinicSyncDesktop.Views
                     }
                 }
 
-                // ==================================
-                // GUARDAR NUEVA FOTOGRAFÍA
-                // ==================================
 
                 if (!string.IsNullOrWhiteSpace(
                     rutaImagenSeleccionada))
@@ -492,7 +440,6 @@ namespace ClinicSyncDesktop.Views
                             .SubirMiImagenPerfilAsync(
                                 rutaImagenSeleccionada);
 
-                        // LIMPIAR SELECCIÓN
                         rutaImagenSeleccionada = null;
                     }
                     catch (Exception ex)
@@ -506,9 +453,6 @@ namespace ClinicSyncDesktop.Views
                     }
                 }
 
-                // ==================================
-                // REGRESAR A PERFILVIEW
-                // ==================================
 
                 Guardado?.Invoke();
             }

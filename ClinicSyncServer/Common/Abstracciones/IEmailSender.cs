@@ -1,9 +1,5 @@
 ﻿namespace ClinicSyncServer.Common.Abstracciones
 {
-    /// <summary>
-    /// IEmailSender define la interfaz de la clase encargada de enviar los correos 
-    /// transaccionales (activar/desactivar cuenta, primer login, etc.)
-    /// </summary>
     public interface IEmailSender
     {
         public Task EnviarActivacionAsync(string correo, string nombre, string token, CancellationToken ct = default);

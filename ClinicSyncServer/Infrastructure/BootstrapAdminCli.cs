@@ -91,7 +91,6 @@ public static class BootstrapAdminCli
     {
         var tokenHash = SHA256.HashData(RandomNumberGenerator.GetBytes(32));
 
-        // El token se guarda mediante usp_Usuarios_Crear y se consume al establecer la clave.
         return (tokenHash, hasher.Hash(password));
     }
 

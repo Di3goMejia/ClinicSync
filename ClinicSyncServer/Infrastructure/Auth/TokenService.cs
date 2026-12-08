@@ -12,8 +12,6 @@ namespace ClinicSyncServer.Infrastructure.Auth
 {
     public class TokenService : ITokenService
     {
-        // El desafío de 2FA usa una audiencia distinta, así el middleware de la API
-        // rechaza ese token como si fuera un acceso.
         private const string SufijoAudienciaDesafio = ":2fa";
 
         private readonly OpcionesJwt _jwt;
@@ -68,9 +66,6 @@ namespace ClinicSyncServer.Infrastructure.Auth
             return Emitir(claims, AudienciaDesafio, DateTime.UtcNow.AddMinutes(_jwt.DesafioMinutos));
         }
 
-        /// <summary>
-        /// Valida un desafío de 2FA y devuelve el Id del usuario, o null si no es válido.
-        /// </summary>
         public int? LeerDesafio2fa(string token)
         {
             var handler = new JwtSecurityTokenHandler { MapInboundClaims = false };
@@ -93,7 +88,6 @@ namespace ClinicSyncServer.Infrastructure.Auth
             }
             catch (ArgumentException)
             {
-                // Token mal formado
                 return null;
             }
         }
@@ -102,7 +96,6 @@ namespace ClinicSyncServer.Infrastructure.Auth
         {
             var bytes = RandomNumberGenerator.GetBytes(32);
 
-            // Al cliente se le entrega el valor; a la BD solo el hash (usp_Sesiones_*)
             return new RefreshTokenGenerado(Convert.ToBase64String(bytes), SHA256.HashData(bytes));
         }
 
