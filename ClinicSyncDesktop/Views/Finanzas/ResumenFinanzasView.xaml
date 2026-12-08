@@ -129,7 +129,6 @@
                     <RowDefinition Height="*"/>
                 </Grid.RowDefinitions>
 
-                <!-- BARRA DE FILTROS Y EXPORTACIÓN -->
                 <Border Grid.Row="0"
                         Background="{StaticResource Turquesa}"
                         CornerRadius="12,12,0,0">
@@ -191,7 +190,6 @@
                            Margin="10,8,10,4"
                            Visibility="Collapsed"/>
 
-                <!-- TABLA DE RESUMEN -->
                 <DataGrid x:Name="DgResumen"
                           Grid.Row="2"
                           Background="{StaticResource ColorFondo}"

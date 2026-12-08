@@ -9,8 +9,6 @@
         Background="#2197AA">
 
     <Window.Resources>
-
-        <!-- BOTONES REDONDEADOS -->
         <Style x:Key="BotonRedondeado"
            TargetType="Button">
 
@@ -40,7 +38,6 @@
 
                         <ControlTemplate.Triggers>
 
-                            <!-- EFECTO AL PASAR EL MOUSE -->
                             <Trigger
                             Property="IsMouseOver"
                             Value="True">
@@ -61,7 +58,6 @@
 
         </Style>
 
-        <!-- ESTILO PARA MENSAJES DE ERROR -->
         <Style x:Key="EstiloError"
                TargetType="TextBlock">
             <Setter Property="Foreground"
@@ -78,7 +74,6 @@
                     Value="Collapsed"/>
         </Style>
 
-        <!-- ESTILO DE LOS CAMPOS -->
         <Style x:Key="EstiloTextBox"
                TargetType="TextBox">
             <Setter Property="Height" Value="35"/>
@@ -120,7 +115,6 @@
                            HorizontalAlignment="Center"
                            Margin="0,0,0,20"/>
 
-                <!-- PANTALLA 1: CORREO -->
                 <StackPanel x:Name="PanelCorreo">
 
                     <TextBlock Text="Restablecer contraseña"
@@ -156,7 +150,6 @@
                                     </TextBox.Template>     
                     </TextBox>
 
-                    <!-- ERROR DE CORREO -->
                     <TextBlock x:Name="LblErrorCorreo"
                                Style="{StaticResource EstiloError}"/>
 
@@ -171,7 +164,6 @@
 
                 </StackPanel>
 
-                <!-- PANTALLA 2: CÓDIGO -->
                 <StackPanel x:Name="PanelCodigo"
                             Visibility="Collapsed">
 
@@ -193,7 +185,6 @@
                              PreviewTextInput="TxtCodigo_PreviewTextInput"
                              TextChanged="TxtCodigo_TextChanged"/>
 
-                    <!-- ERROR DE CÓDIGO -->
                     <TextBlock x:Name="LblErrorCodigo"
                                Style="{StaticResource EstiloError}"/>
 
@@ -214,7 +205,6 @@
 
                 </StackPanel>
 
-                <!-- PANTALLA 3: CONTRASEÑA -->
                 <StackPanel x:Name="PanelNuevaPassword"
                             Visibility="Collapsed">
 
@@ -232,7 +222,6 @@
                                  Style="{StaticResource EstiloPasswordBox}"
                                  PasswordChanged="TxtNuevaPassword_PasswordChanged"/>
 
-                    <!-- ERROR DE CONTRASEÑA -->
                     <TextBlock x:Name="LblErrorPassword"
                                Style="{StaticResource EstiloError}"/>
 
@@ -244,7 +233,6 @@
                                  Style="{StaticResource EstiloPasswordBox}"
                                  PasswordChanged="TxtConfirmarPassword_PasswordChanged"/>
 
-                    <!-- ERROR DE CONFIRMACIÓN -->
                     <TextBlock x:Name="LblErrorConfirmar"
                                Style="{StaticResource EstiloError}"/>
 
@@ -264,7 +252,6 @@
 
                 </StackPanel>
 
-                <!-- MENSAJES GENERALES -->
                 <TextBlock x:Name="LblMensajeGeneral"
                            TextWrapping="Wrap"
                            TextAlignment="Center"

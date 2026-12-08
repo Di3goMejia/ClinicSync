@@ -298,7 +298,6 @@ namespace ClinicSyncServer.Features.Finanzas
                     return Results.Ok(tratamientos);
                 });
 
-            // OBTENER INGRESO PARA EDICIÓN
             grupo.MapGet("/ingresos/{idIngreso:int}",
                 async (int idIngreso, SqlConnectionFactory factory) =>
                 {
@@ -326,7 +325,6 @@ namespace ClinicSyncServer.Features.Finanzas
                     return Results.Ok(ingreso);
                 });
 
-            // GUARDAR EDICIÓN
             grupo.MapPut("/ingresos/{idIngreso:int}",
                 async (
                     int idIngreso,
@@ -335,8 +333,6 @@ namespace ClinicSyncServer.Features.Finanzas
                     SqlConnectionFactory factory,
                     ILogger<Program> logger) =>
                 {
-                    // En ClinicSync el IdUsuario numérico
-                    // está almacenado en el claim "sub".
                     string? identificador =
                         usuario.FindFirst("sub")?.Value;
 
@@ -422,7 +418,6 @@ namespace ClinicSyncServer.Features.Finanzas
                     }
                 });
 
-            // DATOS PARA EL GRÁFICO FINANCIERO
             grupo.MapGet("/graficos", async (
                 [FromQuery] Periodo periodo,
                 [FromQuery] DateOnly? desde,

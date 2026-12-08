@@ -466,7 +466,7 @@
                     <TextBlock x:Name="ErrorGeneral" Style="{StaticResource Error}"/>
                 </StackPanel>
             </ScrollViewer>
-
+ 
             <Border Grid.Row="2"
                     Background="{StaticResource Turquesa}"
                     CornerRadius="0,0,15,15">

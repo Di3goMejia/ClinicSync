@@ -10,7 +10,6 @@
 
     <Window.Resources>
 
-        <!-- BOTONES REDONDEADOS -->
         <Style x:Key="BotonRedondeado"
                TargetType="Button">
             <Setter Property="Height" Value="38"/>
@@ -43,7 +42,6 @@
             </Setter>
         </Style>
 
-        <!-- ESTILO PARA MENSAJES DE ERROR -->
         <Style x:Key="EstiloError"
                TargetType="TextBlock">
             <Setter Property="Foreground" Value="#B91C1C"/>
@@ -54,7 +52,6 @@
             <Setter Property="Visibility" Value="Collapsed"/>
         </Style>
 
-        <!-- ESTILO DE LOS CAMPOS -->
         <Style x:Key="EstiloTextBox"
                TargetType="TextBox">
             <Setter Property="Height" Value="35"/>
@@ -92,7 +89,6 @@
                            HorizontalAlignment="Center"
                            Margin="0,0,0,20"/>
 
-                <!-- PANTALLA 1: TOKEN / CÓDIGO DE ACTIVACIÓN -->
                 <StackPanel x:Name="PanelToken">
 
                     <TextBlock Text="Activar cuenta"
@@ -151,7 +147,6 @@
                                 Click="BtnPegar_Click"/>
                     </Grid>
 
-                    <!-- ERROR DE TOKEN -->
                     <TextBlock x:Name="LblErrorToken"
                                Style="{StaticResource EstiloError}"/>
 
@@ -166,7 +161,6 @@
 
                 </StackPanel>
 
-                <!-- PANTALLA 2: CONTRASEÑA -->
                 <StackPanel x:Name="PanelNuevaPassword"
                             Visibility="Collapsed">
 
@@ -184,7 +178,6 @@
                                  Style="{StaticResource EstiloPasswordBox}"
                                  PasswordChanged="TxtNuevaPassword_PasswordChanged"/>
 
-                    <!-- ERROR DE CONTRASEÑA -->
                     <TextBlock x:Name="LblErrorPassword"
                                Style="{StaticResource EstiloError}"/>
 
@@ -196,7 +189,6 @@
                                  Style="{StaticResource EstiloPasswordBox}"
                                  PasswordChanged="TxtConfirmarPassword_PasswordChanged"/>
 
-                    <!-- ERROR DE CONFIRMACIÓN -->
                     <TextBlock x:Name="LblErrorConfirmar"
                                Style="{StaticResource EstiloError}"/>
 
@@ -216,7 +208,6 @@
 
                 </StackPanel>
 
-                <!-- MENSAJES GENERALES -->
                 <TextBlock x:Name="LblMensajeGeneral"
                            TextWrapping="Wrap"
                            TextAlignment="Center"
@@ -229,10 +220,7 @@
                         Background="#0789AB"
                         Style="{StaticResource BotonRedondeado}"
                         Click="BtnRegresar_Click" Width="270"/>
-
             </StackPanel>
-
         </Border>
-
     </Grid>
 </Window>

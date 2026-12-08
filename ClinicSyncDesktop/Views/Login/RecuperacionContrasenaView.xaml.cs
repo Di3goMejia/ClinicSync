@@ -25,11 +25,6 @@ namespace ClinicSyncDesktop.Views
         {
             InitializeComponent();
         }
-
-        // ============================================
-        // FUNCIONES GENERALES PARA MOSTRAR ERRORES
-        // ============================================
-
         private void MostrarError(
             Control campo,
             TextBlock etiqueta,
@@ -73,10 +68,6 @@ namespace ClinicSyncDesktop.Views
                 Visibility.Collapsed;
         }
 
-        // ============================================
-        // VALIDACIÓN DEL CORREO
-        // ============================================
-
         private bool ValidarCorreo()
         {
             string correo = TxtCorreo.Text.Trim();
@@ -90,10 +81,6 @@ namespace ClinicSyncDesktop.Views
             MostrarError(TxtCorreo, LblErrorCorreo, resultado.Errores[0].Mensaje);
             return false;
         }
-
-        // ============================================
-        // VALIDACIÓN DEL CÓDIGO
-        // ============================================
 
         private bool ValidarCodigo()
         {
@@ -109,10 +96,6 @@ namespace ClinicSyncDesktop.Views
             return false;
         }
 
-        // ============================================
-        // VALIDACIÓN DE NUEVA CONTRASEÑA
-        // ============================================
-
         private bool ValidarNuevaPassword()
         {
             string password = TxtNuevaPassword.Password;
@@ -125,11 +108,6 @@ namespace ClinicSyncDesktop.Views
             MostrarError(TxtNuevaPassword, LblErrorPassword, resultado.Errores[0].Mensaje);
             return false;
         }
-
-        // ============================================
-        // VALIDACIÓN DE CONFIRMAR CONTRASEÑA
-        // ============================================
-
         private bool ValidarConfirmarPassword()
         {
             string password = TxtNuevaPassword.Password;
@@ -144,11 +122,6 @@ namespace ClinicSyncDesktop.Views
             MostrarError(TxtConfirmarPassword, LblErrorConfirmar, resultado.Errores[0].Mensaje);
             return false;
         }
-
-        // ============================================
-        // BOTÓN ENVIAR CÓDIGO
-        // ============================================
-
         private async void BtnEnviarCodigo_Click(
             object sender,
             RoutedEventArgs e)
@@ -207,10 +180,6 @@ namespace ClinicSyncDesktop.Views
                 BtnReenviar.IsEnabled = true;
             }
         }
-
-        // ============================================
-        // BOTÓN CONTINUAR
-        // ============================================
 
         private async void BtnContinuar_Click(object sender, RoutedEventArgs e)
         {
@@ -276,25 +245,15 @@ namespace ClinicSyncDesktop.Views
             }
         }
 
-        // ============================================
-        // BOTÓN GUARDAR CONTRASEÑA
-        // ============================================
-
         private async void BtnGuardarPassword_Click(
             object sender,
             RoutedEventArgs e)
         {
             LimpiarMensajeGeneral();
-
-            // Ejecutar las dos validaciones.
-            // No usar && directamente porque
-            // queremos mostrar ambos errores.
             bool passwordValida =
                 ValidarNuevaPassword();
-
             bool confirmacionValida =
                 ValidarConfirmarPassword();
-
             if (!passwordValida || !confirmacionValida)
                 return;
 
@@ -323,7 +282,6 @@ namespace ClinicSyncDesktop.Views
             {
                 string mensaje = ex.Message;
 
-                // Errores relacionados con el código
                 if (mensaje.Contains("código",
                         StringComparison.OrdinalIgnoreCase) ||
                     mensaje.Contains("token",
@@ -361,11 +319,6 @@ namespace ClinicSyncDesktop.Views
                 BtnGuardarPassword.IsEnabled = true;
             }
         }
-
-        // ============================================
-        // BOTÓN REENVIAR CÓDIGO
-        // ============================================
-
         private async void BtnReenviar_Click(
             object sender,
             RoutedEventArgs e)
@@ -385,11 +338,6 @@ namespace ClinicSyncDesktop.Views
 
             await EnviarCodigoAsync();
         }
-
-        // ============================================
-        // PERMITIR SOLO NÚMEROS
-        // ============================================
-
         private void TxtCodigo_PreviewTextInput(
             object sender,
             TextCompositionEventArgs e)
@@ -398,10 +346,6 @@ namespace ClinicSyncDesktop.Views
                 e.Text,
                 @"^[0-9]+$");
         }
-
-        // ============================================
-        // LIMPIAR ERRORES AL ESCRIBIR
-        // ============================================
 
         private void TxtCorreo_TextChanged(
             object sender,
@@ -442,10 +386,6 @@ namespace ClinicSyncDesktop.Views
                 TxtConfirmarPassword,
                 LblErrorConfirmar);
         }
-
-        // ============================================
-        // BOTÓN REGRESAR
-        // ============================================
 
         private void BtnRegresar_Click(
             object sender,

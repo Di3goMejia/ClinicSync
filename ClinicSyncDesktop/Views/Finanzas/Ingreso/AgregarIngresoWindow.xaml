@@ -16,7 +16,7 @@
             <GradientStop Color="#32A5AB" Offset="0"/>
             <GradientStop Color="#138DAA" Offset="1"/>
         </LinearGradientBrush>
-
+ 
         <Style x:Key="Etiqueta" TargetType="TextBlock">
             <Setter Property="Foreground" Value="#17475A"/>
             <Setter Property="FontWeight" Value="SemiBold"/>

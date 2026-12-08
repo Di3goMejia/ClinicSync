@@ -13,7 +13,6 @@
 
     <Window.Resources>
 
-        <!-- DEGRADADO TURQUESA -->
         <LinearGradientBrush x:Key="Turquesa"
                              StartPoint="0,0"
                              EndPoint="1,0">
@@ -21,14 +20,12 @@
             <GradientStop Color="#138DAA" Offset="1"/>
         </LinearGradientBrush>
 
-        <!-- ETIQUETAS -->
         <Style x:Key="Etiqueta" TargetType="TextBlock">
             <Setter Property="Foreground" Value="#17475A"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="FontSize" Value="13"/>
         </Style>
 
-        <!-- CAMPOS REDONDEADOS -->
         <Style x:Key="Campo" TargetType="TextBox">
             <Setter Property="Background" Value="#D9DDD8"/>
             <Setter Property="Foreground" Value="#17475A"/>
@@ -53,7 +50,6 @@
             </Setter>
         </Style>
 
-        <!-- CAMPO DE VARIAS LÍNEAS (CONCEPTO) -->
         <Style x:Key="CampoMultilinea" TargetType="TextBox">
             <Setter Property="Background" Value="#D9DDD8"/>
             <Setter Property="Foreground" Value="#17475A"/>
@@ -78,7 +74,6 @@
             </Setter>
         </Style>
 
-        <!-- BOTÓN AGREGAR REDONDEADO -->
         <Style x:Key="BotonRedondo" TargetType="Button">
             <Setter Property="Background" Value="#92D4DE"/>
             <Setter Property="Foreground" Value="#17475A"/>
@@ -112,7 +107,6 @@
             </Setter>
         </Style>
 
-        <!-- COMBOBOX REDONDEADO -->
         <Style x:Key="ComboRedondo" TargetType="ComboBox">
             <Setter Property="Height" Value="25"/>
             <Setter Property="Background" Value="#D9DDD8"/>
@@ -132,7 +126,6 @@
                                 VerticalAlignment="Center"
                                 IsHitTestVisible="False"/>
 
-                            <!-- FLECHA QUE GIRA -->
                             <Image x:Name="IconoFlecha"
                                    Source="/Resources/ImagenesPacientes/flecha-hacia-abajo-combobox.png"
                                    Width="15"
@@ -190,7 +183,6 @@
             </Setter>
         </Style>
 
-        <!-- BOTÓN CALENDARIO -->
         <Style x:Key="BotonCalendario" TargetType="Button">
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="BorderThickness" Value="0"/>
@@ -254,7 +246,6 @@
 
     </Window.Resources>
 
-    <!-- VENTANA REDONDEADA -->
     <Border Margin="9"
             CornerRadius="15"
             Background="White"
@@ -273,7 +264,6 @@
                 <RowDefinition Height="35"/>
             </Grid.RowDefinitions>
 
-            <!-- ENCABEZADO -->
             <Border Grid.Row="0"
                     Background="{StaticResource Turquesa}"
                     CornerRadius="15,15,0,0"
@@ -301,7 +291,6 @@
                 </Grid>
             </Border>
 
-            <!-- FORMULARIO -->
             <Grid Grid.Row="1"
                   Margin="22,17,22,10">
 
@@ -314,7 +303,6 @@
                     <RowDefinition Height="*"/>
                 </Grid.RowDefinitions>
 
-                <!-- FECHA Y HORA -->
                 <Grid Grid.Row="0">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*"/>
@@ -322,7 +310,6 @@
                         <ColumnDefinition Width="*"/>
                     </Grid.ColumnDefinitions>
 
-                    <!-- FECHA -->
                     <StackPanel Grid.Column="0">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="Fecha:"
@@ -344,7 +331,6 @@
                                     <ColumnDefinition Width="20"/>
                                 </Grid.ColumnDefinitions>
 
-                                <!-- FECHA EDITABLE -->
                                 <Grid Grid.Column="0">
                                     <TextBox x:Name="txtFecha"
                                              Background="Transparent"
@@ -366,7 +352,6 @@
                                                IsHitTestVisible="False"/>
                                 </Grid>
 
-                                <!-- ICONO CALENDARIO -->
                                 <Button Grid.Column="1"
                                         Style="{StaticResource BotonCalendario}"
                                         Click="Calendario_Click">
@@ -376,7 +361,6 @@
                                 </Button>
                             </Grid>
 
-                            <!-- DATEPICKER INTERNO -->
                             <DatePicker x:Name="dpFecha"
                                         Opacity="0"
                                         IsHitTestVisible="False"
@@ -385,7 +369,6 @@
                         </Grid>
                     </StackPanel>
 
-                    <!-- HORA -->
                     <StackPanel Grid.Column="2">
                         <TextBlock
                         Style="{StaticResource Etiqueta}"><Run Text="Hora:"/><Run Language="es-hn" Text=" "/><Run Foreground="#FFCF4059" FontWeight="Bold" Text="*"/></TextBlock>
@@ -398,7 +381,6 @@
                     </StackPanel>
                 </Grid>
 
-                <!-- TIPO -->
                 <StackPanel Grid.Row="1">
                     <StackPanel Orientation="Horizontal">
                         <TextBlock Text="Tipo:"
@@ -415,7 +397,6 @@
                              ToolTip="El tipo se define al registrar el egreso."/>
                 </StackPanel>
 
-                <!-- CONCEPTO -->
                 <StackPanel Grid.Row="2" Margin="0,0,0,10">
                     <StackPanel Orientation="Horizontal">
                         <TextBlock Text="Concepto:"
@@ -427,14 +408,10 @@
 
                     <Grid Margin="0,5,0,0"
                           Height="72">
-
-                        <!-- SERVICIOS: TEXTO LIBRE -->
                         <TextBox x:Name="txtConcepto"
                                  Height="72"
                                  MaxLength="255"
                                  Style="{StaticResource CampoMultilinea}"/>
-
-
                     </Grid>
                     <StackPanel x:Name="panelMaterialesEdicion" Visibility="Collapsed" Margin="0,8,0,0">
                         <TextBlock x:Name="txtMaterialesEdicion" Style="{StaticResource Etiqueta}"
@@ -445,7 +422,6 @@
                     </StackPanel>
                 </StackPanel>
 
-                <!-- MEDIO DE PAGO Y MONTO -->
                 <Grid Grid.Row="3" Margin="0,5,0,20" Grid.RowSpan="2">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*"/>
@@ -453,7 +429,6 @@
                         <ColumnDefinition Width="*"/>
                     </Grid.ColumnDefinitions>
 
-                    <!-- MEDIO DE PAGO -->
                     <StackPanel Grid.Column="0">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="Medio de pago:"
@@ -476,7 +451,6 @@
                         </ComboBox>
                     </StackPanel>
 
-                    <!-- MONTO -->
                     <StackPanel Grid.Column="2">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="Monto:"
@@ -514,7 +488,6 @@
 
             </Grid>
 
-            <!-- BOTÓN GUARDAR -->
             <Border Grid.Row="2"
                     Background="{StaticResource Turquesa}"
                     CornerRadius="0,0,15,15">

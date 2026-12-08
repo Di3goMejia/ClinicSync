@@ -15,7 +15,6 @@ namespace ClinicSyncServer.Features.Egresos
                 .MapGroup("/api/finanzas/egresos")
                 .RequireAuthorization();
 
-            // LISTAR EGRESOS POR RANGO DE FECHAS
             egresos.MapGet(
                 "/",
                 async (
@@ -32,7 +31,6 @@ namespace ClinicSyncServer.Features.Egresos
                 .WithName("ListarEgresos")
                 .RequireAuthorization(PermisosSeguridad.EgresosLeer);
 
-            // REGISTRAR EGRESO
             egresos.MapPost(
                 "/",
                 async (

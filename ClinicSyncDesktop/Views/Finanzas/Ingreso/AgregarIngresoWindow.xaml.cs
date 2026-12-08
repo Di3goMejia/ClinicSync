@@ -40,8 +40,6 @@ namespace ClinicSyncDesktop.Views
 
             Loaded += AgregarIngresoWindow_Loaded;
         }
-
-        // CARGAR CATÁLOGOS
         private async void AgregarIngresoWindow_Loaded(
             object sender, RoutedEventArgs e)
         {
@@ -105,8 +103,6 @@ namespace ClinicSyncDesktop.Views
                     await servicio.ObtenerTratamientosAsync(
                         idPaciente, fecha);
 
-                // Evitar que una consulta anterior sobrescriba
-                // los resultados del paciente o fecha actual.
                 if (versionActual != versionConsulta)
                     return;
 
@@ -131,9 +127,6 @@ namespace ClinicSyncDesktop.Views
                     ex.Message;
             }
         }
-
-
-        // POPUP DE PACIENTES
 
         private async void SeleccionarPaciente_Click(
             object sender, RoutedEventArgs e)
@@ -205,8 +198,6 @@ namespace ClinicSyncDesktop.Views
 
             await CargarTratamientosPacienteAsync();
         }
-
-        // POPUP DE TRATAMIENTOS
         private void SeleccionarTratamientos_Click(
             object sender, RoutedEventArgs e)
         {
@@ -256,8 +247,6 @@ namespace ClinicSyncDesktop.Views
                 RecalcularTotal();
             }
         }
-
-        // POPUP DE MATERIALES
         private void SeleccionarMateriales_Click(
             object sender, RoutedEventArgs e)
         {
@@ -283,8 +272,6 @@ namespace ClinicSyncDesktop.Views
                     : $"{materialesElegidos.Count} material(es)";
             }
         }
-
-        // CÁLCULOS
         private decimal ObtenerSubtotal()
         {
             return tratamientosElegidos.Sum(t => t.Importe);
@@ -358,8 +345,6 @@ namespace ClinicSyncDesktop.Views
             TxtTotal.Text = $"L {total:N2}";
         }
 
-
-        // VALIDACIONES EN ROJO
         private bool TryObtenerFecha(out DateTime fecha)
         {
             if (!DateTime.TryParseExact(
@@ -443,8 +428,6 @@ namespace ClinicSyncDesktop.Views
 
             return valido;
         }
-
-        // GUARDAR INGRESO
         private async void Guardar_Click(
             object sender, RoutedEventArgs e)
         {
@@ -492,8 +475,6 @@ namespace ClinicSyncDesktop.Views
                 BtnGuardar.IsEnabled = true;
             }
         }
-
-        // DESCARTAR UTILIZANDO LA VENTANA EXISTENTE
         private void Cerrar_Click(
             object sender, RoutedEventArgs e)
         {

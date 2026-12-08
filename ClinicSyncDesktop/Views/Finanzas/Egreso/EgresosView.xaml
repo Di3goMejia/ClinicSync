@@ -16,7 +16,6 @@
             <GradientStop Color="#138DAA" Offset="1"/>
         </LinearGradientBrush>
 
-        <!-- FILTRO DE ESTADO -->
         <Style x:Key="ComboFiltroRedondo" TargetType="ComboBox">
             <Setter Property="Width" Value="110"/>
             <Setter Property="Height" Value="25"/>
@@ -80,7 +79,6 @@
             </Setter>
         </Style>
 
-        <!-- BOTÓN AGREGAR -->
         <Style x:Key="BotonAgregar" TargetType="Button">
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="Foreground" Value="White"/>
@@ -105,7 +103,6 @@
             </Setter>
         </Style>
 
-        <!-- FILTROS DE FECHA -->
         <Style x:Key="BotonFiltro" TargetType="RadioButton">
             <Setter Property="Foreground" Value="#17475A"/>
             <Setter Property="FontSize" Value="14"/>
@@ -141,7 +138,6 @@
             </Setter>
         </Style>
 
-        <!-- ENGRANAJE -->
         <Style x:Key="BotonEngranaje" TargetType="Button">
             <Setter Property="Width" Value="30"/>
             <Setter Property="Height" Value="30"/>
@@ -165,7 +161,6 @@
             </Setter>
         </Style>
 
-        <!-- TEXTO DE LAS COLUMNAS -->
         <Style x:Key="CeldaCentrada" TargetType="TextBlock">
             <Setter Property="HorizontalAlignment" Value="Stretch"/>
             <Setter Property="VerticalAlignment" Value="Center"/>
@@ -186,7 +181,6 @@
             <Setter Property="FontWeight" Value="Bold"/>
         </Style>
 
-        <!-- TABLA -->
         <Style x:Key="TablaEgresos" TargetType="DataGrid">
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="Foreground" Value="#17475A"/>
@@ -252,7 +246,6 @@
                 <RowDefinition Height="*"/>
             </Grid.RowDefinitions>
 
-            <!-- BARRA SUPERIOR -->
             <Border Grid.Row="0"
                     Background="{StaticResource DegradadoTurquesa}"
                     CornerRadius="12,12,0,0">
@@ -328,7 +321,6 @@
                 </Grid>
             </Border>
 
-            <!-- TABLA DE EGRESOS -->
             <DataGrid x:Name="dgEgresos"
                       Grid.Row="1"
                       Style="{StaticResource TablaEgresos}">

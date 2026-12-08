@@ -36,13 +36,11 @@ namespace ClinicSyncDesktop.Views
 
             _egresosService = egresosService;
 
-            // FECHA DE HOY POR DEFECTO
             dpFecha.SelectedDate = DateTime.Today;
             txtFecha.Text = DateTime.Today.ToString("yyyy/MM/dd", Cultura);
             txtHora.Text = DateTime.Now.ToString("HH:mm", Cultura);
         }
 
-        // MOVER LA VENTANA DESDE EL ENCABEZADO
         private void Encabezado_MouseLeftButtonDown(
             object sender,
             MouseButtonEventArgs e)
@@ -51,7 +49,6 @@ namespace ClinicSyncDesktop.Views
                 DragMove();
         }
 
-        // MENSAJES DE VALIDACIÓN
         private void MostrarError(string mensaje)
         {
             txtError.Text = mensaje;
@@ -64,7 +61,6 @@ namespace ClinicSyncDesktop.Views
             iconoError.Visibility = Visibility.Collapsed;
         }
 
-        // ¿HAY DATOS ESCRITOS? (SIN CONTAR LA FECHA POR DEFECTO)
         private bool HayDatosEscritos() =>
             cmbTipo.SelectedIndex > 0 ||
             cmbMedio.SelectedIndex > 0 ||
@@ -72,7 +68,6 @@ namespace ClinicSyncDesktop.Views
             !string.IsNullOrWhiteSpace(txtConcepto.Text) ||
             !string.IsNullOrWhiteSpace(txtMonto.Text);
 
-        // CERRAR, PIDIENDO CONFIRMACIÓN SI HAY DATOS
         private void Cerrar_Click(
             object sender,
             RoutedEventArgs e)
@@ -92,13 +87,10 @@ namespace ClinicSyncDesktop.Views
             DialogResult = false;
         }
 
-        // ===================== TIPO Y MATERIALES =====================
-
         private bool EsMateriales() =>
             ((cmbTipo.SelectedItem as ComboBoxItem)?.Tag as string)
                 == "MATERIALES";
 
-        // MATERIALES MUESTRA EL SELECTOR; SERVICIOS, EL TEXTO LIBRE
         private void cmbTipo_SelectionChanged(
             object sender,
             SelectionChangedEventArgs e)
@@ -152,8 +144,6 @@ namespace ClinicSyncDesktop.Views
                 new SolidColorBrush(Color.FromRgb(0x17, 0x47, 0x5A));
         }
 
-        // ===================== FECHA =====================
-
         private bool TryObtenerFecha(out DateTime fecha) =>
             DateTime.TryParseExact(
                 txtFecha.Text.Trim(),
@@ -179,8 +169,6 @@ namespace ClinicSyncDesktop.Views
             fecha = fechaSeleccionada.Date.Add(hora);
             return true;
         }
-
-        // ESCRIBE SOLO DÍGITOS Y PONE LAS DIAGONALES SOLAS
         private void txtFecha_TextChanged(
             object sender,
             TextChangedEventArgs e)
@@ -211,7 +199,6 @@ namespace ClinicSyncDesktop.Views
                 txtFecha.CaretIndex = formato.Length;
             }
 
-            // SINCRONIZAR EL CALENDARIO
             if (TryObtenerFecha(out DateTime fecha) &&
                 dpFecha.SelectedDate != fecha)
             {
@@ -250,9 +237,6 @@ namespace ClinicSyncDesktop.Views
             }
         }
 
-        // ===================== MONTO =====================
-
-        // SOLO DÍGITOS Y UN PUNTO DECIMAL
         private void txtMonto_PreviewTextInput(
             object sender,
             TextCompositionEventArgs e)
@@ -262,7 +246,6 @@ namespace ClinicSyncDesktop.Views
                 (e.Text.Contains('.') && txtMonto.Text.Contains('.'));
         }
 
-        // ===================== AGREGAR =====================
 
         private async void Agregar_Click(
             object sender,
@@ -321,6 +304,5 @@ namespace ClinicSyncDesktop.Views
                 btnAgregar.IsEnabled = true;
             }
         }
-
     }
 }

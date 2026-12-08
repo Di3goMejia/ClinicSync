@@ -2,11 +2,6 @@ using ClinicSyncServer.Common.Abstracciones;
 
 namespace ClinicSyncServer.Infrastructure.Email
 {
-    /// <summary>
-    /// NoOpEmailSender no hace nada. Simplemente está porque se necesita en el módulo
-    /// de Usuarios; a la espera de una implementación de un proveedor de correo concreto.
-    /// </summary>
-    /// <seealso cref="ClinicSyncServer.Common.Abstracciones.IEmailSender" />
     public class NoOpEmailSender : IEmailSender
     {
         public Task EnviarActivacionAsync(
@@ -33,6 +28,5 @@ namespace ClinicSyncServer.Infrastructure.Email
             return Task.CompletedTask;
         }
     }
-
 }
 

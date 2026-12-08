@@ -189,7 +189,7 @@ namespace ClinicSyncDesktop.Views
             return char.ToUpper(textoNormalizado[0], culture)
                 + textoNormalizado.Substring(1);
         }
-
+         
         public object ConvertBack(
             object value,
             Type targetType,

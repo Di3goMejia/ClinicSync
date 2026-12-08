@@ -10,7 +10,6 @@ namespace ClinicSyncServer.Features.Egresos.Data
 {
     public class EgresosRepository(SqlConnectionFactory factory)
     {
-        // REGISTRAR EGRESO
         public async Task<int> InsertarAsync(
             RegistrarEgresoRequest req,
             int idUsuario,
@@ -99,17 +98,12 @@ namespace ClinicSyncServer.Features.Egresos.Data
                     req.MedioPago,
                     req.Monto,
                     IdUsuario = idUsuario,
-
-                    // ENVIAR EL ESTADO ACTIVO AL PROCEDIMIENTO
                     Activo = req.Activo,
                     Materiales = req.Materiales is null ? null : JsonSerializer.Serialize(req.Materiales)
                 },
                 commandType: CommandType.StoredProcedure,
                 cancellationToken: ct));
         }
-
-
-        // LISTAR EGRESOS POR RANGO DE FECHAS
         public async Task<IEnumerable<EgresoListado>> ListarAsync(
             DateTime desde,
             DateTime hasta,
