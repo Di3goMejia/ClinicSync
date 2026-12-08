@@ -159,6 +159,5 @@ namespace ClinicSyncServer.Features.Pacientes.Data
 
             return parametros;
         }
-
     }
 }
