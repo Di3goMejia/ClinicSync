@@ -814,7 +814,7 @@ namespace ClinicSyncDesktop.Views
                 }
                 catch (FormatException)
                 {
-                    
+                    // Si el color no es válido, se usa el turquesa.
                 }
             }
 
