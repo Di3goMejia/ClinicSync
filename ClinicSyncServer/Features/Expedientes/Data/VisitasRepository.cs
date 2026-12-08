@@ -13,7 +13,6 @@ namespace ClinicSyncServer.Features.Expedientes.Data
     {
         private readonly SqlConnectionFactory _factory = factory;
 
-        // LISTAR VISITAS
         public async Task<IEnumerable<VisitaListado>> ListarAsync(
             int idPaciente,
             CancellationToken ct = default)
@@ -30,7 +29,6 @@ namespace ClinicSyncServer.Features.Expedientes.Data
             return await db.QueryAsync<VisitaListado>(comando);
         }
 
-        // OBTENER VISITA
         public async Task<VisitaListado?> ObtenerPorIdAsync(
             int idVisita,
             CancellationToken ct = default)
@@ -48,7 +46,6 @@ namespace ClinicSyncServer.Features.Expedientes.Data
                 comando);
         }
 
-        // LISTAR TRATAMIENTOS DE UNA VISITA
         public async Task<IEnumerable<TratamientoVisitaListado>>
             ListarTratamientosAsync(
                 int idVisita,
@@ -66,7 +63,6 @@ namespace ClinicSyncServer.Features.Expedientes.Data
             return await db.QueryAsync<TratamientoVisitaListado>(comando);
         }
 
-        // INSERTAR VISITA
         public async Task<int> InsertarAsync(
             CrearVisitaRequest request,
             CancellationToken ct = default)
@@ -90,7 +86,6 @@ namespace ClinicSyncServer.Features.Expedientes.Data
             return await db.QuerySingleAsync<int>(comando);
         }
 
-        // MODIFICAR VISITA
         public async Task ModificarAsync(
             int idVisita,
             ModificarVisitaRequest request,
@@ -115,7 +110,6 @@ namespace ClinicSyncServer.Features.Expedientes.Data
             await db.ExecuteAsync(comando);
         }
 
-        // CAMBIAR ESTADO DE VISITA
         public async Task CambiarEstadoAsync(int idVisita, bool activo, CancellationToken ct = default)
         {
             await using var db = _factory.Crear();
@@ -130,7 +124,6 @@ namespace ClinicSyncServer.Features.Expedientes.Data
             await db.ExecuteAsync(comando);
         }
 
-        // REGISTRAR VISITA CON SUS TRATAMIENTOS
         public async Task<int> InsertarCompletaAsync(
             CrearVisitaCompletaRequest request,
             CancellationToken ct = default)
@@ -158,7 +151,6 @@ namespace ClinicSyncServer.Features.Expedientes.Data
             return await db.QuerySingleAsync<int>(comando);
         }
 
-        // MODIFICAR VISITA CON SUS TRATAMIENTOS
         public async Task ModificarCompletaAsync(
             int idVisita,
             ModificarVisitaCompletaRequest request,

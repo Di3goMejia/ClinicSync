@@ -2,6 +2,8 @@
 using ClinicSyncDesktop.Services;
 using System;
 using System.Collections.ObjectModel;
+using System.Net;
+using System.Net.Http;
 using System.ComponentModel;
 using System.Threading.Tasks;
 using System.Windows;
@@ -28,7 +30,6 @@ namespace ClinicSyncDesktop.Views
             Loaded += TratamientosView_Loaded;
         }
 
-        // Mostrar notificaciones.
         private void MostrarAviso(string mensaje, bool exitoso)
         {
             PanelAvisos.Children.Clear();
@@ -47,7 +48,7 @@ namespace ClinicSyncDesktop.Views
             await CargarTratamientosAsync();
         }
 
-        private async Task CargarTratamientosAsync()
+        private async Task CargarTratamientosAsync()    
         {
             if (_tratamientosService is null)
             {
@@ -63,6 +64,12 @@ namespace ClinicSyncDesktop.Views
                 var listado =
                     await _tratamientosService.ListarAsync();
 
+                foreach (var tratamiento in listado)
+                {
+                    System.Diagnostics.Debug.WriteLine(
+                        $"TRATAMIENTO: {tratamiento.Nombre} | PRECIO API: {tratamiento.Precio}");
+                }
+
                 var coleccion =
                     new ObservableCollection<Tratamiento>(listado);
 
@@ -73,10 +80,31 @@ namespace ClinicSyncDesktop.Views
 
                 dgTratamientos.ItemsSource = _vista;
             }
+            catch (HttpRequestException ex)
+            {
+                if (ex.StatusCode == HttpStatusCode.Forbidden)
+                {
+                    MostrarAviso(
+                        "No tienes permisos para consultar los tratamientos.",
+                        false);
+                }
+                else if (ex.StatusCode == HttpStatusCode.Unauthorized)
+                {
+                    MostrarAviso(
+                        "Tu sesión ha expirado. Inicia sesión nuevamente.",
+                        false);
+                }
+                else
+                {
+                    MostrarAviso(
+                        "No fue posible conectar con el servidor.",
+                        false);
+                }
+            }
             catch (Exception)
             {
                 MostrarAviso(
-                    "No fue posible cargar los tratamientos. Verifica el servidor y tus permisos.",
+                    "Ocurrió un error inesperado al cargar los tratamientos.",
                     false);
             }
         }

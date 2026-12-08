@@ -28,8 +28,8 @@ namespace ClinicSyncDesktop.Views
         }
 
         private void MostrarAviso(
-            string mensaje,
-            bool exitoso)
+    string mensaje,
+    bool exitoso)
         {
             if (PanelAvisos == null)
             {
@@ -38,6 +38,8 @@ namespace ClinicSyncDesktop.Views
             }
 
             PanelAvisos.Children.Clear();
+
+            PanelAvisos.Visibility = Visibility.Visible;
 
             AvisoNotificacion aviso =
                 new AvisoNotificacion(mensaje, exitoso);

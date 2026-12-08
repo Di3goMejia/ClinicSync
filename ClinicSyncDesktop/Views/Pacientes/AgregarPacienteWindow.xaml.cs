@@ -20,7 +20,6 @@ namespace ClinicSyncDesktop.Views
             private set;
         }
 
-        // INDICA SI FALLÓ EL REGISTRO EN EL SERVIDOR
         public bool ErrorAlRegistrar { get; private set; } = false;
 
         public Func<string, bool>? IdentidadYaRegistrada
@@ -43,15 +42,12 @@ namespace ClinicSyncDesktop.Views
                 new DateTime(1900, 1, 1);
 
             dpNacimiento.DisplayDateEnd =
-                DateTime.Today;
+                DateTime.Today.AddYears(-1);
 
             txtPlaceholderFecha.Visibility =
                 Visibility.Visible;
         }
 
-        // =====================================
-        // ABRIR CALENDARIO
-        // =====================================
         private void Calendario_Click(
             object sender,
             RoutedEventArgs e)
@@ -73,7 +69,7 @@ namespace ClinicSyncDesktop.Views
                         new DateTime(1900, 1, 1),
 
                     DisplayDateEnd =
-                        DateTime.Today,
+                        DateTime.Today.AddYears(-1),
 
                     DisplayMode =
                         CalendarMode.Month,
@@ -145,18 +141,12 @@ namespace ClinicSyncDesktop.Views
             popupCalendario.IsOpen = true;
         }
 
-        // =====================================
-        // VALIDAR RANGO DE FECHA
-        // =====================================
         private bool FechaEnRango(DateTime fecha)
         {
             return fecha.Date <= DateTime.Today &&
                    fecha.Year >= 1900;
         }
 
-        // =====================================
-        // OBTENER FECHA ESCRITA
-        // =====================================
         private bool TryObtenerFecha(out DateTime fecha)
         {
             return DateTime.TryParseExact(
@@ -167,9 +157,6 @@ namespace ClinicSyncDesktop.Views
                 out fecha);
         }
 
-        // =====================================
-        // ESTABLECER FECHA
-        // =====================================
         private void EstablecerFecha(DateTime fecha)
         {
             actualizandoFecha = true;
@@ -192,9 +179,6 @@ namespace ClinicSyncDesktop.Views
             LimpiarError();
         }
 
-        // =====================================
-        // FORMATO AUTOMÁTICO DE FECHA
-        // =====================================
         private void txtFechaNacimiento_TextChanged(
             object sender,
             TextChangedEventArgs e)
@@ -262,9 +246,6 @@ namespace ClinicSyncDesktop.Views
             actualizandoFecha = false;
         }
 
-        // =====================================
-        // VALIDAR FECHA AL SALIR
-        // =====================================
         private void txtFechaNacimiento_LostFocus(
             object sender,
             RoutedEventArgs e)
@@ -302,9 +283,6 @@ namespace ClinicSyncDesktop.Views
             EstablecerFecha(fecha);
         }
 
-        // =====================================
-        // FECHA SELECCIONADA
-        // =====================================
         private void dpNacimiento_SelectedDateChanged(
             object sender,
             SelectionChangedEventArgs e)
@@ -329,9 +307,6 @@ namespace ClinicSyncDesktop.Views
             EstablecerFecha(fecha);
         }
 
-        // =====================================
-        // LIMPIAR ERROR
-        // =====================================
         private void LimpiarError()
         {
             txtError.Text = "";
@@ -340,9 +315,6 @@ namespace ClinicSyncDesktop.Views
                 Visibility.Collapsed;
         }
 
-        // =====================================
-        // MOSTRAR ERROR EN EL FORMULARIO
-        // =====================================
         private void MostrarError(
             string mensaje,
             Control? campo = null)
@@ -353,9 +325,6 @@ namespace ClinicSyncDesktop.Views
                 Visibility.Visible;
         }
 
-        // =====================================
-        // CERRAR Y CONFIRMAR DESCARTE
-        // =====================================
         private void Cerrar_Click(
             object sender,
             RoutedEventArgs e)
@@ -376,9 +345,6 @@ namespace ClinicSyncDesktop.Views
             }
         }
 
-        // =====================================
-        // AGREGAR PACIENTE
-        // =====================================
         private async void Agregar_Click(
             object sender,
             RoutedEventArgs e)
@@ -386,7 +352,6 @@ namespace ClinicSyncDesktop.Views
             if (guardando)
                 return;
 
-            // REINICIAR EL ESTADO DEL ERROR
             ErrorAlRegistrar = false;
 
             LimpiarError();
@@ -423,12 +388,7 @@ namespace ClinicSyncDesktop.Views
 
             if (!resultadoValidacion.EsValido)
             {
-                string mensaje = string.Join(
-                    "\n",
-                    resultadoValidacion.Errores.Select(error => error.Mensaje)
-                );
-
-                MostrarError(mensaje);
+                MostrarError(resultadoValidacion.Errores.First().Mensaje);
                 return;
             }
 
@@ -463,9 +423,6 @@ namespace ClinicSyncDesktop.Views
             DateTime fechaNacimiento = resultadoValidacion.FechaNacimiento;
             string sexo = sexoSeleccionado!;
 
-            // =================================
-            // PREPARAR PACIENTE
-            // =================================
             PacienteVista nuevoPaciente =
                 new PacienteVista
                 {
@@ -490,9 +447,6 @@ namespace ClinicSyncDesktop.Views
                     Activo = true
                 };
 
-            // =================================
-            // GUARDAR EN SQL SERVER
-            // =================================
             guardando = true;
 
             if (sender is Button botonGuardar)
@@ -513,7 +467,6 @@ namespace ClinicSyncDesktop.Views
                             nuevoPaciente.Telefono
                         });
 
-                // IDENTIDAD DUPLICADA EN SQL SERVER
                 if (respuesta.StatusCode ==
                     HttpStatusCode.Conflict)
                 {
@@ -525,7 +478,6 @@ namespace ClinicSyncDesktop.Views
                     return;
                 }
 
-                // ERROR DEL SERVIDOR
                 if (!respuesta.IsSuccessStatusCode)
                 {
                     ErrorAlRegistrar = true;
@@ -551,7 +503,6 @@ namespace ClinicSyncDesktop.Views
                     return;
                 }
 
-                // REGISTRO EXITOSO
                 ErrorAlRegistrar = false;
 
                 PacienteCreado = nuevoPaciente;

@@ -25,7 +25,6 @@ namespace ClinicSyncServer.Common
             }
             catch (OperationCanceledException) when (ctx.RequestAborted.IsCancellationRequested)
             {
-                // El cliente cerró la conexión.
                 ctx.Response.StatusCode = StatusCodes.Status499ClientClosedRequest;
             }
             catch (BadHttpRequestException)
@@ -55,7 +54,7 @@ namespace ClinicSyncServer.Common
             HttpContext ctx, int estado, string titulo, string? detalle,
             Dictionary<string, object?>? extras = null)
         {
-            // Si la respuesta ya empezó, no se puede cambiar el código ni escribir JSON.
+
             if (ctx.Response.HasStarted) 
                 return;
 
@@ -83,60 +82,3 @@ namespace ClinicSyncServer.Common
 }
 }
 
-/*
-using ClinicSyncServer.Features;
-using Microsoft.AspNetCore.Mvc;
-
-namespace ClinicSyncServer.Infrastructure
-{
-    public class ExceptionMiddleware(RequestDelegate siguiente, ILogger<ExceptionMiddleware> log)
-    {
-        public async Task InvokeAsync(HttpContext ctx)
-        {
-            try
-            {
-                await siguiente(ctx);
-            }
-            catch (ReglaNegocioException ex)
-            {
-                await EscribirAsync(ctx, StatusCodes.Status400BadRequest,
-                    new ProblemDetails
-                    {
-                        Status = 400,
-                        Title = "Regla de negocio no cumplida.",
-                        Detail = ex.Message,
-                        Extensions = { ["codigo"] = ex.Codigo }
-                    }
-                );
-
-                //await EscribirAsync(ctx, StatusCodes.Status400BadRequest,
-                //new { error = ex.Message, codigo = ex.Codigo });
-            }
-            catch (ConflictoException ex)
-            {
-                await EscribirAsync(ctx, StatusCodes.Status409Conflict,
-                    new { error = ex.Message });
-            }
-            catch (OperationCanceledException) when (ctx.RequestAborted.IsCancellationRequested)
-            {
-                // El cliente cerró la conexión.
-                ctx.Response.StatusCode = StatusCodes.Status499ClientClosedRequest;
-            }
-            catch (Exception ex)
-            {
-                log.LogError(ex, "Error no controlado en {Metodo} {Ruta}",
-                    ctx.Request.Method, ctx.Request.Path);
-
-                await EscribirAsync(ctx, StatusCodes.Status500InternalServerError,
-                    new { error = "Error interno del servidor" });
-            }
-        }
-
-        private static Task EscribirAsync(HttpContext ctx, int estado, object cuerpo)
-        {
-            ctx.Response.StatusCode = estado;
-            return ctx.Response.WriteAsJsonAsync(cuerpo);
-        }
-    }
-}
-*/

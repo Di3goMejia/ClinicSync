@@ -98,7 +98,7 @@ namespace ClinicSyncServer.Features.Tratamientos.Data
                 parametros.Add("@Nombre", req.Nombre, DbType.String, size: 100);
                 parametros.Add("@Precio", req.Precio, DbType.Decimal, precision: 10, scale: 2);
                 parametros.Add("@Descripcion", req.Descripcion, DbType.String, size: 200);
-
+                    
                 var comando = new CommandDefinition(
                     commandText: "api.usp_Tratamientos_Modificar",
                     parameters: parametros,

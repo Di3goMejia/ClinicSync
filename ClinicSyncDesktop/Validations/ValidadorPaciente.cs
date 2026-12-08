@@ -52,17 +52,17 @@ public sealed class ValidadorPaciente : IValidador<EntradaPaciente, ResultadoVal
     {
         var resultado = new ResultadoValidacionPaciente
         {
-            IdentidadNormalizada = Regex.Replace(entrada.Identidad.Trim(), @"[ -]", ""),
+            IdentidadNormalizada = ReglasExtensiones.NormalizarIdentidad(entrada.Identidad),
             NombresNormalizados = NormalizarTexto(entrada.Nombres),
             ApellidosNormalizados = NormalizarTexto(entrada.Apellidos),
-            TelefonoNormalizado = entrada.Telefono.Trim().Replace("-", "")
+            TelefonoNormalizado = ReglasExtensiones.NormalizarTelefono(entrada.Telefono)
         };
 
         resultado.Campo<string?>(nameof(entrada.Identidad), entrada.Identidad)
             .Requerido("Ingresa una identidad.");
         if (!string.IsNullOrWhiteSpace(entrada.Identidad) &&
             (!Regex.IsMatch(entrada.Identidad.Trim(), PatronIdentidad) ||
-             !EsIdentidadHondurenaValida(resultado.IdentidadNormalizada)))
+             !ReglasExtensiones.EsIdentidadHondurenaValida(resultado.IdentidadNormalizada)))
             resultado.RegistrarError(nameof(entrada.Identidad),
                 "Ingresa una identidad hondureña válida (departamento, municipio y año).");
 
@@ -79,8 +79,19 @@ public sealed class ValidadorPaciente : IValidador<EntradaPaciente, ResultadoVal
         else
         {
             resultado.FechaNacimiento = fecha.Date;
-            if (fecha.Year < 1900 || fecha.Date > DateTime.Today)
-                resultado.RegistrarError(nameof(entrada.TextoFechaNacimiento), "Ingresa una fecha de nacimiento válida.");
+
+            if (fecha.Year < 1900)
+            {
+                resultado.RegistrarError(
+                    nameof(entrada.TextoFechaNacimiento),
+                    "Ingresa una fecha de nacimiento válida.");
+            }
+            else if (fecha.Date > DateTime.Today.AddYears(-1))
+            {
+                resultado.RegistrarError(
+                    nameof(entrada.TextoFechaNacimiento),
+                    "El paciente debe tener al menos 1 año de edad.");
+            }
         }
 
         if (entrada.Sexo is not ("F" or "M"))
@@ -90,7 +101,11 @@ public sealed class ValidadorPaciente : IValidador<EntradaPaciente, ResultadoVal
             .Requerido("Ingresa un teléfono.");
         if (!string.IsNullOrWhiteSpace(entrada.Telefono) &&
             !Regex.IsMatch(entrada.Telefono.Trim(), PatronTelefono))
-            resultado.RegistrarError(nameof(entrada.Telefono), "Ingresa un teléfono hondureño válido de 8 dígitos.");
+        {
+            resultado.RegistrarError(
+                nameof(entrada.Telefono),
+                "Ingresa un teléfono hondureño válido de 8 dígitos.");
+        }
 
         return resultado;
     }
@@ -117,9 +132,13 @@ public sealed class ValidadorPaciente : IValidador<EntradaPaciente, ResultadoVal
             return;
         }
 
-        if (TieneLetrasRepetidas(valor))
-            resultado.RegistrarError(campo,
-                "No se permite repetir una sola letra para formar nombres o apellidos.");
+        if (TieneLetrasRepetidas(valor) ||
+            Regex.IsMatch(valor, @"(\p{L})\1{2,}", RegexOptions.IgnoreCase))
+        {
+            resultado.RegistrarError(
+                campo,
+                "No se permiten tres o más letras iguales consecutivas en el nombre o apellido.");
+        }
     }
 
     private static bool TieneLetrasRepetidas(string valor)

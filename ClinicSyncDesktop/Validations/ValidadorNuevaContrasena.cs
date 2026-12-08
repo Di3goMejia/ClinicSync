@@ -11,10 +11,9 @@ public sealed class ValidadorNuevaContrasena
             .Requerido("La nueva contraseña es obligatoria.");
         if (!string.IsNullOrWhiteSpace(nueva))
         {
-            if (nueva.Length < 8)
-                resultado.RegistrarError(nameof(EntradaNuevaContrasena.Nueva), "La contraseña debe tener 8 caracteres o más.");
-            else if (!nueva.Any(char.IsLetter) || !nueva.Any(char.IsDigit))
-                resultado.RegistrarError(nameof(EntradaNuevaContrasena.Nueva), "La contraseña debe contener letras y números.");
+            if (!ReglasExtensiones.EsPasswordSegura(nueva))
+                resultado.RegistrarError(nameof(EntradaNuevaContrasena.Nueva),
+                    "La contraseña debe tener al menos 8 caracteres, una mayúscula, una minúscula, un número y un símbolo especial.");
         }
         return resultado;
     }

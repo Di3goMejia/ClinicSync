@@ -1,18 +1,12 @@
 ﻿using ClinicSyncServer.Common.Abstracciones;
 using Konscious.Security.Cryptography;
-using System.Diagnostics;
 using System.Security.Cryptography;
 using System.Text;
 
 namespace ClinicSyncServer.Infrastructure.Auth
 {
-    /// <summary>
-    /// Clase para generar y verificar hashes de contraseñas utilizando el algoritmo Argon2id.
-    /// </summary>
     public class Argon2PasswordHasher : IPasswordHasher
     {
-        // Hash ficticio generado por el servidor, utilizado en logins fallidos como método
-        // de prevención de ataques de temporización.
         public string HashFicticio { get; }
 
         public Argon2PasswordHasher()
@@ -20,20 +14,12 @@ namespace ClinicSyncServer.Infrastructure.Auth
             HashFicticio = Hash(Guid.NewGuid().ToString());
         }
 
-        // Parametros para generar el hash de la contraseña.
-        // Se utiliza la segunda recomendación proporcionada por el RFC 9106.
-        // https://www.rfc-editor.org/info/rfc9106/#section-4-5
-        private const int MemoriaKb = 65_536; // 64 MB
-        private const int Iteraciones = 3; // Número de iteraciones.
-        private const int Paralelismo = 4; // Número de hilos a utilizar.
-        private const int TamanoSalt = 16; // 128 bits
-        private const int TamanoHash = 32; // 256 bits
+        private const int MemoriaKb = 65_536; 
+        private const int Iteraciones = 3; 
+        private const int Paralelismo = 4; 
+        private const int TamanoSalt = 16; 
+        private const int TamanoHash = 32; 
 
-        /// <summary>
-        /// Genera el hash de la clave especificada.
-        /// </summary>
-        /// <param name="clave">La clave.</param>
-        /// <returns></returns>
         public string Hash(string clave)
         {
             byte[] salt = RandomNumberGenerator.GetBytes(TamanoSalt);
@@ -45,12 +31,6 @@ namespace ClinicSyncServer.Infrastructure.Auth
             return $"{saltBase64}.{hashBase64}";
         }
 
-        /// <summary>
-        /// Compara la clave especificada.
-        /// </summary>
-        /// <param name="clave">La clave a comparar.</param>
-        /// <param name="hashAlmacenado">El hash almacenado en la base de datos.</param>
-        /// <returns></returns>
         public bool Comparar(string clave, string hashAlmacenado)
         {
             if (string.IsNullOrWhiteSpace(hashAlmacenado))

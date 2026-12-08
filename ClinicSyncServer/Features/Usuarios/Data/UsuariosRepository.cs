@@ -11,72 +11,68 @@ namespace ClinicSyncServer.Features.Usuarios.Data
 {
     public class UsuariosRepository(SqlConnectionFactory factory)
     {
-        public async Task<UsuarioAuth?> ObtenerParaLoginAsync(string identificador)
+        public async Task<UsuarioAuth?> ObtenerParaLoginAsync(string identificador, CancellationToken ct = default)
         {
             await using var db = factory.Crear();
-            await db.OpenAsync();
+            await db.OpenAsync(ct);
 
-            return await db.QuerySingleOrDefaultAsync<UsuarioAuth>(
+            return await db.QuerySingleOrDefaultAsync<UsuarioAuth>(new CommandDefinition(
                 "api.usp_Usuarios_ObtenerParaLogin",
                 new { Identificador = identificador },
-                commandType: CommandType.StoredProcedure
-            );
+                commandType: CommandType.StoredProcedure, cancellationToken: ct));
         }
 
-        public async Task<string?> ObtenerClavePasswordAsync(int idUsuario)
+        public async Task<string?> ObtenerClavePasswordAsync(int idUsuario, CancellationToken ct = default)
         {
             await using var db = factory.Crear();
-            await db.OpenAsync();
+            await db.OpenAsync(ct);
 
-            return await db.QuerySingleOrDefaultAsync<string>(
+            return await db.QuerySingleOrDefaultAsync<string>(new CommandDefinition(
                 "api.usp_Usuarios_ObtenerClave",
                 new { IdUsuario = idUsuario },
-                commandType: CommandType.StoredProcedure
-            );
+                commandType: CommandType.StoredProcedure, cancellationToken: ct));
         }
 
-        public async Task<string?> ObtenerImagenPerfilAsync(int idUsuario)
+        public async Task<string?> ObtenerImagenPerfilAsync(int idUsuario, CancellationToken ct = default)
         {
             await using var db = factory.Crear();
-            await db.OpenAsync();
+            await db.OpenAsync(ct);
 
-            return await db.QuerySingleOrDefaultAsync<string>(
+            return await db.QuerySingleOrDefaultAsync<string>(new CommandDefinition(
                 "api.usp_Usuarios_ObtenerImagen",
                 new { IdUsuario = idUsuario },
-                commandType: CommandType.StoredProcedure
-            );
+                commandType: CommandType.StoredProcedure, cancellationToken: ct));
         }
 
-        public async Task RegistrarLoginExitosoAsync(int idUsuario)
+        public async Task RegistrarLoginExitosoAsync(int idUsuario, CancellationToken ct = default)
         {
             await using var db = factory.Crear();
-            await db.OpenAsync();
+            await db.OpenAsync(ct);
 
-            await db.ExecuteAsync(
+            await db.ExecuteAsync(new CommandDefinition(
                 "api.usp_Usuarios_RegistrarLoginExitoso",
                 new { IdUsuario = idUsuario},
-                commandType: CommandType.StoredProcedure
-            );
+                commandType: CommandType.StoredProcedure, cancellationToken: ct));
         }
 
-        public async Task EstablecerPasswordAsync(byte[] tokenHash, string tipo, string clave)
+        public async Task EstablecerPasswordAsync(byte[] tokenHash, string tipo, string clave, CancellationToken ct = default)
         {
             await using SqlConnection db = factory.Crear();
-            await db.OpenAsync();
+            await db.OpenAsync(ct);
 
-            await db.ExecuteAsync("api.usp_Usuarios_EstablecerPassword",
-                new { TokenHash = tokenHash, TipoToken = tipo, Clave = clave },
-                commandType: CommandType.StoredProcedure);
+            await db.ExecuteAsync(new CommandDefinition("api.usp_Usuarios_EstablecerPassword",
+                new { TokenHash = tokenHash, Proposito = tipo, ClaveHash = clave },
+                commandType: CommandType.StoredProcedure, cancellationToken: ct));
         }
 
-        public async Task<CrearUsuarioResponse> CrearConEmpleadoAsync(CrearUsuarioRequest req, byte[] tokenHash, DateTime expira)
+        public async Task<CrearUsuarioResponse> CrearConEmpleadoAsync(CrearUsuarioRequest req, byte[] tokenHash, DateTime expira, CancellationToken ct = default)
         {
             await using var db = factory.Crear();
-            await db.OpenAsync();
+            await db.OpenAsync(ct);
 
             try
             {
-                return await db.QuerySingleAsync<CrearUsuarioResponse>(
+                return await db.QuerySingleAsync<CrearUsuarioResponse>(new CommandDefinition(
                     "api.usp_Usuarios_Crear",
                     new
                     {
@@ -93,8 +89,7 @@ namespace ClinicSyncServer.Features.Usuarios.Data
                         TokenHash = tokenHash,
                         Expira = expira
                     },
-                    commandType: CommandType.StoredProcedure
-                );
+                    commandType: CommandType.StoredProcedure, cancellationToken: ct));
             }
             catch (SqlException ex) when (SqlErrorTranslator.EsTraducible(ex))
             {
@@ -102,40 +97,38 @@ namespace ClinicSyncServer.Features.Usuarios.Data
             }
         }
 
-        public async Task<IEnumerable<UsuarioListado>> ListarAsync()
+        public async Task<IEnumerable<UsuarioListado>> ListarAsync(CancellationToken ct = default)
         {
             await using SqlConnection db = factory.Crear();
-            await db.OpenAsync();
+            await db.OpenAsync(ct);
 
-            return await db.QueryAsync<UsuarioListado>(
+            return await db.QueryAsync<UsuarioListado>(new CommandDefinition(
                 "api.usp_Usuarios_Listar",
-                commandType: CommandType.StoredProcedure);
+                commandType: CommandType.StoredProcedure, cancellationToken: ct));
         }
 
-        public async Task<UsuarioDetalle?> ObtenerPorIdAsync(int id)
+        public async Task<UsuarioDetalle?> ObtenerPorIdAsync(int id, CancellationToken ct = default)
         {
             await using SqlConnection db = factory.Crear();
-            await db.OpenAsync();
+            await db.OpenAsync(ct);
 
-            return await db.QuerySingleOrDefaultAsync<UsuarioDetalle>(
+            return await db.QuerySingleOrDefaultAsync<UsuarioDetalle>(new CommandDefinition(
                 "api.usp_Usuarios_ObtenerPorId",
                 new { Id = id },
-                commandType: CommandType.StoredProcedure
-            );
+                commandType: CommandType.StoredProcedure, cancellationToken: ct));
         }
 
-        public async Task ModificarAsync(ModificarUsuarioRequest req)
+        public async Task ModificarAsync(ModificarUsuarioRequest req, CancellationToken ct = default)
         {
             await using SqlConnection db = factory.Crear();
-            await db.OpenAsync();
+            await db.OpenAsync(ct);
 
             try
             {
-                await db.ExecuteAsync(
+                await db.ExecuteAsync(new CommandDefinition(
                     "api.usp_Usuarios_Modificar",
                     req,
-                    commandType: CommandType.StoredProcedure
-                );
+                    commandType: CommandType.StoredProcedure, cancellationToken: ct));
             }
             catch (SqlException ex) when (SqlErrorTranslator.EsTraducible(ex))
             {
@@ -144,18 +137,53 @@ namespace ClinicSyncServer.Features.Usuarios.Data
         }
 
 
-        public async Task ModificarRolAsync(ModificarRolUsuarioRequest req)
+        public async Task ModificarRolAsync(ModificarRolUsuarioRequest req, CancellationToken ct = default)
         {
             await using SqlConnection db = factory.Crear();
-            await db.OpenAsync();
+            await db.OpenAsync(ct);
 
             try
             {
-                await db.ExecuteAsync(
+                await db.ExecuteAsync(new CommandDefinition(
                     "api.usp_Usuarios_CambiarRol",
                     req,
-                    commandType: CommandType.StoredProcedure
-                );
+                    commandType: CommandType.StoredProcedure, cancellationToken: ct));
+            }
+            catch (SqlException ex) when (SqlErrorTranslator.EsTraducible(ex))
+            {
+                throw SqlErrorTranslator.Traducir(ex);
+            }
+        }
+
+        public async Task CambiarNombreUsuarioAsync(CambiarNombreUsuarioRequest req, CancellationToken ct = default)
+        {
+            await using SqlConnection db = factory.Crear();
+            await db.OpenAsync(ct);
+
+            try
+            {
+                await db.ExecuteAsync(new CommandDefinition(
+                    "api.usp_Usuarios_CambiarNombreUsuario",
+                    new { req.IdUsuario, NombreUsuario = req.NuevoNombreUsuario },
+                    commandType: CommandType.StoredProcedure, cancellationToken: ct));
+            }
+            catch (SqlException ex) when (SqlErrorTranslator.EsTraducible(ex))
+            {
+                throw SqlErrorTranslator.Traducir(ex);
+            }
+        }
+
+        public async Task CambiarCorreoLoginAsync(CambiarCorreoLoginRequest req, CancellationToken ct = default)
+        {
+            await using SqlConnection db = factory.Crear();
+            await db.OpenAsync(ct);
+
+            try
+            {
+                await db.ExecuteAsync(new CommandDefinition(
+                    "api.usp_Usuarios_CambiarCorreoLogin",
+                    new { req.IdUsuario, CorreoLogin = req.NuevoCorreo },
+                    commandType: CommandType.StoredProcedure, cancellationToken: ct));
             }
             catch (SqlException ex) when (SqlErrorTranslator.EsTraducible(ex))
             {

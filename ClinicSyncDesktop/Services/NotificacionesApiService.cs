@@ -10,7 +10,6 @@ namespace ClinicSyncDesktop.Services;
 
 public sealed class NotificacionesApiService
 {
-    // CONSULTAR NOTIFICACIONES
     public async Task<Notificacion[]> ListarAsync(
         string? tipo = null,
         string? estado = null,
@@ -44,7 +43,6 @@ public sealed class NotificacionesApiService
             ?? Array.Empty<Notificacion>();
     }
 
-    // MARCAR UNA COMO LEÍDA
     public async Task MarcarLeidaAsync(long id)
     {
         using var respuesta =
@@ -55,7 +53,6 @@ public sealed class NotificacionesApiService
         respuesta.EnsureSuccessStatusCode();
     }
 
-    // MARCAR TODAS COMO LEÍDAS
     public async Task MarcarTodasAsync()
     {
         using var respuesta =
@@ -66,7 +63,6 @@ public sealed class NotificacionesApiService
         respuesta.EnsureSuccessStatusCode();
     }
 
-    // ARCHIVAR
     public async Task ArchivarAsync(long id)
     {
         using var respuesta =

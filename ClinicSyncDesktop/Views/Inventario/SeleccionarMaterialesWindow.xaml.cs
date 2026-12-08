@@ -13,7 +13,6 @@ using System.Windows.Input;
 
 namespace ClinicSyncDesktop.Views
 {
-    // MATERIAL QUE SE PUEDE ELEGIR EN UN EGRESO
     public class MaterialParaEgreso : INotifyPropertyChanged
     {
         public int IdMaterial { get; set; }
@@ -126,7 +125,6 @@ namespace ClinicSyncDesktop.Views
                 DragMove();
         }
 
-        // CARGAR SOLO MATERIALES ACTIVOS
         private async void Ventana_Loaded(
             object sender,
             RoutedEventArgs e)
@@ -151,7 +149,6 @@ namespace ClinicSyncDesktop.Views
                     _todos.Add(material);
                 }
 
-                // Mantener visibles los materiales históricos para que se puedan quitar.
                 foreach (var previo in _previos.Where(p => _todos.All(m => m.IdMaterial != p.IdMaterial)))
                 {
                     _todos.Add(new MaterialParaEgreso

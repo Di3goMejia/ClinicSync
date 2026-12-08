@@ -51,20 +51,25 @@ namespace ClinicSyncDesktop.Views
             }
             catch (Exception ex)
             {
-                MostrarError(
-                    "No se pudieron cargar los ingresos: " +
-                    ex.Message);
+                MostrarError( "No se pudieron cargar los ingresos: " + ex.Message, false);
             }
             finally
             {
                 cargandoIngresos = false;
             }
         }
-        private void MostrarError(string mensaje)
+
+        private void MostrarError(string mensaje, bool exitoso)
         {
-            ErrorListado.Text = mensaje;
-            ErrorListado.Visibility = Visibility.Visible;
+            PanelAvisos.Children.Clear();
+
+            AvisoNotificacion aviso = new AvisoNotificacion(
+                mensaje,
+                exitoso);
+
+            PanelAvisos.Children.Add(aviso);
         }
+        
         private void AplicarFiltro()
         {
             DateTime hoy = DateTime.Today;
@@ -194,9 +199,21 @@ namespace ClinicSyncDesktop.Views
                 Owner = Window.GetWindow(this)
             };
 
-            if (ventana.ShowDialog() == true)
+            bool? resultado = ventana.ShowDialog();
+
+            if (resultado == true)
             {
                 await CargarIngresosAsync();
+
+                MostrarError(
+                    "Ingreso registrado exitosamente.",
+                    true);
+            }
+            else if (ventana.ErrorAlRegistrar)
+            {
+                MostrarError(
+                    "No se pudo registrar el ingreso.",
+                    false);
             }
         }
         private async void EditarIngreso_Click(
@@ -217,6 +234,10 @@ namespace ClinicSyncDesktop.Views
             if (ventana.ShowDialog() == true)
             {
                 await CargarIngresosAsync();
+
+                MostrarError(
+                    "Ingreso actualizado exitosamente.",
+                    true);
             }
         }
     }

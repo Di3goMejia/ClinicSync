@@ -9,12 +9,12 @@ namespace ClinicSyncServer.Features.Sesiones.Data
     public class SesionesRepository(SqlConnectionFactory factory)
     {
         public async Task<Guid> CrearAsync(int idUsuario, byte[] hashRefresh,
-            string equipo, string? ip, DateTime expira)
+            string equipo, string? ip, DateTime expira, CancellationToken ct = default)
         {
             await using SqlConnection db = factory.Crear();
-            await db.OpenAsync();
+            await db.OpenAsync(ct);
 
-            return await db.ExecuteScalarAsync<Guid>("api.usp_Sesiones_Crear",
+            return await db.ExecuteScalarAsync<Guid>(new CommandDefinition("api.usp_Sesiones_Crear",
                 new
                 {
                     IdUsuario = idUsuario,
@@ -23,35 +23,35 @@ namespace ClinicSyncServer.Features.Sesiones.Data
                     DireccionIp = ip,
                     Expira = expira
                 },
-                commandType: CommandType.StoredProcedure);
+                commandType: CommandType.StoredProcedure, cancellationToken: ct));
         }
 
-        public async Task<SesionRotada?> RotarAsync(byte[] hashActual, byte[] hashNuevo)
+        public async Task<SesionRotada?> RotarAsync(byte[] hashActual, byte[] hashNuevo, CancellationToken ct = default)
         {
             await using SqlConnection db = factory.Crear();
-            await db.OpenAsync();
-            return await db.QuerySingleOrDefaultAsync<SesionRotada>("api.usp_Sesiones_Rotar",
+            await db.OpenAsync(ct);
+            return await db.QuerySingleOrDefaultAsync<SesionRotada>(new CommandDefinition("api.usp_Sesiones_Rotar",
                 new { TokenActual = hashActual, TokenNuevo = hashNuevo },
-                commandType: CommandType.StoredProcedure);
+                commandType: CommandType.StoredProcedure, cancellationToken: ct));
         }
 
-        public async Task<bool> EsActivaAsync(Guid idSesion, int idUsuario)
+        public async Task<bool> EsActivaAsync(Guid idSesion, int idUsuario, CancellationToken ct = default)
         {
             await using SqlConnection db = factory.Crear();
-            await db.OpenAsync();
+            await db.OpenAsync(ct);
 
-            return await db.ExecuteScalarAsync<bool>("api.usp_Sesiones_EsActiva",
+            return await db.ExecuteScalarAsync<bool>(new CommandDefinition("api.usp_Sesiones_EsActiva",
                 new { IdSesion = idSesion, IdUsuario = idUsuario },
-                commandType: CommandType.StoredProcedure);
+                commandType: CommandType.StoredProcedure, cancellationToken: ct));
         }
 
-        public async Task CerrarAsync(Guid idSesion, string motivo)
+        public async Task CerrarAsync(Guid idSesion, string motivo, CancellationToken ct = default)
         {
             await using SqlConnection db = factory.Crear();
-            await db.OpenAsync();
-            await db.ExecuteAsync("api.usp_Sesiones_Cerrar",
+            await db.OpenAsync(ct);
+            await db.ExecuteAsync(new CommandDefinition("api.usp_Sesiones_Cerrar",
                 new { IdSesion = idSesion, Motivo = motivo },
-                commandType: CommandType.StoredProcedure);
+                commandType: CommandType.StoredProcedure, cancellationToken: ct));
         }
     }
 }

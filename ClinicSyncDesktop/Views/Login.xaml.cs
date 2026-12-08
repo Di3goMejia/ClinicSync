@@ -148,8 +148,8 @@ namespace ClinicSync.Views
             {
                 MessageBox.Show(
                     "No se pudo conectar con ClinicSyncServer.\n\n" +
-                    "Verificá que el servidor esté encendido en " +
-                    "http://localhost:5227/.\n\n" +
+                    "Verificá la URL configurada en appsettings.json o " +
+                    "en la variable de entorno CLINICSYNC_API_URL.\n\n" +
                     ex.Message + "\n\n" +
                     ex.InnerException?.Message,
                     "Error de conexión",

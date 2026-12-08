@@ -1,7 +1,6 @@
 ﻿
 using ClinicSyncServer.Features.Auth.Data;
 using ClinicSyncServer.Features.Auth.Factores;
-using ClinicSyncServer.Features.Auth.Services;
 using ClinicSyncServer.Features.Usuarios;
 using ClinicSyncServer.Features.Usuarios.Data;
 using ClinicSyncServer.Infrastructure.Facial;

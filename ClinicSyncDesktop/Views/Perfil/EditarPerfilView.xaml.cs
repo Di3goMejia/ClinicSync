@@ -9,40 +9,34 @@ using System.Text.RegularExpressions;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media.Imaging;
+using System.Text.Json;
 
 namespace ClinicSyncDesktop.Views
 {
     public partial class EditarPerfilView : UserControl
     {
-        // DATOS DEL USUARIO AUTENTICADO
         private readonly PerfilActual perfil;
 
-        // IMAGEN SELECCIONADA
         private string? rutaImagenSeleccionada;
 
-        // CONTROL DE GUARDADO
         private bool guardando = false;
 
-        // CONTROL DE CARGA DE FOTOGRAFÍAS
         private int versionImagen = 0;
 
-        // FOTOGRAFÍA QUE YA EXISTE EN EL SERVIDOR
         private byte[]? fotografiaGuardada;
 
-        // Solo oculta la imagen durante esta edición, sin borrarla del servidor.
         private bool imagenOcultaTemporalmente = false;
 
-        // EVENTOS DE NAVEGACIÓN
         public event Action? Cancelado;
         public event Action? Guardado;
 
-        // ==========================================
-        // CONSTRUCTOR
-        // ==========================================
 
         public EditarPerfilView(PerfilActual perfilActual)
         {
             InitializeComponent();
+
+            DpFechaNacimiento.DisplayDateStart = new DateTime(1900, 1, 1);
+            DpFechaNacimiento.DisplayDateEnd = DateTime.Today.AddYears(-18);
 
             perfil = perfilActual;
 
@@ -52,10 +46,6 @@ namespace ClinicSyncDesktop.Views
 
             Loaded += EditarPerfilView_Loaded;
         }
-
-        // ==========================================
-        // CARGAR DATOS DEL PERFIL
-        // ==========================================
 
         private void CargarDatos()
         {
@@ -87,14 +77,12 @@ namespace ClinicSyncDesktop.Views
             TxtCorreo.Text =
                 perfil.CorreoContacto ?? "";
 
-            // FECHA DE NACIMIENTO
             if (perfil.FechaNacimiento != DateTime.MinValue)
             {
                 DpFechaNacimiento.SelectedDate =
                     perfil.FechaNacimiento;
             }
 
-            // SEXO
             if (perfil.Genero == "F")
             {
                 CmbSexo.SelectedIndex = 0;
@@ -104,15 +92,10 @@ namespace ClinicSyncDesktop.Views
                 CmbSexo.SelectedIndex = 1;
             }
 
-            // NO HAY IMAGEN NUEVA SELECCIONADA
             rutaImagenSeleccionada = null;
 
             BtnEliminarImagen.IsEnabled = false;
         }
-
-        // ==========================================
-        // CARGAR FOTOGRAFÍA GUARDADA
-        // ==========================================
 
         private async void EditarPerfilView_Loaded(object sender, RoutedEventArgs e)
         {
@@ -131,7 +114,6 @@ namespace ClinicSyncDesktop.Views
                 if (versionActual != versionImagen || rutaImagenSeleccionada != null || imagenOcultaTemporalmente)
                     return;
 
-                // Un error de conexión no significa que la fotografía se eliminó.
                 MostrarError("No se pudo cargar la fotografía guardada: " + ex.Message);
             }
         }
@@ -160,9 +142,6 @@ namespace ClinicSyncDesktop.Views
                 !guardando && (rutaImagenSeleccionada != null || fotografiaGuardada != null);
         }
 
-        // ==========================================
-        // CONVERTIR BYTES EN IMAGEN
-        // ==========================================
 
         private BitmapImage ConvertirImagen(
             byte[] contenido)
@@ -187,26 +166,17 @@ namespace ClinicSyncDesktop.Views
             return imagen;
         }
 
-        // ==========================================
-        // MOSTRAR IMAGEN SELECCIONADA
-        // ==========================================
-
         private void MostrarImagen(
             byte[] contenido)
         {
             BitmapImage imagen =
                 ConvertirImagen(contenido);
 
-            // FOTOGRAFÍA SUPERIOR
             ImgPerfil.Source = imagen;
 
-            // VISTA PREVIA DEL FORMULARIO
             ImgVistaPrevia.Source = imagen;
         }
 
-        // ==========================================
-        // IMAGEN PREDETERMINADA DEL PERFIL
-        // ==========================================
 
         private void MostrarFotoPerfilPredeterminada()
         {
@@ -215,11 +185,6 @@ namespace ClinicSyncDesktop.Views
                     "pack://application:,,,/Resources/ImagenesPerfil/perfil.png",
                     UriKind.Absolute));
         }
-
-        // ==========================================
-        // IMAGEN PREDETERMINADA DEL FORMULARIO
-        // ==========================================
-
         private void MostrarVistaPreviaPredeterminada()
         {
             ImgVistaPrevia.Source =
@@ -229,9 +194,6 @@ namespace ClinicSyncDesktop.Views
                         UriKind.Relative));
         }
 
-        // ==========================================
-        // RESTAURAR AMBAS IMÁGENES
-        // ==========================================
 
         private void MostrarImagenPredeterminada()
         {
@@ -240,18 +202,12 @@ namespace ClinicSyncDesktop.Views
             MostrarVistaPreviaPredeterminada();
         }
 
-        // ==========================================
-        // RESTAURAR FOTOGRAFÍA GUARDADA
-        // ==========================================
 
         private void RestaurarImagenAnterior()
         {
             MostrarFotografiaGuardada();
         }
 
-        // ==========================================
-        // ELEGIR IMAGEN
-        // ==========================================
 
         private void ElegirImagen_Click(
             object sender,
@@ -282,7 +238,6 @@ namespace ClinicSyncDesktop.Views
                 FileInfo archivo =
                     new FileInfo(dialogo.FileName);
 
-                // VALIDAR TAMAÑO
                 if (archivo.Length == 0 ||
                     archivo.Length > 5 * 1024 * 1024)
                 {
@@ -292,34 +247,25 @@ namespace ClinicSyncDesktop.Views
                     return;
                 }
 
-                // LEER IMAGEN
                 byte[] contenido =
                     File.ReadAllBytes(
                         dialogo.FileName);
 
-                // CONVERTIR Y MOSTRAR ANTES
-                // DE CONFIRMAR LA SELECCIÓN
                 BitmapImage imagen =
                     ConvertirImagen(contenido);
 
-                // INVALIDAR DESCARGAS ANTERIORES
                 versionImagen++;
                 imagenOcultaTemporalmente = false;
 
-                // GUARDAR RUTA SELECCIONADA
                 rutaImagenSeleccionada =
                     dialogo.FileName;
 
-                // MOSTRAR EN EL ENCABEZADO
                 ImgPerfil.Source = imagen;
 
-                // MOSTRAR EN VISTA PREVIA
                 ImgVistaPrevia.Source = imagen;
 
-                // HABILITAR BASURERO
                 BtnEliminarImagen.IsEnabled = true;
 
-                // LIMPIAR ERROR
                 TxtError.Text = "";
 
                 TxtError.Visibility =
@@ -333,9 +279,6 @@ namespace ClinicSyncDesktop.Views
             }
         }
 
-        // ==========================================
-        // QUITAR IMAGEN SELECCIONADA
-        // ==========================================
 
 
         private void EliminarImagen_Click(object sender, RoutedEventArgs e)
@@ -343,7 +286,6 @@ namespace ClinicSyncDesktop.Views
             if (guardando)
                 return;
 
-            // Quitar únicamente del formulario, sin modificar SQL ni almacenamiento.
             rutaImagenSeleccionada = null;
             imagenOcultaTemporalmente = true;
             versionImagen++;
@@ -356,31 +298,48 @@ namespace ClinicSyncDesktop.Views
             TxtError.Visibility = Visibility.Collapsed;
         }
 
-        // ==========================================
-        // VALIDAR FORMULARIO
-        // ==========================================
-
         private bool ValidarDatos()
         {
-            var sexo = (CmbSexo.SelectedItem as ComboBoxItem)?.Tag as string;
-            var resultado = new ValidadorPaciente().Validar(new EntradaPaciente(
-                TxtIdentidad.Text.Trim(), TxtNombres.Text.Trim(), TxtApellidos.Text.Trim(),
-                DpFechaNacimiento.SelectedDate?.ToString("yyyy/MM/dd") ?? "", sexo,
-                TxtTelefono.Text.Trim()));
-            resultado.Campo<string?>("Correo", TxtCorreo.Text.Trim())
-                .Requerido("Ingresa un correo electrónico válido.")
-                .CorreoValido("Ingresa un correo electrónico válido.");
-            if (!resultado.EsValido)
-            {
-                MostrarError(resultado.Errores[0].Mensaje);
-                return false;
-            }
-            return true;
-        }
+            string sexo =
+                (CmbSexo.SelectedItem as ComboBoxItem)?
+                    .Tag?.ToString() ?? "";
 
-        // ==========================================
-        // GUARDAR CAMBIOS
-        // ==========================================
+            var entrada = new EntradaPerfil(
+                TxtIdentidad.Text,
+                TxtNombres.Text,
+                TxtApellidos.Text,
+                DpFechaNacimiento.SelectedDate?
+                    .ToString("yyyy/MM/dd") ?? "",
+                sexo,
+                TxtTelefono.Text,
+                TxtCorreo.Text
+            );
+
+            var resultado =
+                new ValidadorPerfil().Validar(entrada);
+
+            var controles = new Dictionary<string, Control>
+            {
+                [nameof(EntradaPerfil.Identidad)] = TxtIdentidad,
+                [nameof(EntradaPerfil.Nombres)] = TxtNombres,
+                [nameof(EntradaPerfil.Apellidos)] = TxtApellidos,
+                [nameof(EntradaPerfil.TextoFechaNacimiento)] = DpFechaNacimiento,
+                [nameof(EntradaPerfil.Sexo)] = CmbSexo,
+                [nameof(EntradaPerfil.Telefono)] = TxtTelefono,
+                [nameof(EntradaPerfil.CorreoContacto)] = TxtCorreo
+            };
+
+            return HelperValidacion.AplicarResultado(
+                resultado,
+                controles,
+                MostrarError,
+                () =>
+                {
+                    TxtError.Text = "";
+                    TxtError.Visibility = Visibility.Collapsed;
+                }
+            );
+        }
 
         private async void Guardar_Click(
             object sender,
@@ -389,44 +348,20 @@ namespace ClinicSyncDesktop.Views
             if (guardando || !ValidarDatos())
                 return;
 
-            if (imagenOcultaTemporalmente)
-            {
-                try
-                {
-                    await ClienteApi.EliminarMiImagenPerfilAsync();
-
-                    fotografiaGuardada = null;
-                    imagenOcultaTemporalmente = false;
-                    MostrarImagenPredeterminada();
-                }
-                catch (Exception ex)
-                {
-                    MostrarError(
-                        "Los datos personales se actualizaron, pero no se pudo " +
-                        "quitar la fotografía del perfil: " + ex.Message);
-                    return;
-                }
-            }
             guardando = true;
 
-            // BLOQUEAR BOTONES DURANTE GUARDADO
             BtnGuardar.IsEnabled = false;
-
             BtnElegirImagen.IsEnabled = false;
-
             BtnEliminarImagen.IsEnabled = false;
 
-            TxtError.Visibility =
-                Visibility.Collapsed;
+            TxtError.Visibility = Visibility.Collapsed;
 
             try
-            {
-                // OBTENER SEXO
+            {               
                 string sexo =
                     (CmbSexo.SelectedItem as ComboBoxItem)?
                         .Tag?.ToString() ?? "";
 
-                // DATOS PERSONALES
                 var datos = new
                 {
                     IdUsuario = (int?)null,
@@ -454,30 +389,47 @@ namespace ClinicSyncDesktop.Views
                         TxtCorreo.Text.Trim()
                 };
 
-                // ACTUALIZAR INFORMACIÓN EN LA API
                 using HttpResponseMessage respuesta =
                     await ClienteApi
                         .PutAutenticadoAsync(
                             "api/auth/me/datos",
                             datos);
 
-                // VERIFICAR RESPUESTA
                 if (!respuesta.IsSuccessStatusCode)
                 {
-                    string detalle =
-                        await respuesta.Content
-                            .ReadAsStringAsync();
+                    string contenido =
+                        await respuesta.Content.ReadAsStringAsync();
 
-                    MostrarError(
-                        "No se pudieron guardar los datos. " +
-                        detalle);
+                    string mensaje = ExtraerMensajeError(contenido);
+
+                    MostrarError(mensaje);
 
                     return;
                 }
 
-                // ==================================
-                // GUARDAR NUEVA FOTOGRAFÍA
-                // ==================================
+
+                if (imagenOcultaTemporalmente)
+                {
+                    try
+                    {
+                        await ClienteApi.EliminarMiImagenPerfilAsync();
+
+                        fotografiaGuardada = null;
+                        imagenOcultaTemporalmente = false;
+
+                        MostrarImagenPredeterminada();
+                    }
+                    catch (Exception ex)
+                    {
+                        MostrarError(
+                            "Los datos personales se actualizaron, pero no se pudo " +
+                            "quitar la fotografía del perfil: " +
+                            ex.Message);
+
+                        return;
+                    }
+                }
+
 
                 if (!string.IsNullOrWhiteSpace(
                     rutaImagenSeleccionada))
@@ -488,7 +440,6 @@ namespace ClinicSyncDesktop.Views
                             .SubirMiImagenPerfilAsync(
                                 rutaImagenSeleccionada);
 
-                        // LIMPIAR SELECCIÓN
                         rutaImagenSeleccionada = null;
                     }
                     catch (Exception ex)
@@ -502,9 +453,6 @@ namespace ClinicSyncDesktop.Views
                     }
                 }
 
-                // ==================================
-                // REGRESAR A PERFILVIEW
-                // ==================================
 
                 Guardado?.Invoke();
             }
@@ -519,17 +467,14 @@ namespace ClinicSyncDesktop.Views
                 guardando = false;
 
                 BtnGuardar.IsEnabled = true;
-
                 BtnElegirImagen.IsEnabled = true;
 
                 BtnEliminarImagen.IsEnabled =
-                    !imagenOcultaTemporalmente && (rutaImagenSeleccionada != null || fotografiaGuardada != null);
+                    !imagenOcultaTemporalmente &&
+                    (rutaImagenSeleccionada != null ||
+                     fotografiaGuardada != null);
             }
         }
-
-        // ==========================================
-        // CANCELAR
-        // ==========================================
 
         private void Cancelar_Click(
             object sender,
@@ -538,13 +483,42 @@ namespace ClinicSyncDesktop.Views
             if (guardando)
                 return;
 
-            // REGRESAR SIN GUARDAR
             Cancelado?.Invoke();
         }
 
-        // ==========================================
-        // MOSTRAR ERROR
-        // ==========================================
+        private static string ExtraerMensajeError(string contenido)
+        {
+            const string mensajePredeterminado =
+                "No se pudieron guardar los datos. Verifica la información e inténtalo nuevamente.";
+
+            if (string.IsNullOrWhiteSpace(contenido))
+                return mensajePredeterminado;
+
+            try
+            {
+                using JsonDocument documento = JsonDocument.Parse(contenido);
+
+                if (documento.RootElement.TryGetProperty(
+                    "detail", out JsonElement detalle) &&
+                    detalle.ValueKind == JsonValueKind.String)
+                {
+                    return detalle.GetString() ?? mensajePredeterminado;
+                }
+
+                if (documento.RootElement.TryGetProperty(
+                    "message", out JsonElement mensaje) &&
+                    mensaje.ValueKind == JsonValueKind.String)
+                {
+                    return mensaje.GetString() ?? mensajePredeterminado;
+                }
+            }
+            catch (JsonException)
+            {
+                
+            }
+
+            return mensajePredeterminado;
+        }
 
         private void MostrarError(string mensaje)
         {

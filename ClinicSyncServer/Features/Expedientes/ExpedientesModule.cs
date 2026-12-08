@@ -7,7 +7,6 @@ namespace ClinicSyncServer.Features.Expedientes
 {
     public static class ExpedientesModule
     {
-        // REGISTRAR SERVICIOS
         public static IServiceCollection AddExpedientes(
             this IServiceCollection services)
         {
@@ -21,7 +20,6 @@ namespace ClinicSyncServer.Features.Expedientes
             return services;
         }
 
-        // REGISTRAR ENDPOINTS
         public static WebApplication MapExpedientesModule(
             this WebApplication app)
         {

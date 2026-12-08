@@ -27,7 +27,6 @@ namespace ClinicSyncDesktop.Views
                 new AvisoNotificacion(mensaje, exitoso));
         }
 
-        // EVENTO PARA ABRIR EDICIÓN
         public event Action<PerfilActual>? EditarSolicitado;
 
         public PerfilView()
@@ -36,9 +35,6 @@ namespace ClinicSyncDesktop.Views
             MostrarSeccion("datos");
         }
 
-        // ==========================================
-        // NAVEGACIÓN INTERNA
-        // ==========================================
 
         private void MostrarSeccion(string seccion)
         {
@@ -109,9 +105,6 @@ namespace ClinicSyncDesktop.Views
             MostrarSeccion("acerca");
         }
 
-        // ==========================================
-        // CAMBIAR CONTRASEÑA
-        // ==========================================
 
         private void CambiarPassword_Click(
             object sender,
@@ -136,17 +129,36 @@ namespace ClinicSyncDesktop.Views
             }
         }
 
-        // ==========================================
-        // ACTIVAR / DESACTIVAR AUTENTICACIÓN 2FA
-        // ==========================================
+
+        private async void CambiarCorreo_Click(
+            object sender,
+            RoutedEventArgs e)
+        {
+            var ventana = new CambiarCorreoWindow
+            {
+                Owner = Window.GetWindow(this)
+            };
+
+            if (ventana.ShowDialog() == true)
+            {
+                MostrarNotificacion(
+                    "Se cambió el correo de acceso.",
+                    true);
+
+                await CargarPerfilAsync();
+            }
+            else if (!string.IsNullOrWhiteSpace(ventana.ErrorCambio))
+            {
+                MostrarNotificacion(
+                    "Error al cambiar el correo: " + ventana.ErrorCambio,
+                    false);
+            }
+        }
 
         private async void Configurar2FA_Click(
             object sender,
             RoutedEventArgs e)
         {
-            // ==========================================
-            // SI EL 2FA YA ESTÁ CONFIGURADO: DESACTIVAR
-            // ==========================================
 
             if (dosFAConfigurado)
             {
@@ -189,9 +201,6 @@ namespace ClinicSyncDesktop.Views
                 return;
             }
 
-            // ==========================================
-            // SI EL 2FA NO ESTÁ CONFIGURADO: ACTIVAR
-            // ==========================================
 
             Activar2FAWindow ventana = new Activar2FAWindow
             {
@@ -216,9 +225,6 @@ namespace ClinicSyncDesktop.Views
             }
         }
 
-        // ==========================================
-        // CARGAR ESTADO DE AUTENTICACIÓN 2FA
-        // ==========================================
 
         private async Task CargarEstado2FAAsync()
         {
@@ -246,15 +252,10 @@ namespace ClinicSyncDesktop.Views
             }
         }
 
-        // ==========================================
-        // ACTUALIZAR INTERRUPTOR VISUAL 2FA
-        // ==========================================
-
         private void ActualizarVisual2FA()
         {
             if (dosFAConfigurado)
             {
-                // ESTADO ACTIVADO
                 FondoInterruptor2FA.Background =
                     new SolidColorBrush(
                         Color.FromRgb(34, 152, 169));
@@ -270,7 +271,6 @@ namespace ClinicSyncDesktop.Views
             }
             else
             {
-                // ESTADO DESACTIVADO
                 FondoInterruptor2FA.Background =
                     new SolidColorBrush(
                         Color.FromRgb(217, 221, 218));
@@ -286,13 +286,14 @@ namespace ClinicSyncDesktop.Views
             }
         }
 
-        // ==========================================
-        // CARGAR PERFIL
-        // ==========================================
-
         private async void PerfilView_Loaded(
             object sender,
             RoutedEventArgs e)
+        {
+            await CargarPerfilAsync();
+        }
+
+        private async Task CargarPerfilAsync()
         {
             if (cargandoPerfil)
                 return;
@@ -347,10 +348,6 @@ namespace ClinicSyncDesktop.Views
             }
         }
 
-        // ==========================================
-        // CARGAR FOTOGRAFÍA
-        // ==========================================
-
         private async Task CargarFotografiaAsync()
         {
             try
@@ -391,9 +388,6 @@ namespace ClinicSyncDesktop.Views
                     UriKind.Absolute));
         }
 
-        // ==========================================
-        // FORMATEAR ROL
-        // ==========================================
 
         private string FormatearRol(string? rol)
         {
@@ -417,10 +411,6 @@ namespace ClinicSyncDesktop.Views
             return rol;
         }
 
-        // ==========================================
-        // FORMATEAR SEXO
-        // ==========================================
-
         private string FormatearSexo(string? genero)
         {
             if (string.IsNullOrWhiteSpace(genero))
@@ -439,9 +429,6 @@ namespace ClinicSyncDesktop.Views
             }
         }
 
-        // ==========================================
-        // ABRIR EDICIÓN
-        // ==========================================
 
         private void EditarFoto_Click(
             object sender,

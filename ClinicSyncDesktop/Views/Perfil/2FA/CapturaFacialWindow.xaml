@@ -14,7 +14,6 @@
 
     <Window.Resources>
 
-        <!-- DEGRADADO TURQUESA -->
         <LinearGradientBrush x:Key="Turquesa"
                              StartPoint="0,0"
                              EndPoint="1,0">
@@ -24,7 +23,6 @@
 
     </Window.Resources>
 
-    <!-- CONTENEDOR PRINCIPAL REDONDEADO -->
     <Border Margin="9"
             CornerRadius="15"
             Background="White"
@@ -44,7 +42,6 @@
                 <RowDefinition Height="60"/>
             </Grid.RowDefinitions>
 
-            <!-- ENCABEZADO CON DEGRADADO -->
             <Border Grid.Row="0"
                     Background="{StaticResource Turquesa}"
                     CornerRadius="15,15,0,0">
@@ -58,7 +55,6 @@
                                VerticalAlignment="Center"
                                Margin="0,0,48,0"/>
 
-                    <!-- BOTÓN DE CIERRE -->
                     <Button Width="32"
                             Height="32"
                             HorizontalAlignment="Right"
@@ -91,7 +87,6 @@
                 </Grid>
             </Border>
 
-            <!-- CONTENIDO DE LA CÁMARA -->
             <Grid Grid.Row="1"
                   Margin="24,16,24,15">
 
@@ -107,7 +102,6 @@
                            Foreground="#687477"
                            Margin="0,0,0,13"/>
 
-                <!-- VISTA PREVIA -->
                 <Border Grid.Row="1"
                         Background="#252525"
                         CornerRadius="10"
@@ -118,7 +112,6 @@
                         <Image x:Name="ImgCamara"
                                Stretch="Uniform"/>
 
-                        <!-- INSTRUCCIÓN CUANDO NO HAY IMAGEN -->
                         <TextBlock x:Name="TxtSinCamara"
                                    Text="Coloca tu rostro frente a la cámara"
                                    FontSize="11"
@@ -136,14 +129,12 @@
 
             </Grid>
 
-            <!-- BARRA INFERIOR CON DEGRADADO -->
             <Border Grid.Row="2"
                     Background="{StaticResource Turquesa}"
                     CornerRadius="0,0,15,15">
 
                 <Grid>
 
-                    <!-- BOTÓN INICIAL -->
                     <StackPanel x:Name="PanelRegistrar"
                                 Orientation="Horizontal"
                                 HorizontalAlignment="Center"
@@ -175,7 +166,6 @@
                         </Button>
                     </StackPanel>
 
-                    <!-- BOTONES DE REVISIÓN -->
                     <StackPanel x:Name="PanelRevision"
                                 Orientation="Horizontal"
                                 HorizontalAlignment="Center"

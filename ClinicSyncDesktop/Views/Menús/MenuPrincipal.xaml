@@ -108,7 +108,6 @@
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
-        <!-- ENCABEZADO -->
         <Grid Grid.Row="0"
               Background="{StaticResource Turquesa}">
             <Grid.ColumnDefinitions>
@@ -189,12 +188,10 @@
             </StackPanel>
         </Grid>
 
-        <!-- MÓDULOS -->
         <Grid Grid.Row="1">
             <StackPanel HorizontalAlignment="Center"
                 VerticalAlignment="Center">
 
-                <!-- PRIMERA FILA -->
                 <StackPanel Orientation="Horizontal"
                     HorizontalAlignment="Center">
 
@@ -236,7 +233,6 @@
 
                 </StackPanel>
 
-                <!-- SEGUNDA FILA -->
                 <StackPanel Orientation="Horizontal"
                     HorizontalAlignment="Center"
                     Margin="0,70,0,0">
@@ -283,7 +279,6 @@
             </StackPanel>
         </Grid>
 
-        <!-- NOTIFICACIONES -->
         <Popup x:Name="PopupNotificaciones"
                PlacementTarget="{Binding ElementName=btnCampana}"
                Placement="Bottom"
@@ -385,7 +380,6 @@
             </Border>
         </Popup>
 
-        <!-- PERFIL -->
         <Popup x:Name="PopupPerfil"
                PlacementTarget="{Binding ElementName=btnUsuario}"
                Placement="Bottom"

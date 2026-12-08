@@ -73,7 +73,6 @@
                 <RowDefinition Height="40"/>
             </Grid.RowDefinitions>
 
-            <!-- ENCABEZADO -->
             <Border Grid.Row="0"
                     Background="{StaticResource Turquesa}"
                     CornerRadius="14,14,0,0"
@@ -97,7 +96,6 @@
                 </Grid>
             </Border>
 
-            <!-- CUERPO -->
             <Grid Grid.Row="1" Margin="30,8,30,8">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="49"/>
@@ -110,7 +108,6 @@
                     <RowDefinition Height="24"/>
                 </Grid.RowDefinitions>
 
-                <!-- IMAGEN -->
                 <Grid Grid.Row="0">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="27"/>
@@ -199,7 +196,6 @@
                            Width="1" Height="1"/>
                 </Grid>
 
-                <!-- NOMBRE -->
                 <Grid Grid.Row="1">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="25"/>
@@ -220,7 +216,6 @@
                              VerticalAlignment="Top"/>
                 </Grid>
 
-                <!-- CÓDIGO Y PRECIO -->
                 <Grid Grid.Row="2" Margin="0,0,0,5">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="120"/>
@@ -276,7 +271,6 @@
                     </Grid>
                 </Grid>
 
-                <!-- STOCK ACTUAL Y CANTIDAD MÍNIMA -->
                 <Grid Grid.Row="3">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="128"/>
@@ -342,7 +336,6 @@
                              Style="{StaticResource Campo}"/>
                 </Grid>
 
-                <!-- DESCRIPCIÓN -->
                 <Grid Grid.Row="4" Margin="0,10,0,0">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="24"/>
@@ -366,7 +359,6 @@
                              MaxLength="200"/>
                 </Grid>
 
-                <!-- MOTIVO DEL AJUSTE DE STOCK -->
                 <Grid Grid.Row="5" Margin="0,2,0,0">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="23"/>
@@ -385,7 +377,6 @@
                              ToolTip="Obligatorio si modificás el stock actual"/>
                 </Grid>
 
-                <!-- ESTADO DEL MATERIAL -->
                 <StackPanel Grid.Row="6"
                             Orientation="Horizontal"
                             VerticalAlignment="Center">
@@ -410,7 +401,6 @@
                            Visibility="Collapsed"/>
             </Grid>
 
-            <!-- PIE -->
             <Border Grid.Row="2"
                     Background="{StaticResource Turquesa}"
                     CornerRadius="0,0,14,14"

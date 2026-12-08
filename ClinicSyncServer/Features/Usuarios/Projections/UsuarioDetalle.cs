@@ -1,9 +1,5 @@
 ﻿namespace ClinicSyncServer.Features.Usuarios.Projections
 {
-    /// <summary>
-    /// UsuarioDetalle es una proyección que contiene los datos del usuario y del empleado
-    /// como aparece en la configuración por cada usuario.
-    /// </summary>
     public class UsuarioDetalle
     {
         public int IdUsuario { get; set; }

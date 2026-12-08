@@ -10,7 +10,6 @@ namespace ClinicSyncServer.Features.Expedientes.Data
     {
         private readonly SqlConnectionFactory _factory = factory;
 
-        // OBTENER EXPEDIENTE
         public async Task<ExpedienteDetalle?> ObtenerPorIdAsync(
             int? idExpediente = null, int? idPaciente = null,
             CancellationToken ct = default)
@@ -30,7 +29,6 @@ namespace ClinicSyncServer.Features.Expedientes.Data
             return await db.QuerySingleAsync<ExpedienteDetalle>(comando);
         }
 
-        // MODIFICAR EXPEDIENTE
         public async Task ModificarAsync(int idPaciente, string? notas = null,
             CancellationToken ct = default)
         {

@@ -5,7 +5,6 @@
 
     <UserControl.Resources>
 
-        <!-- CAMPOS DE TEXTO -->
         <Style x:Key="CampoPerfil" TargetType="TextBox">
             <Setter Property="Height" Value="30"/>
             <Setter Property="FontSize" Value="14"/>
@@ -26,7 +25,6 @@
             </Setter>
         </Style>
 
-        <!-- ETIQUETAS -->
         <Style x:Key="EtiquetaPerfil" TargetType="TextBlock">
             <Setter Property="FontSize" Value="17"/>
             <Setter Property="FontWeight" Value="Bold"/>
@@ -34,7 +32,6 @@
             <Setter Property="VerticalAlignment" Value="Center"/>
         </Style>
 
-        <!-- BOTONES INFERIORES -->
         <Style x:Key="BotonPerfil" TargetType="Button">
             <Setter Property="Width" Value="145"/>
             <Setter Property="Height" Value="41"/>
@@ -71,7 +68,6 @@
             </Setter>
         </Style>
 
-        <!-- BOTONES DE IMAGEN -->
         <Style x:Key="BotonImagen" TargetType="Button">
             <Setter Property="Background" Value="#D9DDDA"/>
             <Setter Property="BorderThickness" Value="0"/>
@@ -258,7 +254,6 @@
 
     </UserControl.Resources>
 
-    <!-- CONTENEDOR PRINCIPAL -->
     <Grid Margin="45,25,35,20">
 
         <Grid.RowDefinitions>
@@ -277,15 +272,13 @@
                     <RowDefinition Height="*"/>
                 </Grid.RowDefinitions>
 
-                <!-- ENCABEZADO -->
                 <StackPanel Grid.Row="0"
                             Orientation="Horizontal">
 
                     <Grid Width="105"
                           Height="105"
                           Margin="0,0,25,0">
-
-                        <!-- FOTO PRINCIPAL SIN BOTÓN DE LÁPIZ -->
+                        
                         <Border Width="95"
                                 Height="95"
                                 CornerRadius="48"
@@ -294,7 +287,10 @@
 
                             <Image x:Name="ImgPerfil"
                                    Source="/Resources/ImagenesPerfil/perfil.png"
-                                   Stretch="UniformToFill"/>
+                                   Stretch="UniformToFill"
+                                   HorizontalAlignment="Center"
+                                   VerticalAlignment="Center"
+                                   RenderOptions.BitmapScalingMode="HighQuality"/>
                         </Border>
 
                     </Grid>
@@ -314,7 +310,6 @@
                     </StackPanel>
                 </StackPanel>
 
-                <!-- CONTENIDO -->
                 <Grid Grid.Row="2">
 
                     <Grid.ColumnDefinitions>
@@ -322,7 +317,6 @@
                         <ColumnDefinition Width="*"/>
                     </Grid.ColumnDefinitions>
 
-                    <!-- MENÚ INTERNO -->
                     <StackPanel Grid.Column="0"
                                 Margin="0,0,25,0">
 
@@ -340,10 +334,8 @@
                                    Foreground="#222222"/>
                     </StackPanel>
 
-                    <!-- FORMULARIO -->
                     <StackPanel Grid.Column="1">
 
-                        <!-- IDENTIDAD -->
                         <TextBlock Style="{StaticResource EtiquetaPerfil}">
                             Identidad:
                             <Run Text="*" Foreground="#E34462"/>
@@ -355,7 +347,6 @@
                                  Margin="0,6,550,18" 
                                  Height="30"/>
 
-                        <!-- NOMBRE COMPLETO -->
                         <TextBlock Style="{StaticResource EtiquetaPerfil}"><Run Text="Nombre"/><Run Text="s"/><Run Text=": "/><Run Foreground="#FFE34462" Text="*"/><Run Text="&#x9;&#x9;&#x9;"/><Run Text="&#x9;&#x9;"/><Run Text="&#x9;"/><Run Text="&#x9;"/><Run Language="es-hn" Text="   "/><Run Text="Apellidos"/><Run Text=": "/><Run Foreground="#FFE34462" Text="*"/></TextBlock>
 
                         <Grid Margin="0,6,0,18">
@@ -375,7 +366,6 @@
                                      Style="{StaticResource CampoPerfil}"/>
                         </Grid>
 
-                        <!-- FECHA Y SEXO -->
                         <Grid Margin="0,0,0,18">
 
                             <Grid.ColumnDefinitions>
@@ -384,7 +374,6 @@
                                 <ColumnDefinition Width="*"/>
                             </Grid.ColumnDefinitions>
 
-                            <!-- FECHA -->
                             <StackPanel Grid.Column="0">
 
                                 <TextBlock Style="{StaticResource EtiquetaPerfil}">
@@ -403,7 +392,6 @@
                                 </Border>
                             </StackPanel>
 
-                            <!-- SEXO -->
                             <StackPanel Grid.Column="2">
 
                                 <TextBlock Style="{StaticResource EtiquetaPerfil}">
@@ -430,7 +418,6 @@
                             </StackPanel>
                         </Grid>
 
-                        <!-- TELÉFONO Y CORREO -->
                         <Grid Margin="0,0,0,28">
 
                             <Grid.ColumnDefinitions>
@@ -439,7 +426,6 @@
                                 <ColumnDefinition Width="*"/>
                             </Grid.ColumnDefinitions>
 
-                            <!-- TELÉFONO -->
                             <StackPanel Grid.Column="0">
 
                                 <TextBlock Style="{StaticResource EtiquetaPerfil}">
@@ -449,10 +435,10 @@
 
                                 <TextBox x:Name="TxtTelefono"
                                          Style="{StaticResource CampoPerfil}"
-                                         Margin="0,6,0,0"/>
+                                         Margin="0,6,0,0"
+                                         MaxLength="9"/>
                             </StackPanel>
 
-                            <!-- CORREO -->
                             <StackPanel Grid.Column="2">
 
                                 <TextBlock Style="{StaticResource EtiquetaPerfil}">
@@ -466,11 +452,9 @@
                             </StackPanel>
                         </Grid>
 
-                        <!-- IMAGEN -->
                         <StackPanel Orientation="Horizontal"
                                     Margin="0,0,0,15">
 
-                            <!-- VISTA PREVIA -->
                             <Border Width="48"
                                     Height="55"
                                     Background="#D9DDDA"
@@ -490,7 +474,6 @@
                                 <StackPanel Orientation="Horizontal"
                                             VerticalAlignment="Center">
 
-                                    <!-- ELEGIR IMAGEN -->
                                     <Button x:Name="BtnElegirImagen"
                                             Style="{StaticResource BotonImagen}"
                                             Click="ElegirImagen_Click">
@@ -510,7 +493,6 @@
                                         </StackPanel>
                                     </Button>
 
-                                    <!-- QUITAR IMAGEN SELECCIONADA -->
                                     <Button x:Name="BtnEliminarImagen"
                                             Style="{StaticResource BotonImagen}"
                                             Margin="10,0,0,0"
@@ -538,7 +520,6 @@
                             </StackPanel>
                         </StackPanel>
 
-                        <!-- ERROR -->
                         <TextBlock x:Name="TxtError"
                                    Foreground="#E34462"
                                    FontSize="13"
@@ -551,7 +532,6 @@
             </Grid>
         </ScrollViewer>
 
-        <!-- BOTONES INFERIORES -->
         <StackPanel Grid.Row="1"
                     Orientation="Horizontal"
                     HorizontalAlignment="Right"

@@ -43,16 +43,23 @@ namespace ClinicSyncServer.Features.Auth
                 throw new NoAutorizadoException(MensajeGenerico);
             }
 
-            var u = await credenciales.ObtenerParaLoginAsync(identificador);
+            var u = await credenciales.ObtenerParaLoginAsync(identificador, ct);
 
-            if (u is null || u.Estado != "ACTIVO" || u.ClaveHash is null)
+            if (u is null || u.ClaveHash is null)
             {
                 hasher.Comparar(req.Password, hasher.HashFicticio);
                 throw new NoAutorizadoException(MensajeGenerico);
             }
 
             if (!hasher.Comparar(req.Password, u.ClaveHash))
+                throw new NoAutorizadoException(MensajeGenerico);
+
+            if (!string.Equals(u.Estado, "ACTIVO", StringComparison.OrdinalIgnoreCase))
             {
+                if (string.Equals(u.Estado, "DESACTIVADO", StringComparison.OrdinalIgnoreCase) ||
+                    string.Equals(u.Estado, "INACTIVO", StringComparison.OrdinalIgnoreCase))
+                    throw new NoAutorizadoException("La cuenta está desactivada.");
+
                 throw new NoAutorizadoException(MensajeGenerico);
             }
 
@@ -62,7 +69,7 @@ namespace ClinicSyncServer.Features.Auth
                 return new LoginResponse(true, desafio, null, null);
             }
 
-            return await EmitirSesionAsync(u.IdUsuario, cliente);
+            return await EmitirSesionAsync(u.IdUsuario, cliente, ct);
         }
 
         public async Task<LoginResponse> VerificarSegundoFactorAsync(
@@ -76,7 +83,7 @@ namespace ClinicSyncServer.Features.Auth
                 throw new NoAutorizadoException("La verificación no es válida.");
             }
 
-            return await EmitirSesionAsync(idUsuario, cliente);
+            return await EmitirSesionAsync(idUsuario, cliente, ct);
         }
 
         public async Task<LoginResponse> RenovarAsync(string refreshToken, CancellationToken ct = default)
@@ -225,8 +232,8 @@ namespace ClinicSyncServer.Features.Auth
         }
 
         public async Task SolicitarRestablecimientoAsync(
-    string identificador,
-    CancellationToken ct = default)
+            string identificador,
+            CancellationToken ct = default)
         {
             if (string.IsNullOrWhiteSpace(identificador))
                 throw new ReglaNegocioException(
@@ -236,7 +243,7 @@ namespace ClinicSyncServer.Features.Auth
 
             var contacto =
                 await credenciales.ObtenerContactoAsync(
-                    identificador);
+                    identificador, ct);
 
             if (contacto is null)
                 return;
@@ -254,13 +261,14 @@ namespace ClinicSyncServer.Features.Auth
                 DateTime.UtcNow.AddMinutes(
                     MinutosRestablecimiento);
 
-            await tokens.AnularPendientesAsync(contacto.IdUsuario, "NUEVA_CLAVE");
+            await tokens.AnularPendientesAsync(contacto.IdUsuario, "NUEVA_CLAVE", ct);
 
             await tokens.InsertarAsync(
                 contacto.IdUsuario,
                 codigoHash,
                 "NUEVA_CLAVE",
-                fechaExpiracion);
+                fechaExpiracion,
+                ct);
 
             await correo.EnviarRestablecimientoAsync(
                 contacto.Correo,
@@ -297,16 +305,16 @@ namespace ClinicSyncServer.Features.Auth
             await credenciales.EstablecerPasswordAsync(hash, proposito, hasher.Hash(nuevaPassword));
         }
 
-        private async Task<LoginResponse> EmitirSesionAsync(int idUsuario, DatosCliente cliente)
+        private async Task<LoginResponse> EmitirSesionAsync(int idUsuario, DatosCliente cliente, CancellationToken ct)
         {
-            var perfil = await permisos.ObtenerPorUsuarioAsync(idUsuario)
+            var perfil = await permisos.ObtenerPorUsuarioAsync(idUsuario, ct)
                 ?? throw new NoAutorizadoException(MensajeGenerico);
 
             var refresh = tokenService.GenerarRefreshToken();
             var idSesion = await sesiones.CrearAsync(idUsuario, refresh.Hash, cliente.Equipo,
-                cliente.Ip, DateTime.UtcNow.AddDays(DiasRefresh));
+                cliente.Ip, DateTime.UtcNow.AddDays(DiasRefresh), ct);
 
-            await credenciales.RegistrarLoginExitosoAsync(idUsuario);
+            await credenciales.RegistrarLoginExitosoAsync(idUsuario, ct);
 
             var acceso = tokenService.GenerarAccesoJwt(idUsuario, idSesion, perfil);
             return new LoginResponse(false, null, acceso, refresh.Token);
@@ -314,15 +322,19 @@ namespace ClinicSyncServer.Features.Auth
 
         private static void ValidarPolitica(string password)
         {
-            if (password.Length < MinLongitudPassword || !password.Any(char.IsDigit) || !password.Any(char.IsLetter))
+            if (password.Length < MinLongitudPassword ||
+                !password.Any(char.IsUpper) ||
+                !password.Any(char.IsLower) ||
+                !password.Any(char.IsDigit) ||
+                !password.Any(c => !char.IsLetterOrDigit(c) && !char.IsWhiteSpace(c)))
                 throw new ReglaNegocioException(
-                    $"La contraseña debe tener al menos {MinLongitudPassword} caracteres, con letras y números.",
+                    $"La contraseña debe tener al menos {MinLongitudPassword} caracteres, una mayúscula, una minúscula, un número y un símbolo especial.",
                     CodigoPolitica);
         }
 
         private byte[] ObtenerHashCodigo(
-        int idUsuario,
-        string codigo)
+            int idUsuario,
+            string codigo)
         {
             string secreto = config["Recuperacion:ClaveSecreta"]
                 ?? throw new InvalidOperationException(

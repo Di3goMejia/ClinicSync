@@ -3,6 +3,7 @@
 namespace ClinicSyncServer.Common.Abstracciones
 {
     public record RefreshTokenGenerado(string Token, byte[] Hash);
+
     public interface ITokenService
     {
         string GenerarAccesoJwt(int idUsuario, Guid idSesion, PermisosUsuario perfil);

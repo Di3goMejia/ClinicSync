@@ -11,16 +11,17 @@ namespace ClinicSyncServer.Features.Usuarios
     public interface IUsuariosService
     {
         Task<CrearUsuarioResponse> CrearAsync(CrearUsuarioRequest req, CancellationToken ct = default);
-
         Task<UsuarioDetalleResponse?> ObtenerAsync(
             int idSolicitado,
             int idSolicitante,
             bool puedeVerTodos,
             CancellationToken ct = default);
-
-        Task<IEnumerable<UsuarioListado>> ListarAsync();
+        Task<IEnumerable<UsuarioListado>> ListarAsync(CancellationToken ct = default);
         Task ModificarAsync(ModificarUsuarioRequest req, int idSolicitante, bool puedeEditarTodos, CancellationToken ct = default);
         Task ModificarRolAsync(ModificarRolUsuarioRequest req, int idSolicitante, CancellationToken ct = default);
+        Task CambiarNombreUsuarioAsync(CambiarNombreUsuarioRequest req, int idAdministrador, CancellationToken ct = default);
+        Task CambiarCorreoLoginAsync(CambiarCorreoLoginRequest req, int idAdministrador, CancellationToken ct = default);
+        Task CambiarMiCorreoAsync(int idUsuario, ClinicSyncServer.Features.Auth.Requests.CambiarMiCorreoRequest req, CancellationToken ct = default);
         Task SubirImagenPerfilAsync(int idUsuario, IFormFile archivo, CancellationToken ct = default);
         Task<ContenidoAlmacenado?> ObtenerImagenPerfilAsync(int idUsuario, CancellationToken ct = default);
         Task ReenviarActivacionAsync(int idUsuario, CancellationToken ct = default);

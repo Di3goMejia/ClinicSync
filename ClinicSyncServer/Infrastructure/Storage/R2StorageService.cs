@@ -8,10 +8,6 @@ using System.Net;
 
 namespace ClinicSyncServer.Infrastructure.Storage
 {
-    /// <summary>
-    /// Clase que gestiona la subida y descarga de archivos utilizando el servicio
-    /// Cloudflare R2.
-    /// </summary>
 
     public class R2StorageService(IAmazonS3 s3, IOptions<OpcionesR2> opciones) : IStorageService
     {
@@ -30,7 +26,7 @@ namespace ClinicSyncServer.Infrastructure.Storage
                     InputStream = contenido,
                     ContentType = tipoContenido,
 
-                    // Cloudflare R2 no soporta el firmado de payloads de Amazon.
+                    UseChunkEncoding = false,
                     DisablePayloadSigning = true,
                     DisableDefaultChecksumValidation = true
                 },

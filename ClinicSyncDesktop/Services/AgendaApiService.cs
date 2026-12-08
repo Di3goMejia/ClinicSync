@@ -15,11 +15,9 @@ namespace ClinicSyncDesktop.Services
 {
     public class AgendaApiService
     {
-        // Las fechas viajan SIN zona horaria (ej. 2026-11-10T09:00:00).
         private static string Fecha(DateTime fecha) =>
             fecha.ToString("yyyy-MM-dd'T'HH:mm:ss", CultureInfo.InvariantCulture);
 
-        // CALENDARIO (vistas Día / Semana / Mes)
         public async Task<List<EventoAgenda>> ListarAsync(
             DateTime desde,
             DateTime hasta,
@@ -34,7 +32,6 @@ namespace ClinicSyncDesktop.Services
             return await ClienteApi.ObtenerAutenticadoAsync<List<EventoAgenda>>(ruta);
         }
 
-        // PRÓXIMAS CITAS ("Ver más..." = una cantidad mayor)
         public async Task<List<ProximaCita>> ProximasAsync(
             int cantidad = 4,
             CancellationToken ct = default)
@@ -47,8 +44,6 @@ namespace ClinicSyncDesktop.Services
 
             return await ClienteApi.ObtenerAutenticadoAsync<List<ProximaCita>>(ruta);
         }
-
-        // ¿EL HORARIO ESTÁ LIBRE?
         public async Task<DisponibilidadAgenda> VerificarDisponibilidadAsync(
             DateTime inicio,
             DateTime fin,
@@ -70,8 +65,6 @@ namespace ClinicSyncDesktop.Services
 
         }
 
-
-        // PACIENTES ACTIVOS (para el selector del formulario)
         public async Task<List<PacienteOpcion>> ListarPacientesActivosAsync(
             CancellationToken ct = default)
         {
@@ -87,8 +80,6 @@ namespace ClinicSyncDesktop.Services
                 .ToList();
         }
 
-
-        // OBTENER UNA CITA POR ID
         public async Task<EventoAgenda> ObtenerPorIdAsync(
             int idEvento,
             CancellationToken ct = default)
@@ -102,9 +93,6 @@ namespace ClinicSyncDesktop.Services
                 $"api/agenda/{idEvento}");
         }
 
-        // REGISTRAR CITA
-        // Si el horario está ocupado, lanza HttpRequestException con
-        // StatusCode = Conflict (409) y el mensaje "Esta hora no esta disponible."
         public async Task<int> RegistrarAsync(
             int idPaciente,
             string titulo,
@@ -153,7 +141,6 @@ namespace ClinicSyncDesktop.Services
                     "La API no devolvió el identificador de la cita.");
         }
 
-        // MODIFICAR CITA
         public async Task ModificarAsync(
             int idEvento,
             int idPaciente,
@@ -202,7 +189,6 @@ namespace ClinicSyncDesktop.Services
             }
         }
 
-        // CANCELAR CITA
         public async Task CancelarAsync(
             int idEvento,
             CancellationToken ct = default)
@@ -231,7 +217,6 @@ namespace ClinicSyncDesktop.Services
             }
         }
 
-        // LEER EL MENSAJE DE ERROR DE LA API
         private static async Task<string> ObtenerMensajeErrorAsync(
             HttpResponseMessage respuesta,
             string mensajePredeterminado,
@@ -247,7 +232,6 @@ namespace ClinicSyncDesktop.Services
                 using var documento = JsonDocument.Parse(contenido);
                 var raiz = documento.RootElement;
 
-                // Errores de reglas de negocio y conflictos (400 / 409).
                 if (raiz.TryGetProperty("detail", out var detalle)
                     && detalle.ValueKind == JsonValueKind.String
                     && !string.IsNullOrWhiteSpace(detalle.GetString()))
@@ -255,7 +239,6 @@ namespace ClinicSyncDesktop.Services
                     return detalle.GetString()!;
                 }
 
-                // Errores de validación de campos (400): se toma el primero.
                 if (raiz.TryGetProperty("errors", out var errores)
                     && errores.ValueKind == JsonValueKind.Object)
                 {
@@ -273,7 +256,7 @@ namespace ClinicSyncDesktop.Services
             }
             catch (JsonException)
             {
-                // La respuesta no tiene formato JSON.
+                
             }
 
             return mensajePredeterminado;

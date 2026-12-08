@@ -33,10 +33,6 @@ namespace ClinicSyncDesktop.Views.Auth
             Closed += VerificarFacialWindow_Closed;
         }
 
-        // ==========================================
-        // INICIALIZAR CÁMARA
-        // ==========================================
-
         private void VerificarFacialWindow_Loaded(
             object sender,
             RoutedEventArgs e)
@@ -86,10 +82,6 @@ namespace ClinicSyncDesktop.Views.Auth
                 Close();
             }
         }
-
-        // ==========================================
-        // ACTUALIZAR VISTA PREVIA
-        // ==========================================
 
         private void ActualizarImagen(
             object? sender,
@@ -181,10 +173,6 @@ namespace ClinicSyncDesktop.Views.Auth
             }
         }
 
-        // ==========================================
-        // CAPTURAR IMAGEN PARA VERIFICACIÓN
-        // ==========================================
-
         private async void Verificar_Click(
             object sender,
             RoutedEventArgs e)
@@ -238,7 +226,6 @@ namespace ClinicSyncDesktop.Views.Auth
                         Convert.ToBase64String(flujo.ToArray());
                 }
 
-                // Devolver la captura a la ventana de inicio de sesión.
                 ImagenBase64 = imagenBase64;
 
                 TxtEstadoCamara.Text =
@@ -267,10 +254,6 @@ namespace ClinicSyncDesktop.Views.Auth
             }
         }
 
-        // ==========================================
-        // CANCELAR
-        // ==========================================
-
         private void Cancelar_Click(
             object sender,
             RoutedEventArgs e)
@@ -278,10 +261,6 @@ namespace ClinicSyncDesktop.Views.Auth
             DialogResult = false;
             Close();
         }
-
-        // ==========================================
-        // CERRAR VENTANA
-        // ==========================================
 
         private void VerificarFacialWindow_Closed(
             object? sender,
@@ -311,10 +290,6 @@ namespace ClinicSyncDesktop.Views.Auth
 
             ImgCamara.Source = null;
         }
-
-        // ==========================================
-        // LIBERAR RECURSOS GDI
-        // ==========================================
 
         [System.Runtime.InteropServices.DllImport("gdi32.dll")]
         private static extern bool DeleteObject(IntPtr hObject);

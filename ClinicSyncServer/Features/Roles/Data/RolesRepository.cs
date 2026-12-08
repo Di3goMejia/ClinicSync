@@ -1,3 +1,4 @@
+using ClinicSyncServer.Common;
 using ClinicSyncServer.Common.Data;
 using ClinicSyncServer.Features.Roles.Projections;
 using ClinicSyncServer.Features.Roles.Requests;
@@ -35,6 +36,10 @@ public sealed class RolesRepository(SqlConnectionFactory factory)
                 commandType: CommandType.StoredProcedure,
                 cancellationToken: ct));
         }
+        catch (SqlException ex) when (ex.Number is 2601 or 2627)
+        {
+            throw new ConflictoException("Un rol con ese nombre ya existe.");
+        }
         catch (SqlException ex) when (SqlErrorTranslator.EsTraducible(ex))
         {
             throw SqlErrorTranslator.Traducir(ex);
@@ -69,6 +74,10 @@ public sealed class RolesRepository(SqlConnectionFactory factory)
                 commandType: CommandType.StoredProcedure,
                 cancellationToken: ct));
         }
+        catch (SqlException ex) when (ex.Number is 2601 or 2627)
+        {
+            throw new ConflictoException("Un rol con ese nombre ya existe.");
+        }
         catch (SqlException ex) when (SqlErrorTranslator.EsTraducible(ex))
         {
             throw SqlErrorTranslator.Traducir(ex);
@@ -87,6 +96,10 @@ public sealed class RolesRepository(SqlConnectionFactory factory)
                 new { IdRol = id, Activo = activo },
                 commandType: CommandType.StoredProcedure,
                 cancellationToken: ct));
+        }
+        catch (SqlException ex) when (ex.Number is 2601 or 2627)
+        {
+            throw new ConflictoException("Un rol con ese nombre ya existe.");
         }
         catch (SqlException ex) when (SqlErrorTranslator.EsTraducible(ex))
         {

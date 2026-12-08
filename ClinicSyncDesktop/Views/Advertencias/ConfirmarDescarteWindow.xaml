@@ -13,7 +13,6 @@
 
     <Window.Resources>
 
-        <!-- DEGRADADO TURQUESA -->
         <LinearGradientBrush x:Key="Turquesa"
                              StartPoint="0,0"
                              EndPoint="1,0">
@@ -23,7 +22,6 @@
                           Offset="1"/>
         </LinearGradientBrush>
 
-        <!-- BOTONES REDONDEADOS -->
         <Style x:Key="BotonRedondo"
                TargetType="Button">
 
@@ -79,7 +77,6 @@
 
     </Window.Resources>
 
-    <!-- VENTANA PRINCIPAL -->
     <Border Margin="9"
             Background="White"
             CornerRadius="15"
@@ -99,7 +96,6 @@
                 <RowDefinition Height="35"/>
             </Grid.RowDefinitions>
 
-            <!-- ENCABEZADO CON DEGRADADO -->
             <Border Grid.Row="0"
                     Background="{StaticResource Turquesa}"
                     CornerRadius="15,15,0,0">
@@ -112,7 +108,6 @@
                                FontWeight="SemiBold"
                                VerticalAlignment="Center"/>
 
-                    <!-- BOTÓN CERRAR -->
                     <Button Width="23"
                             Height="23"
                             HorizontalAlignment="Right"
@@ -130,22 +125,16 @@
                 </Grid>
             </Border>
 
-            <!-- CONTENIDO -->
             <StackPanel Grid.Row="1"
                         HorizontalAlignment="Center"
                         VerticalAlignment="Center">
 
-                <!-- ICONO DE ADVERTENCIA -->
-
-                <!-- MENSAJE -->
-                <!-- ICONO DE ADVERTENCIA -->
                 <Image Source="/Resources/ImagenesAvisos/IconoAviso.png"
                        Width="53"
                        Height="53"
                        Stretch="Uniform"
                        />
 
-                <!-- MENSAJE -->
                 <TextBlock x:Name="txtMensaje"
                            Text="¿Seguro que desea descartar este registro?"
                            Foreground="#17475A"
@@ -158,7 +147,6 @@
 
             </StackPanel>
 
-            <!-- PIE CON DEGRADADO -->
             <Border Grid.Row="2"
                     Background="{StaticResource Turquesa}"
                     CornerRadius="0,0,15,15">
@@ -167,7 +155,6 @@
                             HorizontalAlignment="Center"
                             VerticalAlignment="Center">
 
-                    <!-- SÍ -->
                     <Button Content="Sí"
                             Width="83"
                             Height="23"
@@ -175,7 +162,6 @@
                             Style="{StaticResource BotonRedondo}"
                             Click="Si_Click"/>
 
-                    <!-- NO -->
                     <Button Content="No"
                             Width="83"
                             Height="23"

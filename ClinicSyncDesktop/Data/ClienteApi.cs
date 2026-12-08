@@ -65,13 +65,57 @@ namespace ClinicSyncDesktop.Data
 
     public static class ClienteApi
     {
+        private const string VariableUrlApi = "CLINICSYNC_API_URL";
+
         private static readonly HttpClient cliente = new()
         {
-            BaseAddress = new Uri("http://localhost:5227/"),
+            BaseAddress = ObtenerUrlApi(),
             Timeout = TimeSpan.FromSeconds(60)
         };
 
-        // CAMBIAR CONTRASEÑA DEL USUARIO AUTENTICADO
+        public static Uri UrlApi => cliente.BaseAddress!;
+
+        private static Uri ObtenerUrlApi()
+        {
+            string? valor = Environment.GetEnvironmentVariable(VariableUrlApi)
+                ?? LeerUrlDesdeConfiguracion();
+
+            if (string.IsNullOrWhiteSpace(valor))
+            {
+                throw new InvalidOperationException(
+                    "No está configurada la URL base de ClinicSyncServer. " +
+                    $"Defínala en appsettings.json o mediante {VariableUrlApi}.");
+            }
+
+            if (!Uri.TryCreate(valor.Trim(), UriKind.Absolute, out var url) ||
+                (url.Scheme != Uri.UriSchemeHttp && url.Scheme != Uri.UriSchemeHttps))
+            {
+                throw new InvalidOperationException(
+                    $"La variable de entorno {VariableUrlApi} debe contener una URL HTTP o HTTPS válida.");
+            }
+
+            return new Uri(url.AbsoluteUri.EndsWith('/')
+                ? url.AbsoluteUri
+                : url.AbsoluteUri + "/");
+        }
+
+        private static string? LeerUrlDesdeConfiguracion()
+        {
+            string ruta = Path.Combine(
+                AppContext.BaseDirectory,
+                "appsettings.json");
+
+            if (!File.Exists(ruta))
+                return null;
+
+            using var documento = JsonDocument.Parse(File.ReadAllText(ruta));
+
+            return documento.RootElement
+                .GetProperty("Api")
+                .GetProperty("BaseUrl")
+                .GetString();
+        }
+
         public static async Task CambiarMiContrasenaAsync(
             string actual,
             string nueva,
@@ -120,6 +164,27 @@ namespace ClinicSyncDesktop.Data
                 "CAMBIO CONTRASEÑA - ClienteApi finalizó correctamente.");
         }
 
+        public static async Task CambiarMiCorreoAsync(string nuevoCorreo, string contrasenaActual)
+        {
+            if (string.IsNullOrWhiteSpace(nuevoCorreo))
+                throw new InvalidOperationException("Debe ingresar el nuevo correo.");
+
+            if (string.IsNullOrWhiteSpace(contrasenaActual))
+                throw new InvalidOperationException("Debe ingresar su contraseña actual.");
+
+            var datos = new
+            {
+                NuevoCorreo = nuevoCorreo.Trim(),
+                ContrasenaActual = contrasenaActual
+            };
+
+            using var respuesta = await PutAutenticadoAsync(
+                "api/auth/me/correo",
+                datos);
+
+            await VerificarRespuestaAsync(respuesta);
+        }
+
 
         private static HttpRequestMessage CrearSolicitudCambioContrasena<T>(
             T datos)
@@ -156,7 +221,6 @@ namespace ClinicSyncDesktop.Data
         private static string? accessToken;
         private static string? refreshToken;
 
-        // INICIAR SESIÓN
         public static async Task<RespuestaLogin> IniciarSesionAsync(
             string usuario,
             string password)
@@ -203,11 +267,6 @@ namespace ClinicSyncDesktop.Data
             return resultado;
         }
 
-
-        // ==========================================
-        // VERIFICAR SEGUNDO FACTOR FACIAL
-        // ==========================================
-
         public static async Task<RespuestaLogin> VerificarSegundoFactorAsync(
             string desafio,
             string imagenBase64)
@@ -253,8 +312,6 @@ namespace ClinicSyncDesktop.Data
             return resultado;
         }
 
-
-        // OBTENER PERFIL
         public static async Task<PerfilActual> ObtenerPerfilAsync()
         {
             using var respuesta = await EnviarAutenticadoAsync(
@@ -269,14 +326,12 @@ namespace ClinicSyncDesktop.Data
                     "No se pudieron obtener los datos del usuario.");
         }
 
-        // OBTENER ESTADO DE AUTENTICACIÓN 2FA
         public static async Task<Estado2FA> ObtenerEstado2FAAsync()
         {
             return await ObtenerAutenticadoAsync<Estado2FA>(
                 "api/auth/2fa/estado");
         }
 
-        // DESACTIVAR AUTENTICACIÓN DE DOS FACTORES
         public static async Task Desactivar2FAAsync()
         {
             using var respuesta = await DeleteAutenticadoAsync(
@@ -285,7 +340,6 @@ namespace ClinicSyncDesktop.Data
             await VerificarRespuestaAsync(respuesta);
         }
 
-        // OBTENER DATOS DESDE LA API
         public static async Task<T> ObtenerAutenticadoAsync<T>(
             string ruta)
         {
@@ -301,7 +355,6 @@ namespace ClinicSyncDesktop.Data
                     "El servidor devolvió una respuesta vacía.");
         }
 
-        // ENVIAR DATOS MEDIANTE POST
         public static async Task<HttpResponseMessage> PostAutenticadoAsync<T>(
             string ruta,
             T contenido,
@@ -326,7 +379,6 @@ namespace ClinicSyncDesktop.Data
             return await EnviarJsonAutenticadoAsync<T>(HttpMethod.Patch, ruta, contenido, ct);
         }
 
-        // ENVIAR SOLICITUD MEDIANTE DELETE
         public static async Task<HttpResponseMessage> DeleteAutenticadoAsync(
             string ruta)
         {
@@ -391,7 +443,6 @@ namespace ClinicSyncDesktop.Data
             await VerificarRespuestaAsync(respuesta);
         }
 
-        // VALIDAR TOKEN DE ACTIVACIÓN
         public static async Task ValidarTokenActivacionAsync(string token)
         {
             if (string.IsNullOrWhiteSpace(token))
@@ -488,7 +539,6 @@ namespace ClinicSyncDesktop.Data
             return await cliente.SendAsync(reintento, ct);
         }
 
-        // CAMBIAR ESTADO DE PACIENTE
         public static async Task CambiarEstadoPacienteAsync(
             int idPaciente,
             bool activo)
@@ -570,8 +620,6 @@ namespace ClinicSyncDesktop.Data
             await VerificarRespuestaAsync(segundaRespuesta);
         }
 
-
-        // CREAR VISITA COMPLETA CON TRATAMIENTOS
         public static async Task<int> CrearVisitaCompletaAsync<T>(T request)
         {
             using var respuesta = await PostAutenticadoAsync(
@@ -585,7 +633,6 @@ namespace ClinicSyncDesktop.Data
             return resultado.IdVisita;
         }
 
-        // MODIFICAR VISITA COMPLETA CON TRATAMIENTOS
         public static async Task ModificarVisitaCompletaAsync<T>(int idVisita, T request)
         {
             if (idVisita <= 0)
@@ -774,7 +821,6 @@ namespace ClinicSyncDesktop.Data
             await VerificarRespuestaAsync(reintento);
         }
 
-        // SUBIR IMAGEN DE MATERIAL
         public static async Task<string> SubirImagenMaterialAsync(
             string rutaArchivo,
             CancellationToken ct = default)
@@ -879,7 +925,6 @@ namespace ClinicSyncDesktop.Data
                 "La API no devolvió la referencia de la imagen.");
         }
 
-        // OBTENER ARCHIVOS DE UNA VISITA
         public static async Task<T> ObtenerArchivosVisitaAsync<T>(
             int idVisita)
         {
@@ -921,7 +966,6 @@ namespace ClinicSyncDesktop.Data
                 });
         }
 
-        // CERRAR SESIÓN
         public static async Task CerrarSesionAsync()
         {
             try
@@ -941,7 +985,6 @@ namespace ClinicSyncDesktop.Data
             }
         }
 
-        // SOLICITAR CÓDIGO PARA RESTABLECER LA CONTRASEÑA
         public static async Task SolicitarCodigoAsync(
             string correo)
         {
@@ -955,7 +998,6 @@ namespace ClinicSyncDesktop.Data
             await VerificarRespuestaAsync(respuesta);
         }
 
-        // VALIDAR CÓDIGO DE RECUPERACIÓN
         public static async Task ValidarCodigoRecuperacionAsync(
             string correo,
             string codigo)
@@ -971,7 +1013,6 @@ namespace ClinicSyncDesktop.Data
             await VerificarRespuestaAsync(respuesta);
         }
 
-        // RESTABLECER CONTRASEÑA
         public static async Task RestablecerPasswordAsync(
             string correo,
             string codigo,
@@ -991,14 +1032,12 @@ namespace ClinicSyncDesktop.Data
             await VerificarRespuestaAsync(respuesta);
         }
 
-        // LIMPIAR SESIÓN
         public static void LimpiarSesion()
         {
             accessToken = null;
             refreshToken = null;
         }
 
-        // ENVIAR PETICIÓN AUTENTICADA
         private static async Task<HttpResponseMessage> EnviarAutenticadoAsync(
             HttpMethod metodo,
             string ruta)
@@ -1021,7 +1060,6 @@ namespace ClinicSyncDesktop.Data
 
             try
             {
-                // Si otra petición renovó el token, reutilizarlo.
                 if (accessToken == tokenUsado)
                     await RenovarSesionAsync();
             }
@@ -1037,7 +1075,6 @@ namespace ClinicSyncDesktop.Data
                     "La sesión terminó. Iniciá sesión nuevamente."));
         }
 
-        // ENVIAR PETICIÓN CON TOKEN
         private static async Task<HttpResponseMessage> EnviarConTokenAsync(
             HttpMethod metodo,
             string ruta,
@@ -1059,7 +1096,6 @@ namespace ClinicSyncDesktop.Data
             return await cliente.SendAsync(solicitud);
         }
 
-        // RENOVAR SESIÓN
         private static async Task RenovarSesionAsync()
         {
             string token = refreshToken
@@ -1095,7 +1131,6 @@ namespace ClinicSyncDesktop.Data
             refreshToken = resultado.RefreshToken;
         }
 
-        // VERIFICAR RESPUESTA DEL SERVIDOR
         private static async Task VerificarRespuestaAsync(
             HttpResponseMessage respuesta)
         {
@@ -1143,7 +1178,7 @@ namespace ClinicSyncDesktop.Data
             }
             catch (JsonException)
             {
-                // Conservar el mensaje general.
+                
             }
 
             throw new InvalidOperationException(mensaje);
@@ -1172,8 +1207,6 @@ namespace ClinicSyncDesktop.Data
                     nameof(referencia));
             }
 
-            // Eliminar la barra inicial para utilizar la ruta relativa
-            // respecto a la dirección base de la API.
             string ruta = referencia.TrimStart('/');
 
             using var respuesta = await EnviarAutenticadoAsync(
@@ -1210,8 +1243,6 @@ namespace ClinicSyncDesktop.Data
             return await respuesta.Content.ReadAsByteArrayAsync();
         }
 
-
-        // SUBIR IMAGEN DEL PERFIL AUTENTICADO
         public static async Task SubirMiImagenPerfilAsync(
             string rutaArchivo,
             CancellationToken ct = default)
@@ -1223,8 +1254,6 @@ namespace ClinicSyncDesktop.Data
                 ct);
         }
 
-
-        // DESCARGAR IMAGEN DEL PERFIL AUTENTICADO
         public static async Task<byte[]?>
         DescargarMiImagenPerfilAsync(
             CancellationToken ct = default)
@@ -1245,7 +1274,6 @@ namespace ClinicSyncDesktop.Data
                 .ReadAsByteArrayAsync(ct);
         }
 
-        // ELIMINAR IMAGEN DEL PERFIL AUTENTICADO
         public static async Task EliminarMiImagenPerfilAsync()
         {
             using var respuesta = await EnviarAutenticadoAsync(

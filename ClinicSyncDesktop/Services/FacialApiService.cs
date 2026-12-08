@@ -11,7 +11,6 @@ namespace ClinicSyncDesktop.Services
 {
     public sealed class FacialApiService
     {
-        // REGISTRAR CREDENCIAL FACIAL
         public async Task RegistrarCredencialAsync(
             IReadOnlyCollection<string> muestras,
             CancellationToken ct = default)
@@ -33,8 +32,6 @@ namespace ClinicSyncDesktop.Services
 
             await VerificarRespuestaAsync(respuesta, ct);
         }
-
-        // DESACTIVAR CREDENCIAL FACIAL
         public async Task DesactivarCredencialAsync()
         {
             using var respuesta =
@@ -44,7 +41,6 @@ namespace ClinicSyncDesktop.Services
             await VerificarRespuestaAsync(respuesta);
         }
 
-        // INTERPRETAR RESPUESTA DE LA API
         private static async Task VerificarRespuestaAsync(
             HttpResponseMessage respuesta,
             CancellationToken ct = default)

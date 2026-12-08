@@ -135,7 +135,6 @@ namespace ClinicSyncDesktop.Services
 
             CrearPagina();
 
-            // RESUMEN FINANCIERO
             gfx.DrawString(
                 "Resumen financiero",
                 fuenteSeccion,
@@ -171,7 +170,6 @@ namespace ClinicSyncDesktop.Services
 
             posicionY += altoTarjeta + 25;
 
-            // TABLA DE MOVIMIENTOS
             gfx.DrawString(
                 "Detalle de movimientos",
                 fuenteSeccion,
@@ -226,7 +224,6 @@ namespace ClinicSyncDesktop.Services
                 {
                     CrearPagina();
 
-                    // ENCABEZADO DE CONTINUACIÓN
                     gfx.DrawString(
                         "Detalle de movimientos (continuación)",
                         fuenteSeccion,
@@ -334,7 +331,6 @@ namespace ClinicSyncDesktop.Services
                     35 + anchoTotal, posicionY);
             }
 
-            // PIE DE PÁGINA
             gfx.Dispose();
 
             for (int i = 0; i < documento.Pages.Count; i++)

@@ -175,7 +175,6 @@
                            Stretch="Uniform"/>
                 </Button>
 
-                <!-- ANTECEDENTES -->
                 <Grid x:Name="PanelAntecedentes" Grid.Row="1" Margin="5,14,0,0">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="145"/>
@@ -233,7 +232,6 @@
                              Style="{StaticResource EstiloCampo}"/>
                 </Grid>
 
-                <!-- TRATAMIENTOS -->
                 <Grid x:Name="PanelTratamientos" Grid.Row="1"
                       Margin="0,14,0,0" Visibility="Collapsed">
                     <Grid.RowDefinitions>
@@ -293,7 +291,6 @@
                     </Border>
                 </Grid>
 
-                <!-- NOTAS Y ARCHIVOS -->
                 <Grid x:Name="PanelNotas" Grid.Row="1"
                       Margin="5,14,0,0" Visibility="Collapsed">
                     <Grid.RowDefinitions>

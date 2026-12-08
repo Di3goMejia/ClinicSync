@@ -28,6 +28,9 @@ namespace ClinicSyncDesktop.Views
         private const string FormatoFecha = "yyyy'/'MM'/'dd";
         private bool cargandoDatos;
 
+        public bool ErrorAlRegistrar { get; private set; }  
+        public string MensajeError { get; private set; } = "";
+
         public AgregarIngresoWindow()
         {
             InitializeComponent();
@@ -465,9 +468,13 @@ namespace ClinicSyncDesktop.Views
             }
             catch (Exception ex)
             {
-                ErrorGeneral.Text =
-                    "No se pudo guardar el ingreso: " +
+                ErrorAlRegistrar = true;
+
+                MensajeError =
+                    "No se pudo registrar el ingreso. " +
                     ex.Message;
+
+                ErrorGeneral.Text = MensajeError;
             }
             finally
             {

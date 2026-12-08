@@ -58,5 +58,13 @@ namespace ClinicSyncServer.Features.Inventario
 
             return true;
         }
+
+        public async Task<bool> EliminarImagenMaterialAsync(int idMaterial, CancellationToken ct = default)
+        {
+            if (await repo.ObtenerPorIdAsync(idMaterial, ct) is null) 
+                return false;
+
+            return false;
+        }
     }
 }

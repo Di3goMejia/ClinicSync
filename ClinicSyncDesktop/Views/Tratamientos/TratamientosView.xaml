@@ -155,7 +155,6 @@
                     <RowDefinition Height="*"/>
                 </Grid.RowDefinitions>
 
-                <!-- BARRA SUPERIOR -->
                 <Border Grid.Row="0"
                         Background="{StaticResource DegradadoTurquesa}"
                         CornerRadius="12,12,0,0">
@@ -200,7 +199,6 @@
                     </Grid>
                 </Border>
 
-                <!-- TABLA DE TRATAMIENTOS -->
                 <DataGrid x:Name="dgTratamientos"
                           Grid.Row="1"
                           Background="Transparent"
@@ -248,7 +246,7 @@
                                             Width="2.1*"/>
 
                         <DataGridTextColumn Header="Precio base"
-                                            Binding="{Binding Precio, StringFormat={}{0:N2}}"
+                                            Binding="{Binding Precio, StringFormat={}{0:F2}}"
                                             ElementStyle="{StaticResource TextoCentrado}"
                                             Width="1.3*"/>
 

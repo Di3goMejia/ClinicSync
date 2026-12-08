@@ -155,7 +155,6 @@
                 <RowDefinition Height="35"/>
             </Grid.RowDefinitions>
 
-            <!-- ENCABEZADO -->
             <Border Grid.Row="0"
                     Background="{StaticResource Turquesa}"
                     CornerRadius="15,15,0,0"
@@ -183,13 +182,11 @@
                 </Grid>
             </Border>
 
-            <!-- FORMULARIO -->
             <ScrollViewer Grid.Row="1"
                           VerticalScrollBarVisibility="Auto"
                           HorizontalScrollBarVisibility="Disabled">
                 <StackPanel Margin="22,17,22,10">
 
-                    <!-- NOMBRE -->
                     <StackPanel Orientation="Horizontal">
                         <TextBlock Text="Nombre del tratamiento:"
                                    Style="{StaticResource Etiqueta}"/>
@@ -204,7 +201,6 @@
                              MaxLength="100"
                              TextChanged="TxtNombre_TextChanged"/>
 
-                    <!-- PRECIO BASE -->
                     <StackPanel Margin="0,12,0,0">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="Precio base:"
@@ -223,7 +219,6 @@
                                  TextChanged="TxtPrecio_TextChanged"/>
                     </StackPanel>
 
-                    <!-- DESCRIPCIÓN -->
                     <TextBlock Text="Descripción (opcional)"
                                Margin="0,12,0,0"
                                Style="{StaticResource Etiqueta}"/>
@@ -234,7 +229,6 @@
                              MaxLength="200"
                              TextChanged="TxtDescripcion_TextChanged"/>
 
-                    <!-- ESTADO -->
                     <StackPanel Margin="0,12,0,0">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="Estado:"
@@ -265,7 +259,6 @@
                Visibility="Collapsed"/>
                     </StackPanel>
 
-                    <!-- MENSAJE DE VALIDACIÓN -->
                     <Grid Margin="0,8,0,0"
                           Visibility="{Binding Visibility, ElementName=TxtErrorGeneral}">
                         <Grid.ColumnDefinitions>
@@ -289,7 +282,6 @@
                 </StackPanel>
             </ScrollViewer>
 
-            <!-- GUARDAR -->
             <Border Grid.Row="2"
                     Background="{StaticResource Turquesa}"
                     CornerRadius="0,0,15,15">

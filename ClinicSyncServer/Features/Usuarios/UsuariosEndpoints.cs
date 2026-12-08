@@ -13,10 +13,9 @@ namespace ClinicSyncServer.Features.Usuarios
         {
             var usuarios = app.MapGroup("/api/usuarios/").RequireAuthorization();
 
-            // ENDPOINT CREAR
-            usuarios.MapPost("/", async (IUsuariosService svc, [FromBody] CrearUsuarioRequest usuario) =>
+            usuarios.MapPost("/", async (IUsuariosService svc, [FromBody] CrearUsuarioRequest usuario, CancellationToken ct) =>
             {
-                var resp = await svc.CrearAsync(usuario);
+                var resp = await svc.CrearAsync(usuario, ct);
 
                 return Results.Created($"/api/usuarios/{resp.IdUsuario}", resp);
             })
@@ -26,21 +25,26 @@ namespace ClinicSyncServer.Features.Usuarios
             usuarios.MapPost("/{id:int}/imagen", async (
                 int id,
                 IFormFile archivo,
+                ClaimsPrincipal usuario,
                 IUsuariosService svc,
                 CancellationToken ct) =>
             {
+                var puedeSubir = usuario.HasClaim(ClaimsPersonalizados.Permiso, PermisosSeguridad.UsuariosCrear)
+                    || usuario.HasClaim(ClaimsPersonalizados.Permiso, PermisosSeguridad.UsuariosModificar);
+                if (!puedeSubir)
+                    return Results.Forbid();
+
                 await svc.SubirImagenPerfilAsync(id, archivo, ct);
                 return Results.NoContent();
             })
             .Accepts<IFormFile>("multipart/form-data")
             .DisableAntiforgery()
             .WithName("SubirImagenPerfilUsuario")
-            .RequireAuthorization(PermisosSeguridad.UsuariosCrear);
+            .RequireAuthorization();
 
-            // ENDPOINT LISTAR
-            usuarios.MapGet("/", async (IUsuariosService svc) =>
+            usuarios.MapGet("/", async (IUsuariosService svc, CancellationToken ct) =>
             {
-                var listado = await svc.ListarAsync();
+                var listado = await svc.ListarAsync(ct);
                 return Results.Ok(listado);
             })
             .WithName("ListarUsuarios")
@@ -59,8 +63,7 @@ namespace ClinicSyncServer.Features.Usuarios
             .WithName("ObtenerImagenPerfilUsuario")
             .RequireAuthorization(PermisosSeguridad.UsuariosLeer);
 
-            // ENDPOINT OBTENER USUARIO POR ID
-            usuarios.MapGet("/{id:int}", async (int id, ClaimsPrincipal usuario, IUsuariosService svc) =>
+            usuarios.MapGet("/{id:int}", async (int id, ClaimsPrincipal usuario, IUsuariosService svc, CancellationToken ct) =>
             {
                 var idSolicitante = int.Parse(usuario.FindFirstValue("sub")!);
                 var puedeLeerTodos = usuario.HasClaim(
@@ -68,7 +71,7 @@ namespace ClinicSyncServer.Features.Usuarios
                     PermisosSeguridad.UsuariosLeer
                 );
 
-                var detalle = await svc.ObtenerAsync(id, idSolicitante, puedeLeerTodos);
+                var detalle = await svc.ObtenerAsync(id, idSolicitante, puedeLeerTodos, ct);
                 return detalle is null
                     ? Results.NotFound()
                     : Results.Ok(detalle);
@@ -76,8 +79,7 @@ namespace ClinicSyncServer.Features.Usuarios
             .WithName("ObtenerUsuario")
             .RequireAuthorization(PermisosSeguridad.UsuariosLeer);
 
-            // ENDPOINT MODIFICAR USUARIO POR ID
-            usuarios.MapPut("/{id:int}", async (int id, [FromBody] ModificarUsuarioRequest req, ClaimsPrincipal usuario, IUsuariosService svc) =>
+            usuarios.MapPut("/{id:int}", async (int id, [FromBody] ModificarUsuarioRequest req, ClaimsPrincipal usuario, IUsuariosService svc, CancellationToken ct) =>
             {
                 var idSolicitante = int.Parse(usuario.FindFirstValue("sub")!);
                 var puedeEditarTodos = usuario.HasClaim(
@@ -86,27 +88,56 @@ namespace ClinicSyncServer.Features.Usuarios
                 );
 
                 var solicitud = req with { IdUsuario = id };
-                await svc.ModificarAsync(solicitud, idSolicitante, puedeEditarTodos);
+                await svc.ModificarAsync(solicitud, idSolicitante, puedeEditarTodos, ct);
 
                 return Results.NoContent();
             })
             .WithName("ModificarUsuario");
 
-            // ENDPOINT MODIFICAR ROL DE USUARIO
-            usuarios.MapPatch("/{id:int}/rol", async (int id, [FromBody] ModificarRolUsuarioRequest req, ClaimsPrincipal usuario, IUsuariosService svc) =>
+            usuarios.MapPatch("/{id:int}/rol", async (int id, [FromBody] ModificarRolUsuarioRequest req, ClaimsPrincipal usuario, IUsuariosService svc, CancellationToken ct) =>
             {
                 var idSolicitante = int.Parse(usuario.FindFirstValue("sub")!);
 
                 var solicitud = req with { IdUsuario = id };
-                await svc.ModificarRolAsync(solicitud, idSolicitante);
+                await svc.ModificarRolAsync(solicitud, idSolicitante, ct);
 
                 return Results.NoContent();
             })
             .WithName("ModificarRolUsuario")
             .RequireAuthorization(PermisosSeguridad.UsuariosModificar);
 
+            usuarios.MapPatch("/{id:int}/nombre-usuario", async (
+                int id,
+                [FromBody] CambiarNombreUsuarioRequest req,
+                ClaimsPrincipal usuario,
+                IUsuariosService svc,
+                CancellationToken ct) =>
+            {
+                var idSolicitante = int.Parse(usuario.FindFirstValue("sub")!);
+                var solicitud = req with { IdUsuario = id };
+                await svc.CambiarNombreUsuarioAsync(solicitud, idSolicitante, ct);
 
-            // ENDPOINT REENVIAR ACTIVACIÓN
+                return Results.NoContent();
+            })
+            .WithName("CambiarNombreUsuario")
+            .RequireAuthorization(PermisosSeguridad.UsuariosModificar);
+
+            usuarios.MapPatch("/{id:int}/correo-login", async (
+                int id,
+                [FromBody] CambiarCorreoLoginRequest req,
+                ClaimsPrincipal usuario,
+                IUsuariosService svc,
+                CancellationToken ct) =>
+            {
+                var idSolicitante = int.Parse(usuario.FindFirstValue("sub")!);
+                var solicitud = req with { IdUsuario = id };
+                await svc.CambiarCorreoLoginAsync(solicitud, idSolicitante, ct);
+
+                return Results.NoContent();
+            })
+            .WithName("CambiarCorreoLogin")
+            .RequireAuthorization(PermisosSeguridad.UsuariosModificar);
+
             usuarios.MapPost("/{id:int}/reenviar-activacion", async (
                 int id, IUsuariosService svc, CancellationToken ct) =>
             {
@@ -116,7 +147,6 @@ namespace ClinicSyncServer.Features.Usuarios
             .WithName("ReenviarActivacionUsuario")
             .RequireAuthorization(PermisosSeguridad.UsuariosModificar);
 
-            // ENDPOINT DESACTIVAR USUARIO;
             usuarios.MapPost("/{id:int}/desactivar", async (
                 int id,
                 ClaimsPrincipal administrador,
@@ -145,7 +175,6 @@ namespace ClinicSyncServer.Features.Usuarios
             .WithName("ReactivarUsuario")
             .RequireAuthorization(PermisosSeguridad.UsuariosEstado);
 
-            // ENDPOINT RESTABLECER CONTRASEÑA
             usuarios.MapPost("/{id:int}/restablecer-password", async (
                 int id,
                 ClaimsPrincipal administrador,

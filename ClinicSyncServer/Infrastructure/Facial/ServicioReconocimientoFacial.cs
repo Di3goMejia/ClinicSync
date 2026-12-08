@@ -167,7 +167,6 @@ namespace ClinicSyncServer.Infrastructure.Facial
                 imagenes.Push(muestra);
             }
 
-            // Todas las muestras pertenecen al mismo usuario.
             int[] etiquetasUsuario = Enumerable
                 .Repeat(1, muestras.Count)
                 .ToArray();
@@ -304,11 +303,11 @@ namespace ClinicSyncServer.Infrastructure.Facial
             }
             catch (IOException)
             {
-                // La limpieza no debe ocultar el error original.
+                
             }
             catch (UnauthorizedAccessException)
             {
-                // La limpieza no debe ocultar el error original.
+                
             }
         }
 

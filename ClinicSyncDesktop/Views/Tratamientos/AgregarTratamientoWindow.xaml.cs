@@ -6,6 +6,8 @@ using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Net;
+using System.Net.Http;
 
 namespace ClinicSyncDesktop.Views
 {
@@ -94,7 +96,7 @@ namespace ClinicSyncDesktop.Views
             DialogResult = false;
         }
 
-        public bool ValidarFormulario(out decimal precio)
+        public bool ValidarFormulario(out decimal precio,out string nombreNormalizado)
         {
             var entrada = new EntradaTratamiento(
                 Nombre: TxtNombre.Text.Trim(),
@@ -104,13 +106,20 @@ namespace ClinicSyncDesktop.Views
 
             var resultado = _validador.Validar(entrada);
 
-            if (!HelperValidacion.AplicarResultado(resultado, _controles, MostrarError, OcultarError))
+            if (!HelperValidacion.AplicarResultado(
+                resultado,
+                _controles,
+                MostrarError,
+                OcultarError))
             {
                 precio = 0m;
+                nombreNormalizado = string.Empty;
                 return false;
             }
 
             precio = resultado.PrecioNormalizado;
+            nombreNormalizado = resultado.NombreNormalizado;
+
             return true;
         }
 
@@ -129,8 +138,10 @@ namespace ClinicSyncDesktop.Views
                 return;
             }
 
-            if (!ValidarFormulario(out decimal precio))
+            if (!ValidarFormulario(out decimal precio,out string nombreNormalizado))
+            {
                 return;
+            }
 
             _guardando = true;
             btnAgregar.IsEnabled = false;
@@ -138,7 +149,7 @@ namespace ClinicSyncDesktop.Views
             try
             {
                 await _tratamientosService.RegistrarAsync(
-                    TxtNombre.Text.Trim(),
+                    nombreNormalizado,
                     precio,
                     string.IsNullOrWhiteSpace(TxtDescripcion.Text)
                         ? null
@@ -146,6 +157,7 @@ namespace ClinicSyncDesktop.Views
 
                 DialogResult = true;
             }
+
             catch (Exception ex)
             {
                 ErrorAlRegistrar = false;
@@ -156,12 +168,26 @@ namespace ClinicSyncDesktop.Views
                 {
                     MostrarError("El tratamiento ya existe.");
                 }
+                else if (ex is HttpRequestException httpEx &&
+                         httpEx.StatusCode == HttpStatusCode.Forbidden)
+                {
+                    MostrarError(
+                        "No tienes permisos para registrar tratamientos.");
+                }
+                else if (ex is HttpRequestException httpEx2 &&
+                         httpEx2.StatusCode == HttpStatusCode.Unauthorized)
+                {
+                    MostrarError(
+                        "Tu sesión ha expirado. Inicia sesión nuevamente.");
+                }
                 else
                 {
                     MostrarError(
-                        "No se pudo registrar el tratamiento. Verifica la conexión e inténtalo nuevamente.");
+                        "No se pudo registrar el tratamiento. " +
+                        "Verifica la conexión e inténtalo nuevamente.");
                 }
             }
+
             finally
             {
                 _guardando = false;

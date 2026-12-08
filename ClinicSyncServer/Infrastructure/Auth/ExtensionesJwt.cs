@@ -15,7 +15,6 @@ namespace ClinicSyncServer.Infrastructure.Auth
         {
             var bytes = Encoding.UTF8.GetBytes(jwt.Key ?? string.Empty);
 
-            // HS256 (utilizado por JWT) requiere al menos 256 bits.
             if (bytes.Length < 32)
                 throw new InvalidOperationException(
                     "La clave JWT debe tener al menos 32 bytes. Revise que se haya registrado la clave.");

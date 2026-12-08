@@ -13,7 +13,6 @@
 
     <Window.Resources>
 
-        <!-- DEGRADADO TURQUESA -->
         <LinearGradientBrush x:Key="Turquesa"
                              StartPoint="0,0"
                              EndPoint="1,0">
@@ -21,14 +20,12 @@
             <GradientStop Color="#138DAA" Offset="1"/>
         </LinearGradientBrush>
 
-        <!-- ETIQUETAS -->
         <Style x:Key="Etiqueta" TargetType="TextBlock">
             <Setter Property="Foreground" Value="#17475A"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="FontSize" Value="13"/>
         </Style>
 
-        <!-- CAMPOS REDONDEADOS -->
         <Style x:Key="Campo" TargetType="TextBox">
             <Setter Property="Background" Value="#D9DDD8"/>
             <Setter Property="Foreground" Value="#17475A"/>
@@ -55,7 +52,6 @@
             </Setter>
         </Style>
 
-        <!-- BOTONES REDONDEADOS -->
         <Style x:Key="BotonRedondo" TargetType="Button">
             <Setter Property="Background" Value="#92D4DE"/>
             <Setter Property="Foreground" Value="#17475A"/>
@@ -92,7 +88,6 @@
             </Setter>
         </Style>
 
-        <!-- COMBOBOX IGUAL AL DE AGREGAR PACIENTE -->
         <Style x:Key="ComboRedondo" TargetType="ComboBox">
             <Setter Property="Height" Value="25"/>
             <Setter Property="Background" Value="#D9DDD8"/>
@@ -113,7 +108,6 @@
                                 VerticalAlignment="Center"
                                 IsHitTestVisible="False"/>
 
-                            <!-- FLECHA PERSONALIZADA -->
                             <Image x:Name="IconoFlecha"
                                    Source="/Resources/ImagenesPacientes/flecha-hacia-abajo-combobox.png"
                                    Width="15"
@@ -171,8 +165,7 @@
                 </Setter.Value>
             </Setter>
         </Style>
-
-        <!-- BOTÓN CALENDARIO -->
+        
         <Style x:Key="BotonCalendario" TargetType="Button">
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="BorderThickness" Value="0"/>
@@ -191,7 +184,6 @@
             </Setter>
         </Style>
 
-        <!-- INTERRUPTOR DE ESTADO -->
         <Style x:Key="Interruptor" TargetType="CheckBox">
             <Setter Property="Width" Value="39"/>
             <Setter Property="Height" Value="21"/>
@@ -239,7 +231,6 @@
 
     </Window.Resources>
 
-    <!-- VENTANA PRINCIPAL REDONDEADA -->
     <Border Margin="9"
             Background="White"
             CornerRadius="15"
@@ -258,7 +249,6 @@
                 <RowDefinition Height="35"/>
             </Grid.RowDefinitions>
 
-            <!-- ENCABEZADO -->
             <Border Grid.Row="0"
                     Background="{StaticResource Turquesa}"
                     CornerRadius="15,15,0,0">
@@ -284,7 +274,6 @@
                 </Grid>
             </Border>
 
-            <!-- FORMULARIO -->
             <Grid Grid.Row="1"
                   Margin="22,17,22,7">
 
@@ -296,7 +285,6 @@
                     <RowDefinition Height="*"/>
                 </Grid.RowDefinitions>
 
-                <!-- IDENTIDAD -->
                 <StackPanel Grid.Row="0">
 
                     <StackPanel Orientation="Horizontal">
@@ -315,7 +303,6 @@
                              Margin="0,5,0,0"/>
                 </StackPanel>
 
-                <!-- NOMBRE COMPLETO -->
                 <StackPanel Grid.Row="1">
 
                     <StackPanel Orientation="Horizontal">
@@ -345,7 +332,6 @@
                     </Grid>
                 </StackPanel>
 
-                <!-- FECHA DE NACIMIENTO Y SEXO -->
                 <Grid Grid.Row="2">
 
                     <Grid.ColumnDefinitions>
@@ -354,7 +340,6 @@
                         <ColumnDefinition Width="*"/>
                     </Grid.ColumnDefinitions>
 
-                    <!-- FECHA -->
                     <StackPanel Grid.Column="0">
 
                         <StackPanel Orientation="Horizontal">
@@ -380,7 +365,6 @@
                                     <ColumnDefinition Width="20"/>
                                 </Grid.ColumnDefinitions>
 
-                                <!-- FECHA EDITABLE -->
                                 <Grid Grid.Column="0">
 
                                     <TextBox
@@ -396,7 +380,6 @@
                                         LostFocus="Fecha_LostFocus"
                                         ToolTip="YYYY/MM/DD"/>
 
-                                    <!-- PLACEHOLDER -->
                                     <TextBlock
                                         Text="YYYY/MM/DD"
                                         Foreground="#AEB0B1"
@@ -422,7 +405,6 @@
                                     </TextBlock>
                                 </Grid>
 
-                                <!-- ICONO CALENDARIO -->
                                 <Button Grid.Column="1"
                                         Style="{StaticResource BotonCalendario}"
                                         Click="Calendario_Click">
@@ -435,7 +417,6 @@
                         </Grid>
                     </StackPanel>
 
-                    <!-- SEXO -->
                     <StackPanel Grid.Column="2">
 
                         <StackPanel Orientation="Horizontal">
@@ -466,7 +447,6 @@
                     </StackPanel>
                 </Grid>
 
-                <!-- TELÉFONO Y ESTADO -->
                 <Grid Grid.Row="3">
 
                     <Grid.ColumnDefinitions>
@@ -475,7 +455,6 @@
                         <ColumnDefinition Width="*"/>
                     </Grid.ColumnDefinitions>
 
-                    <!-- TELÉFONO -->
                     <StackPanel Grid.Column="0">
 
                         <StackPanel Orientation="Horizontal">
@@ -490,11 +469,10 @@
                                  Width="165"
                                  HorizontalAlignment="Left"
                                  Margin="0,5,0,0"
-                                 MaxLength="9"
+                                  MaxLength="9"
                                  Style="{StaticResource Campo}"/>
                     </StackPanel>
 
-                    <!-- ESTADO -->
                     <StackPanel Grid.Column="2"
                                 HorizontalAlignment="Center">
 
@@ -517,7 +495,6 @@
                                       Unchecked="Estado_Changed"/>
                         </StackPanel>
 
-                        <!-- AVISO PARA PACIENTES INACTIVOS -->
                         <TextBlock x:Name="txtAvisoInactivo"
                                    Text="El paciente está desactivado. Actívalo para poder modificar sus datos."
                                    Foreground="#FF3652"
@@ -530,7 +507,6 @@
                     </StackPanel>
                 </Grid>
 
-                <!-- MENSAJES DE VALIDACIÓN -->
                 <Grid Grid.Row="4"
                       Margin="0,5,0,0"
                       VerticalAlignment="Top">
@@ -556,7 +532,6 @@
                 </Grid>
             </Grid>
 
-            <!-- PIE CON DEGRADADO -->
             <Border Grid.Row="2"
                     Background="{StaticResource Turquesa}"
                     CornerRadius="0,0,15,15">

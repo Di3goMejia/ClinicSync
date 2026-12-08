@@ -15,7 +15,6 @@ namespace ClinicSyncServer.Features.Pacientes.Data
             this.factory = factory;
         }
 
-        // LISTAR PACIENTES
         public async Task<IEnumerable<PacienteListado>> ListarAsync(
             CancellationToken ct = default)
         {
@@ -30,7 +29,6 @@ namespace ClinicSyncServer.Features.Pacientes.Data
             return await db.QueryAsync<PacienteListado>(comando);
         }
 
-        // REGISTRAR PACIENTE
         public async Task InsertarAsync(
             RegistrarPacienteRequest paciente,
             CancellationToken ct = default)
@@ -55,7 +53,6 @@ namespace ClinicSyncServer.Features.Pacientes.Data
             await db.ExecuteAsync(comando);
         }
 
-        // MODIFICAR DATOS DEL PACIENTE
         public async Task ModificarAsync(
             int idPaciente,
             ModificarPacienteRequest paciente,
@@ -86,7 +83,6 @@ namespace ClinicSyncServer.Features.Pacientes.Data
             await db.ExecuteAsync(comando);
         }
 
-        // CAMBIAR ESTADO DEL PACIENTE
         public async Task CambiarEstadoAsync(
             int idPaciente,
             bool activo,
@@ -116,7 +112,6 @@ namespace ClinicSyncServer.Features.Pacientes.Data
             await db.ExecuteAsync(comando);
         }
 
-        // PARÁMETROS COMPARTIDOS PARA REGISTRAR Y EDITAR
         private static DynamicParameters CrearParametrosPaciente(
             string identidad,
             string nombres,

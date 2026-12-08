@@ -120,7 +120,6 @@
                 <RowDefinition Height="35"/>
             </Grid.RowDefinitions>
 
-            <!-- ENCABEZADO -->
             <Border Grid.Row="0"
                     Background="{StaticResource Turquesa}"
                     CornerRadius="15,15,0,0"
@@ -148,13 +147,11 @@
                 </Grid>
             </Border>
 
-            <!-- FORMULARIO -->
             <ScrollViewer Grid.Row="1"
                           VerticalScrollBarVisibility="Auto"
                           HorizontalScrollBarVisibility="Disabled">
                 <StackPanel Margin="22,17,22,10">
 
-                    <!-- NOMBRE -->
                     <StackPanel Margin="0,0,0,12">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="Nombre del tratamiento:"
@@ -171,7 +168,6 @@
                                  TextChanged="TxtNombre_TextChanged"/>
                     </StackPanel>
 
-                    <!-- PRECIO -->
                     <StackPanel Margin="0,0,0,12">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="Precio base:"
@@ -190,7 +186,6 @@
                                  TextChanged="TxtPrecio_TextChanged"/>
                     </StackPanel>
 
-                    <!-- DESCRIPCIÓN -->
                     <StackPanel>
                         <TextBlock Text="Descripción (opcional):"
                                    Style="{StaticResource Etiqueta}"/>
@@ -202,7 +197,6 @@
                                  TextChanged="TxtDescripcion_TextChanged"/>
                     </StackPanel>
 
-                    <!-- MENSAJE DE VALIDACIÓN -->
                     <StackPanel Orientation="Horizontal"
                                 Margin="0,8,0,0"
                                 Visibility="{Binding Visibility, ElementName=TxtErrorGeneral}">
@@ -221,7 +215,6 @@
                 </StackPanel>
             </ScrollViewer>
 
-            <!-- BOTÓN AGREGAR -->
             <Border Grid.Row="2"
                     Background="{StaticResource Turquesa}"
                     CornerRadius="0,0,15,15">

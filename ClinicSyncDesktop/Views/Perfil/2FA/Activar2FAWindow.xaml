@@ -15,7 +15,6 @@
 
     <Window.Resources>
 
-        <!-- DEGRADADO TURQUESA -->
         <LinearGradientBrush x:Key="Turquesa"
                              StartPoint="0,0"
                              EndPoint="1,0">
@@ -28,7 +27,6 @@
 
     </Window.Resources>
 
-    <!-- CONTENEDOR PRINCIPAL REDONDEADO -->
     <Border Margin="9"
             CornerRadius="15"
             Background="White"
@@ -48,7 +46,6 @@
                 <RowDefinition Height="76"/>
             </Grid.RowDefinitions>
 
-            <!-- ENCABEZADO CON DEGRADADO -->
             <Border Grid.Row="0"
                     Background="{StaticResource Turquesa}"
                     CornerRadius="15,15,0,0">
@@ -64,7 +61,6 @@
                         TextWrapping="Wrap"
                         Margin="0,0,35,0"/>
 
-                    <!-- BOTÓN CERRAR -->
                     <Button Width="27"
                             Height="27"
                             HorizontalAlignment="Right"
@@ -96,7 +92,6 @@
                 </Grid>
             </Border>
 
-            <!-- CONTENIDO PRINCIPAL -->
             <StackPanel Grid.Row="1"
                         Margin="32,24,32,16">
 
@@ -114,7 +109,6 @@
                     TextWrapping="Wrap"
                     Margin="0,10,0,22"/>
 
-                <!-- TARJETA DE RECONOCIMIENTO FACIAL -->
                 <Border Background="#E3E8E8"
                         BorderBrush="#E3E8E8"
                         BorderThickness="1"
@@ -128,7 +122,6 @@
                             <ColumnDefinition Width="*"/>
                         </Grid.ColumnDefinitions>
 
-                        <!-- ICONO FACIAL -->
                         <Viewbox Grid.Column="0"
                                  Width="36"
                                  Height="36"
@@ -163,7 +156,6 @@
                             </Canvas>
                         </Viewbox>
 
-                        <!-- TEXTO -->
                         <StackPanel Grid.Column="1"
                                     VerticalAlignment="Center"
                                     Margin="12,0,0,0">
@@ -187,7 +179,6 @@
                     </Grid>
                 </Border>
 
-                <!-- TEXTO INFORMATIVO -->
                 <TextBlock
                     Text="En el siguiente paso podrás configurar la cámara y registrar tu rostro."
                     FontSize="12"
@@ -197,7 +188,6 @@
 
             </StackPanel>
 
-            <!-- BARRA INFERIOR CON DEGRADADO -->
             <Border Grid.Row="2"
                     Background="{StaticResource Turquesa}"
                     CornerRadius="0,0,15,15"
@@ -207,7 +197,6 @@
                             HorizontalAlignment="Right"
                             VerticalAlignment="Center">
 
-                    <!-- CANCELAR -->
                     <Button Content="Cancelar"
                             Width="100"
                             Height="38"
@@ -232,7 +221,6 @@
 
                     </Button>
 
-                    <!-- CONTINUAR -->
                     <Button Content="Continuar"
                             Width="120"
                             Height="38"
