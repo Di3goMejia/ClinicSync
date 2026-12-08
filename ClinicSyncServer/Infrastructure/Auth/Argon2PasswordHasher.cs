@@ -1,6 +1,5 @@
 ﻿using ClinicSyncServer.Common.Abstracciones;
 using Konscious.Security.Cryptography;
-using System.Diagnostics;
 using System.Security.Cryptography;
 using System.Text;
 
@@ -15,7 +14,6 @@ namespace ClinicSyncServer.Infrastructure.Auth
             HashFicticio = Hash(Guid.NewGuid().ToString());
         }
 
-        // https://www.rfc-editor.org/info/rfc9106/#section-4-5
         private const int MemoriaKb = 65_536; 
         private const int Iteraciones = 3; 
         private const int Paralelismo = 4; 

@@ -1,7 +1,5 @@
 using ClinicSyncDesktop.Models;
 using ClinicSyncDesktop.Services;
-using ClinicSyncDesktop.Views;
-using ClinicSyncDesktop.Views.Seguridad;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Diagnostics;
@@ -102,14 +100,18 @@ public partial class RolesView : UserControl
     {
         if (_rolesService is null || sender is not Button { Tag: Rol rol })
             return;
+
         var ventana = new EditarRolWindow(rol) { Owner = Window.GetWindow(this) };
         if (ventana.ShowDialog() != true)
             return;
+
         try
         {
             await _rolesService.ModificarAsync(rol.IdRol, ventana.Nombre, ventana.Descripcion, ventana.Permisos);
+
             if (rol.Activo != ventana.Activo)
                 await _rolesService.CambiarEstadoAsync(rol.IdRol, ventana.Activo);
+
             await CargarRolesAsync();
             MostrarAviso("Rol actualizado correctamente.", exitoso: true);
         }
@@ -124,10 +126,12 @@ public partial class RolesView : UserControl
     {
         if (_rolesService is null || sender is not Button { Tag: Rol rol })
             return;
+
         try
         {
             await _rolesService.CambiarEstadoAsync(rol.IdRol, !rol.Activo);
             await CargarRolesAsync();
+        
             MostrarAviso(rol.Activo ? "Rol desactivado." : "Rol activado.", exitoso: true);
         }
         catch (Exception ex)
@@ -149,8 +153,10 @@ public partial class RolesView : UserControl
         try
         {
             await _rolesService.ModificarAsync(rol.IdRol, ventana.Nombre, ventana.Descripcion, ventana.Permisos);
+            
             if (rol.Activo != ventana.Activo)
                 await _rolesService.CambiarEstadoAsync(rol.IdRol, ventana.Activo);
+            
             await CargarRolesAsync();
             MostrarAviso("Rol actualizado correctamente.", exitoso: true);
         }

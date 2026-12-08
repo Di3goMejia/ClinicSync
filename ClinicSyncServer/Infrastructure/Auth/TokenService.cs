@@ -43,8 +43,8 @@ namespace ClinicSyncServer.Infrastructure.Auth
             );
 
             System.Diagnostics.Debug.WriteLine(
-    "ROL DEL USUARIO: " + perfil.Rol
-);
+                "ROL DEL USUARIO: " + perfil.Rol
+            );
 
             System.Diagnostics.Debug.WriteLine(
                 "PERMISOS DEL USUARIO: " +

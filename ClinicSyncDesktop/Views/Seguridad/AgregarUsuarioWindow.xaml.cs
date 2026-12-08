@@ -1,9 +1,7 @@
 ﻿using ClinicSyncDesktop.Models;
 using ClinicSyncDesktop.Services;
 using ClinicSyncDesktop.Validations;
-using ClinicSyncDesktop.Views;
 using Microsoft.Win32;
-using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -193,7 +191,7 @@ public partial class AgregarUsuarioWindow : Window
             calendario.SelectedDate = fechaEscrita;
         }
 
-        Border contenedor = new Border
+        Border contenedor = new()
         {
             Background = Brushes.White,
             BorderBrush = new SolidColorBrush(
@@ -231,7 +229,7 @@ public partial class AgregarUsuarioWindow : Window
         popupCalendario.IsOpen = true;
     }
 
-    private bool FechaEnRango(DateTime fecha)
+    private static bool FechaEnRango(DateTime fecha)
     {
         return fecha.Date <= DateTime.Today.AddYears(-18) &&
                fecha.Year >= 1900;
@@ -289,7 +287,7 @@ public partial class AgregarUsuarioWindow : Window
 
         if (numeros.Length >= 4)
         {
-            fechaFormateada = numeros.Substring(0, 4) + "/";
+            fechaFormateada = string.Concat(numeros.AsSpan(0, 4), "/");
 
             if (numeros.Length > 4)
             {
@@ -371,8 +369,6 @@ public partial class AgregarUsuarioWindow : Window
         EstablecerFecha(fecha);
     }
 
-
-
     private void SeleccionarImagen_Click(object sender, RoutedEventArgs e)
     {
         var dialogo = new OpenFileDialog
@@ -394,11 +390,13 @@ public partial class AgregarUsuarioWindow : Window
         LimpiarError();
         TxtImagen.Text = dialogo.FileName;
         _rutaImagen = dialogo.FileName;
+
         var imagen = new BitmapImage();
         imagen.BeginInit();
         imagen.CacheOption = BitmapCacheOption.OnLoad;
         imagen.UriSource = new Uri(dialogo.FileName);
         imagen.EndInit();
+        
         ((Image)FindName("ImgPerfil")).Source = imagen;
         BtnQuitarImagen.Visibility = Visibility.Visible;
     }

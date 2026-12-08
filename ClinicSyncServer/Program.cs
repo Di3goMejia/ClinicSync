@@ -1,5 +1,4 @@
-﻿using System.Security.Cryptography;
-using ClinicSyncServer.Common;
+﻿using ClinicSyncServer.Common;
 using ClinicSyncServer.Common.Seguridad;
 using ClinicSyncServer.Features.Auth;
 using ClinicSyncServer.Features.Permisos;
