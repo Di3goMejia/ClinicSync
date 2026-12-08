@@ -17,22 +17,15 @@ namespace ClinicSync.Views
 {
     public partial class MenuLateral : Window
     {
-        // BOTÓN ACTUALMENTE SELECCIONADO
         private Button? botonSeleccionado;
 
-        // SERVICIOS
         private readonly TratamientosApiService tratamientosService = new();
         private readonly NotificacionesApiService notificacionesService = new();
 
-        // NOTIFICACIONES
         private readonly DispatcherTimer relojNotificaciones =
             new() { Interval = TimeSpan.FromMinutes(1) };
 
         private bool cargandoNotificaciones;
-
-        // ==========================================
-        // CONSTRUCTOR
-        // ==========================================
 
         public MenuLateral(string modulo = "Pacientes")
         {
@@ -43,9 +36,6 @@ namespace ClinicSync.Views
             AbrirModulo(modulo);
         }
 
-        // ==========================================
-        // OBTENER USUARIO Y ROL
-        // ==========================================
 
         private async void Ventana_Loaded(
             object sender,
@@ -54,9 +44,6 @@ namespace ClinicSync.Views
             await ActualizarDatosUsuarioAsync();
         }
 
-        // ==========================================
-        // ACTUALIZAR DATOS DEL USUARIO
-        // ==========================================
 
         private async Task ActualizarDatosUsuarioAsync()
         {
@@ -81,9 +68,6 @@ namespace ClinicSync.Views
             }
         }
 
-        // ==========================================
-        // BOTONES DEL MENÚ
-        // ==========================================
 
         private void Modulo_Click(
             object sender,
@@ -98,9 +82,6 @@ namespace ClinicSync.Views
             }
         }
 
-        // ==========================================
-        // ABRIR MÓDULOS
-        // ==========================================
 
         public void AbrirModulo(string modulo)
         {
@@ -182,7 +163,6 @@ namespace ClinicSync.Views
                     break;
             }
 
-            // IDENTIFICAR BOTÓN DEL MENÚ
             Button? boton = modulo switch
             {
                 "Pacientes" => btnPacientes,
@@ -205,9 +185,6 @@ namespace ClinicSync.Views
             ResaltarBoton(boton);
         }
 
-        // ==========================================
-        // RESALTAR OPCIÓN ACTIVA
-        // ==========================================
 
         private void ResaltarBoton(Button? boton)
         {
@@ -236,9 +213,6 @@ namespace ClinicSync.Views
             }
         }
 
-        // ==========================================
-        // VISTA TEMPORAL
-        // ==========================================
 
         private static UserControl CrearVistaTemporal(
             string modulo)
@@ -272,9 +246,6 @@ namespace ClinicSync.Views
             };
         }
 
-        // ==========================================
-        // ABRIR EXPEDIENTE
-        // ==========================================
 
         public void AbrirExpediente(int idPaciente)
         {
@@ -284,18 +255,11 @@ namespace ClinicSync.Views
             ResaltarBoton(btnPacientes);
         }
 
-        // ==========================================
-        // VOLVER A PACIENTES
-        // ==========================================
-
         public void VolverAPacientes()
         {
             AbrirModulo("Pacientes");
         }
 
-        // ==========================================
-        // CAMPANA DE NOTIFICACIONES
-        // ==========================================
 
         private async void Campana_Click(
             object sender,
@@ -312,9 +276,6 @@ namespace ClinicSync.Views
             }
         }
 
-        // ==========================================
-        // BOTÓN DE USUARIO
-        // ==========================================
 
         private void Usuario_Click(
             object sender,
@@ -326,9 +287,6 @@ namespace ClinicSync.Views
                 !PopupPerfil.IsOpen;
         }
 
-        // ==========================================
-        // MARCAR NOTIFICACIONES COMO LEÍDAS
-        // ==========================================
 
         private async void MarcarLeidas_Click(
             object sender,
@@ -347,9 +305,6 @@ namespace ClinicSync.Views
             }
         }
 
-        // ==========================================
-        // VER TODAS LAS NOTIFICACIONES
-        // ==========================================
 
         private void VerTodas_Click(
             object sender,
@@ -360,9 +315,6 @@ namespace ClinicSync.Views
             AbrirModulo("Notificaciones");
         }
 
-        // ==========================================
-        // ICONO DE CONFIGURACIÓN
-        // ==========================================
 
         private void Configuracion_Click(
             object sender,
@@ -373,9 +325,6 @@ namespace ClinicSync.Views
             AbrirModulo("Perfil");
         }
 
-        // ==========================================
-        // CERRAR SESIÓN
-        // ==========================================
 
         private async void CerrarSesion_Click(
             object sender,
@@ -408,9 +357,6 @@ namespace ClinicSync.Views
             Close();
         }
 
-        // ==========================================
-        // PREPARAR NOTIFICACIONES
-        // ==========================================
 
         private void PrepararNotificaciones()
         {
@@ -428,9 +374,6 @@ namespace ClinicSync.Views
                 relojNotificaciones.Stop();
         }
 
-        // ==========================================
-        // CARGAR NOTIFICACIONES
-        // ==========================================
 
         private async Task CargarNotificacionesAsync()
         {
@@ -444,14 +387,12 @@ namespace ClinicSync.Views
                 var todas =
                     await notificacionesService.ListarAsync();
 
-                // NOTIFICACIONES VISIBLES
                 var visibles = todas
                     .Where(n => n.Vigente && !n.Archivada && !n.Leida)
                     .OrderByDescending(n => n.FechaCreacion)
                     .Take(8)
                     .ToList();
 
-                // INDICADOR DE PENDIENTES
                 PuntoPendientes.Visibility =
                     todas.Any(n =>
                         !n.Leida &&
@@ -460,12 +401,10 @@ namespace ClinicSync.Views
                         ? Visibility.Visible
                         : Visibility.Collapsed;
 
-                // LIMPIAR LISTAS
                 ListaAhora.Children.Clear();
 
                 ListaAnteriores.Children.Clear();
 
-                // DISTRIBUIR NOTIFICACIONES
                 foreach (var n in visibles)
                 {
                     var destino =
@@ -477,7 +416,6 @@ namespace ClinicSync.Views
                         NotificacionesVisuales.CrearTarjeta(
                             n,
 
-                            // MARCAR COMO LEÍDA
                             async () =>
                             {
                                 await notificacionesService
@@ -490,19 +428,16 @@ namespace ClinicSync.Views
                             null));
                 }
 
-                // MOSTRAR SECCIÓN AHORA
                 TituloAhora.Visibility =
                     ListaAhora.Children.Count > 0
                         ? Visibility.Visible
                         : Visibility.Collapsed;
 
-                // MOSTRAR SECCIÓN ANTERIORES
                 TituloAnteriores.Visibility =
                     ListaAnteriores.Children.Count > 0
                         ? Visibility.Visible
                         : Visibility.Collapsed;
 
-                // MENSAJE SIN NOTIFICACIONES
                 MensajeSinNotificaciones.Visibility =
                     visibles.Count == 0
                         ? Visibility.Visible
@@ -520,50 +455,34 @@ namespace ClinicSync.Views
             }
         }
 
-        // ==========================================
-        // MOSTRAR PERFIL EN MODO CONSULTA
-        // ==========================================
 
         private void MostrarPerfil()
         {
-            // CREAR VISTA DE SOLO LECTURA
             PerfilView vista = new PerfilView();
 
-            // CONECTAR LÁPIZ CON EDICIÓN
             vista.EditarSolicitado += AbrirEditarPerfil;
 
-            // MOSTRAR PERFIL
             ContenidoPrincipal.Content = vista;
         }
-
-        // ==========================================
-        // ABRIR PERFIL EN MODO EDICIÓN
-        // ==========================================
 
         private void AbrirEditarPerfil(
             PerfilActual perfil)
         {
-            // CREAR USERCONTROL DE EDICIÓN
             EditarPerfilView vista =
                 new EditarPerfilView(perfil);
 
-            // CANCELAR: VOLVER SIN GUARDAR
             vista.Cancelado += () =>
             {
                 MostrarPerfil();
             };
 
-            // GUARDAR: VOLVER Y RECARGAR
             vista.Guardado += async () =>
             {
-                // REGRESAR A VISTA DE CONSULTA
                 MostrarPerfil();
 
-                // ACTUALIZAR DATOS DEL MENÚ
                 await ActualizarDatosUsuarioAsync();
             };
 
-            // MOSTRAR EDICIÓN
             ContenidoPrincipal.Content = vista;
         }
     }

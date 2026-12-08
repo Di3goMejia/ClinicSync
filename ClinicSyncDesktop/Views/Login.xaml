@@ -10,7 +10,6 @@
 
     <Window.Resources>
 
-        <!-- FONDO TURQUESA -->
         <LinearGradientBrush x:Key="FondoLogin"
                              StartPoint="0,0"
                              EndPoint="0,1">
@@ -18,7 +17,6 @@
             <GradientStop Color="#138DAA" Offset="1"/>
         </LinearGradientBrush>
 
-        <!-- ESTILO DE CAMPOS -->
         <Style x:Key="CampoTexto" TargetType="TextBox">
             <Setter Property="FontSize" Value="16"/>
             <Setter Property="Padding" Value="12,8"/>
@@ -27,7 +25,6 @@
             <Setter Property="VerticalContentAlignment" Value="Center"/>
         </Style>
 
-        <!-- BOTÓN ACCEDER -->
         <Style x:Key="BotonAcceder" TargetType="Button">
             <Setter Property="Width" Value="220"/>
             <Setter Property="Height" Value="47"/>
@@ -60,7 +57,6 @@
                     HorizontalAlignment="Center"
                     VerticalAlignment="Center">
 
-            <!-- LOGO -->
             <Image Source="pack://application:,,,/ClinicSyncDesktop;component/Resources/Imagenes MenuPrincipal/ClinicSync-LOGO.png"
                    Width="130"
                    Height="130"
@@ -75,7 +71,6 @@
                        HorizontalAlignment="Center"
                        Margin="0,15,0,18"/>
 
-            <!-- PANEL DE LOGIN -->
             <Border Width="490"
                     Height="500"
                     Background="#73B9C8"
@@ -91,7 +86,6 @@
                                HorizontalAlignment="Center"
                                Margin="0,0,0,30"/>
 
-                    <!-- USUARIO -->
                     <StackPanel Margin="0,0,0,28">
 
                         <TextBlock FontSize="17"
@@ -114,7 +108,6 @@
 
                     </StackPanel>
 
-                    <!-- CONTRASEÑA -->
                     <StackPanel Margin="0,0,0,8">
 
                         <TextBlock FontSize="17"

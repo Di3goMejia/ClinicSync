@@ -11,7 +11,6 @@
 
     <Window.Resources>
 
-        <!-- DEGRADADO DEL MENÚ -->
         <LinearGradientBrush x:Key="FondoMenu"
                              StartPoint="0,0"
                              EndPoint="0,1">
@@ -19,7 +18,6 @@
             <GradientStop Color="#138DAA" Offset="1"/>
         </LinearGradientBrush>
 
-        <!-- BOTONES CENTRADOS COMO EN EL PROTOTIPO -->
         <Style x:Key="BotonMenu" TargetType="Button">
             <Setter Property="Height" Value="35"/>
             <Setter Property="Margin" Value="9,10"/>
@@ -61,7 +59,6 @@
             </Setter>
         </Style>
 
-        <!-- BOTONES SUPERIORES -->
         <Style x:Key="BotonIcono" TargetType="Button">
             <Setter Property="Width" Value="45"/>
             <Setter Property="Height" Value="45"/>
@@ -80,8 +77,7 @@
                 </Setter.Value>
             </Setter>
         </Style>
-
-        <!-- BOTONES DE LOS PANELES -->
+        
         <Style x:Key="BotonRedondo" TargetType="Button">
             <Setter Property="Background" Value="#8BD4E0"/>
             <Setter Property="Foreground" Value="#17475A"/>
@@ -107,12 +103,10 @@
 
     <Grid>
         <Grid.ColumnDefinitions>
-            <!-- ANCHO DEL PROTOTIPO -->
             <ColumnDefinition Width="165"/>
             <ColumnDefinition Width="*"/>
         </Grid.ColumnDefinitions>
 
-        <!-- MENÚ LATERAL -->
         <Grid Grid.Column="0"
               Background="{StaticResource FondoMenu}">
 
@@ -121,7 +115,6 @@
                 <RowDefinition/>
             </Grid.RowDefinitions>
 
-            <!-- LOGO ORIGINAL -->
             <StackPanel HorizontalAlignment="Center"
                         VerticalAlignment="Top"
                         Width="80" 
@@ -142,7 +135,6 @@
                            Margin="0,8,0,0"/>
             </StackPanel>
 
-            <!-- OPCIONES -->
             <ScrollViewer Grid.Row="1"
                           VerticalScrollBarVisibility="Auto"
                           HorizontalScrollBarVisibility="Disabled"
@@ -202,7 +194,6 @@
             </ScrollViewer>
         </Grid>
 
-        <!-- ÁREA DERECHA -->
         <Grid Grid.Column="1"
               Background="#F4F6F3">
 
@@ -211,7 +202,6 @@
                 <RowDefinition Height="*"/>
             </Grid.RowDefinitions>
 
-            <!-- BARRA SUPERIOR -->
             <Grid Grid.Row="0"
                   Background="#D9DDD8"
                   Margin="0,0,0,25">
@@ -221,15 +211,12 @@
                             VerticalAlignment="Center"
                             Margin="0,0,30,0">
 
-                    <!-- ICONO ORIGINAL DE NOTIFICACIONES -->
-
                     <Button x:Name="btnCampana"
                             Style="{StaticResource BotonIcono}"
                             Click="Campana_Click">
 
                         <Grid Width="36" Height="36">
 
-                            <!-- FONDO E IMAGEN ORIGINAL DE LA CAMPANA -->
                             <Border Width="36"
                                     Height="36"
                                     CornerRadius="18"
@@ -240,7 +227,6 @@
                                        Height="23"/>
                             </Border>
 
-                            <!-- PUNTO DE NOTIFICACIONES PENDIENTES -->
                             <Ellipse x:Name="PuntoPendientes"
                                      Width="9"
                                      Height="9"
@@ -255,8 +241,6 @@
                         </Grid>
                     </Button>
 
-
-                    <!-- ICONO ORIGINAL DE USUARIO -->
                     <Button x:Name="btnUsuario"
                             Style="{StaticResource BotonIcono}"
                             Click="Usuario_Click"
@@ -276,7 +260,6 @@
                 </StackPanel>
             </Grid>
 
-            <!-- MÓDULO ACTUAL -->
             <ContentControl x:Name="ContenidoPrincipal"
                             Grid.Row="1"
                             HorizontalContentAlignment="Stretch"
@@ -284,7 +267,6 @@
 
         </Grid>
 
-        <!-- PANEL DE NOTIFICACIONES -->
         <Popup x:Name="PopupNotificaciones"
                PlacementTarget="{Binding ElementName=btnCampana}"
                Placement="Bottom"
@@ -338,7 +320,6 @@
                             Click="MarcarLeidas_Click"/>
 
 
-                    <!-- CONTENIDO DE LAS NOTIFICACIONES -->
                     <ScrollViewer Grid.Row="2"
                           Background="White"
                           VerticalScrollBarVisibility="Auto"
@@ -346,7 +327,6 @@
 
                         <StackPanel Margin="8,6,8,8">
 
-                            <!-- NOTIFICACIONES DE HOY -->
                             <TextBlock x:Name="TituloAhora"
                                Text="Ahora"
                                FontSize="13"
@@ -357,7 +337,6 @@
 
                             <StackPanel x:Name="ListaAhora"/>
 
-                            <!-- NOTIFICACIONES ANTERIORES -->
                             <TextBlock x:Name="TituloAnteriores"
                                Text="Más temprano"
                                FontSize="13"
@@ -368,7 +347,6 @@
 
                             <StackPanel x:Name="ListaAnteriores"/>
 
-                            <!-- MENSAJE CUANDO NO HAY NOTIFICACIONES -->
                             <TextBlock x:Name="MensajeSinNotificaciones"
                                Text="No hay notificaciones."
                                FontSize="12"
@@ -398,7 +376,6 @@
             </Border>
         </Popup>
 
-        <!-- PANEL DE PERFIL -->
         <Popup x:Name="PopupPerfil"
                PlacementTarget="{Binding ElementName=btnUsuario}"
                Placement="Bottom"
@@ -434,7 +411,6 @@
                                 <ColumnDefinition Width="32"/>
                             </Grid.ColumnDefinitions>
 
-                            <!-- ICONO ORIGINAL DE PERFIL -->
                             <Image Grid.Column="0"
                                    Source="/Resources/Imagenes MenuPrincipal/usuario-perfil.png"
                                    Width="32"
@@ -455,7 +431,6 @@
                                            Foreground="#17475A"/>
                             </StackPanel>
 
-                            <!-- ICONO ORIGINAL DE CONFIGURACIÓN -->
                             <Button Grid.Column="2"
                                     Background="Transparent"
                                     BorderThickness="0"

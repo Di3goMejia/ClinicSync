@@ -2,10 +2,6 @@
 
 namespace ClinicSyncServer.Common.Abstracciones
 {
-    /// <summary>
-    /// IPassowrdHasher define la interfaz de la clase encargada de generar y validar
-    /// las contraseñas.
-    /// </summary>
     public interface IPasswordHasher
     {
         string HashFicticio { get; }
