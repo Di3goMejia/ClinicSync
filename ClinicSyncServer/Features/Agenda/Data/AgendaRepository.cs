@@ -10,15 +10,13 @@ namespace ClinicSyncServer.Features.Agenda.Data
 {
     public class AgendaRepository(SqlConnectionFactory factory)
     {
-        // Convierte el error de SQL en una excepción propia.
-        // 50009 (horario ocupado) y 50010 (paciente ocupado) son conflictos: HTTP 409.
-        // Los demás errores de Agenda siguen el camino normal (HTTP 400).
+
         private static Exception Traducir(SqlException ex) =>
             ex.Number is 50009 or 50010
                 ? new ConflictoException(ex.Message)
                 : SqlErrorTranslator.Traducir(ex);
 
-        // Parámetros comunes de registrar y modificar una cita.
+        
         private static DynamicParameters ParametrosCita(CitaRequest req)
         {
             var p = new DynamicParameters();
@@ -35,7 +33,7 @@ namespace ClinicSyncServer.Features.Agenda.Data
             return p;
         }
 
-        // Convierte el usuario con sesión (sub del token) en su IdEmpleado.
+        
         public async Task<int?> ObtenerIdEmpleadoAsync(
             int idUsuario,
             CancellationToken ct = default)
@@ -185,7 +183,7 @@ namespace ClinicSyncServer.Features.Agenda.Data
 
                 var conflictos = (await db.QueryAsync<ConflictoAgendaResponse>(cmd)).ToList();
 
-                // 0 filas = el horario está libre.
+                
                 return new DisponibilidadResponse
                 {
                     Disponible = conflictos.Count == 0,
@@ -198,7 +196,7 @@ namespace ClinicSyncServer.Features.Agenda.Data
             }
         }
 
-        // MODIFICAR UNA CITA
+        
         public async Task ModificarAsync(
             int idEvento,
             CitaRequest req,
@@ -227,7 +225,7 @@ namespace ClinicSyncServer.Features.Agenda.Data
             }
         }
 
-        // CANCELAR UNA CITA
+        
         public async Task CancelarAsync(
             int idEvento,
             CancellationToken ct = default)

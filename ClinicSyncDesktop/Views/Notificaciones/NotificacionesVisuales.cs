@@ -58,7 +58,7 @@ public static class NotificacionesVisuales
         icono.HorizontalAlignment = HorizontalAlignment.Left;
         grid.Children.Add(icono);
 
-        // CONTENIDO
+        
         var info = new StackPanel();
 
         Grid.SetColumn(info, 1);
@@ -95,7 +95,7 @@ public static class NotificacionesVisuales
             Margin = new Thickness(0, 4, 0, 0)
         });
 
-        // ACCIONES
+        
         var botones = new StackPanel
         {
             Orientation = Orientation.Vertical

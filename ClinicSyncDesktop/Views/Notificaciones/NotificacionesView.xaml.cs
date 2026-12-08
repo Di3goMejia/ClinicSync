@@ -11,17 +11,17 @@ namespace ClinicSyncDesktop.Views.Notificaciones
 {
     public partial class NotificacionesView : UserControl
     {
-        // SERVICIO DE NOTIFICACIONES
+        
         private readonly NotificacionesApiService servicio = new();
 
-        // LISTA COMPLETA
+        
         private Notificacion[] todas =
             Array.Empty<Notificacion>();
 
         private bool listo;
         private bool cargando;
 
-        // CONSTRUCTOR
+        
         public NotificacionesView()
         {
             InitializeComponent();
@@ -29,7 +29,7 @@ namespace ClinicSyncDesktop.Views.Notificaciones
             Loaded += NotificacionesView_Loaded;
         }
 
-        // CARGAR AL ABRIR EL MÓDULO
+        
         private async void NotificacionesView_Loaded(
             object sender, RoutedEventArgs e)
         {
@@ -41,7 +41,7 @@ namespace ClinicSyncDesktop.Views.Notificaciones
             await RecargarAsync();
         }
 
-        // CONSULTAR API
+        
         private async Task RecargarAsync()
         {
             if (cargando)
@@ -72,7 +72,7 @@ namespace ClinicSyncDesktop.Views.Notificaciones
             }
         }
 
-        // MOSTRAR NOTIFICACIONES SEGÚN LOS FILTROS
+        
         private void Pintar()
         {
             if (!listo ||
@@ -121,10 +121,10 @@ namespace ClinicSyncDesktop.Views.Notificaciones
                 .ThenByDescending(n => n.FechaCreacion)
                 .ToList();
 
-            // LIMPIAR LISTADO
+            
             Lista.Children.Clear();
 
-            // MOSTRAR MENSAJE SI NO EXISTEN NOTIFICACIONES
+            
             if (consulta.Count == 0)
             {
                 Lista.Children.Add(new TextBlock
@@ -146,14 +146,14 @@ namespace ClinicSyncDesktop.Views.Notificaciones
                 return;
             }
 
-            // CREAR TARJETAS
+            
             foreach (var n in consulta)
             {
                 Lista.Children.Add(
                     NotificacionesVisuales.CrearTarjeta(
                         n,
 
-                        // MARCAR COMO LEÍDA
+                        
                         async () =>
                         {
                             await servicio.MarcarLeidaAsync(
@@ -162,7 +162,7 @@ namespace ClinicSyncDesktop.Views.Notificaciones
                             await RecargarAsync();
                         },
 
-                        // ARCHIVAR
+                        
                         async () =>
                         {
                             await servicio.ArchivarAsync(
@@ -175,7 +175,7 @@ namespace ClinicSyncDesktop.Views.Notificaciones
             }
         }
 
-        // BUSCAR
+        
         private void FiltroCambiado(
             object sender,
             TextChangedEventArgs e)
@@ -183,7 +183,7 @@ namespace ClinicSyncDesktop.Views.Notificaciones
             Pintar();
         }
 
-        // FILTRO POR FECHA
+        
         private void FiltroFechaCambiado(
             object sender,
             SelectionChangedEventArgs e)
@@ -191,7 +191,7 @@ namespace ClinicSyncDesktop.Views.Notificaciones
             Pintar();
         }
 
-        // FILTROS DE TIPO Y ESTADO
+        
         private void ComboCambiado(
             object sender,
             SelectionChangedEventArgs e)
@@ -199,7 +199,7 @@ namespace ClinicSyncDesktop.Views.Notificaciones
             Pintar();
         }
 
-        // MARCAR TODAS COMO LEÍDAS
+        
         private async void MarcarTodas_Click(
             object sender,
             RoutedEventArgs e)
@@ -216,7 +216,7 @@ namespace ClinicSyncDesktop.Views.Notificaciones
             }
         }
 
-        // ARCHIVAR NOTIFICACIONES LEÍDAS
+        
         private async void ArchivarLeidas_Click(
             object sender,
             RoutedEventArgs e)
@@ -238,14 +238,14 @@ namespace ClinicSyncDesktop.Views.Notificaciones
             }
         }
 
-        // MOSTRAR ERRORES EN PANTALLA
+        
         private void MostrarError(Exception ex)
         {
             ErrorListado.Text = ex.Message;
             ErrorListado.Visibility = Visibility.Visible;
         }
 
-        // LIMPIAR LOS FILTROS
+        
         private void Limpiar_Click(
             object sender,
             RoutedEventArgs e)

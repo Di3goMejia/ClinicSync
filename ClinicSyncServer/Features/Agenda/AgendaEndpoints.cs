@@ -13,7 +13,7 @@ namespace ClinicSyncServer.Features.Agenda
                 .MapGroup("/api/agenda")
                 .RequireAuthorization();
 
-            // CALENDARIO (vistas Día / Semana / Mes)
+            
             agenda.MapGet(
                 "/",
                 async (
@@ -28,7 +28,7 @@ namespace ClinicSyncServer.Features.Agenda
                 .RequireAuthorization(
                     PermisosSeguridad.AgendaLeer);
 
-            // PRÓXIMAS CITAS ("Ver más..." = cantidad mayor)
+            
             agenda.MapGet(
                 "/proximas",
                 async (
@@ -43,7 +43,7 @@ namespace ClinicSyncServer.Features.Agenda
                 .RequireAuthorization(
                     PermisosSeguridad.AgendaLeer);
 
-            // CONSULTAR DISPONIBILIDAD DE UN HORARIO
+            
             agenda.MapGet(
                 "/disponibilidad",
                 async (
@@ -69,7 +69,7 @@ namespace ClinicSyncServer.Features.Agenda
                 .RequireAuthorization(
                     PermisosSeguridad.AgendaLeer);
 
-            // OBTENER UN EVENTO POR ID (pantalla "Editar cita")
+            
             agenda.MapGet(
                 "/{id:int}",
                 async (
@@ -91,7 +91,7 @@ namespace ClinicSyncServer.Features.Agenda
                 .RequireAuthorization(
                     PermisosSeguridad.AgendaLeer);
 
-            // REGISTRAR CITA
+            
             agenda.MapPost(
                 "/citas",
                 async (
@@ -120,7 +120,7 @@ namespace ClinicSyncServer.Features.Agenda
                 .RequireAuthorization(
                     PermisosSeguridad.AgendaCrear);
 
-            // MODIFICAR CITA
+            
             agenda.MapPut(
                 "/citas/{id:int}",
                 async (
@@ -140,7 +140,7 @@ namespace ClinicSyncServer.Features.Agenda
                 .RequireAuthorization(
                     PermisosSeguridad.AgendaModificar);
 
-            // CANCELAR CITA
+            
             agenda.MapPost(
                 "/citas/{id:int}/cancelar",
                 async (
