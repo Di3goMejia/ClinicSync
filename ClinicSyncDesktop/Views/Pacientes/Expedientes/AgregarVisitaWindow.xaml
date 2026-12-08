@@ -19,7 +19,6 @@
             <GradientStop Color="#138DAA" Offset="1"/>
         </LinearGradientBrush>
 
-        <!-- BOTONES INFERIORES -->
         <Style x:Key="BotonPie" TargetType="Button">
             <Setter Property="Background" Value="#8BD4E0"/>
             <Setter Property="Foreground" Value="#17475A"/>
@@ -42,7 +41,6 @@
             </Setter>
         </Style>
 
-        <!-- TEXTBOX CON BORDES REDONDEADOS -->
         <Style x:Key="Campo" TargetType="TextBox">
             <Setter Property="Background" Value="#D9DDD8"/>
             <Setter Property="Foreground" Value="#17475A"/>
@@ -86,7 +84,6 @@
                 <RowDefinition Height="39"/>
             </Grid.RowDefinitions>
 
-            <!-- ENCABEZADO -->
             <Border Grid.Row="0"
                     Background="{StaticResource Turquesa}"
                     CornerRadius="15,15,0,0"
@@ -114,7 +111,6 @@
                 </Grid>
             </Border>
 
-            <!-- PASOS -->
             <Grid Grid.Row="1"
                   Margin="35,13,35,0">
                 <Grid.ColumnDefinitions>
@@ -154,11 +150,9 @@
                 </StackPanel>
             </Grid>
 
-            <!-- CONTENIDO -->
             <Grid Grid.Row="2"
                   Margin="36,8,30,18">
 
-                <!-- ANTECEDENTES -->
                 <Grid x:Name="PanelAntecedentes">
 
                     <Grid.RowDefinitions>
@@ -169,7 +163,6 @@
                         <RowDefinition Height="35"/>
                     </Grid.RowDefinitions>
 
-                    <!-- DOCTOR -->
                     <Grid Grid.Row="0">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="135"/>
@@ -203,7 +196,6 @@
                         </Border>
                     </Grid>
 
-                    <!-- FECHA -->
                     <Grid Grid.Row="1">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="135"/>
@@ -293,7 +285,6 @@
                         </Popup>
                     </Grid>
 
-                    <!-- MOTIVO -->
                     <TextBlock Grid.Row="2"
                                Style="{StaticResource TituloCampo}">
                         <Run Text="Motivo:"/>
@@ -320,7 +311,6 @@
                                Visibility="Collapsed"/>
                 </Grid>
 
-                <!-- TRATAMIENTOS -->
                 <Grid x:Name="PanelTratamientos" Visibility="Collapsed">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="38"/>
@@ -490,7 +480,6 @@
                     </Border>
                 </Grid>
 
-                <!-- NOTAS -->
                 <Grid x:Name="PanelNotas"
                       Visibility="Collapsed">
 
@@ -515,7 +504,6 @@
                              VerticalContentAlignment="Top"
                              VerticalScrollBarVisibility="Auto"/>
 
-                    <!-- ARCHIVOS -->
                     <Grid Grid.Row="2">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*"/>
@@ -526,7 +514,6 @@
                                    Text="Archivos:"
                                    Style="{StaticResource TituloCampo}"/>
 
-                        <!-- SUBIR REDONDEADO -->
                         <Button Grid.Column="1"
                                 Width="100"
                                 Height="25"
@@ -569,7 +556,6 @@
                 </Grid>
             </Grid>
 
-            <!-- PIE -->
             <Border Grid.Row="3"
                     Background="{StaticResource Turquesa}"
                     CornerRadius="0,0,15,15">

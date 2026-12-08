@@ -13,7 +13,6 @@
 
     <Window.Resources>
 
-        <!-- DEGRADADO TURQUESA -->
         <LinearGradientBrush x:Key="Turquesa"
                              StartPoint="0,0"
                              EndPoint="1,0">
@@ -21,14 +20,12 @@
             <GradientStop Color="#138DAA" Offset="1"/>
         </LinearGradientBrush>
 
-        <!-- ETIQUETAS -->
         <Style x:Key="Etiqueta" TargetType="TextBlock">
             <Setter Property="Foreground" Value="#17475A"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="FontSize" Value="13"/>
         </Style>
 
-        <!-- CAMPOS REDONDEADOS -->
         <Style x:Key="Campo" TargetType="TextBox">
             <Setter Property="Background" Value="#D9DDD8"/>
             <Setter Property="Foreground" Value="#17475A"/>
@@ -55,7 +52,6 @@
             </Setter>
         </Style>
 
-        <!-- BOTÓN AGREGAR REDONDEADO -->
         <Style x:Key="BotonRedondo" TargetType="Button">
             <Setter Property="Background" Value="#92D4DE"/>
             <Setter Property="Foreground" Value="#17475A"/>
@@ -88,7 +84,6 @@
             </Setter>
         </Style>
 
-        <!-- COMBOBOX REDONDEADO -->
         <Style x:Key="ComboRedondo" TargetType="ComboBox">
             <Setter Property="Height" Value="25"/>
             <Setter Property="Background" Value="#D9DDD8"/>
@@ -109,7 +104,6 @@
                                 VerticalAlignment="Center"
                                 IsHitTestVisible="False"/>
 
-                            <!-- FLECHA QUE GIRA -->
                             <Image x:Name="IconoFlecha"
                                    Source="/Resources/ImagenesPacientes/flecha-hacia-abajo-combobox.png"
                                    Width="15"
@@ -168,7 +162,6 @@
             </Setter>
         </Style>
 
-        <!-- BOTÓN CALENDARIO -->
         <Style x:Key="BotonCalendario" TargetType="Button">
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="BorderThickness" Value="0"/>
@@ -189,7 +182,6 @@
 
     </Window.Resources>
 
-    <!-- VENTANA REDONDEADA -->
     <Border Margin="9"
             CornerRadius="15"
             Background="White"
@@ -208,7 +200,6 @@
                 <RowDefinition Height="35"/>
             </Grid.RowDefinitions>
 
-            <!-- ENCABEZADO -->
             <Border Grid.Row="0"
                     Background="{StaticResource Turquesa}"
                     CornerRadius="15,15,0,0">
@@ -235,7 +226,6 @@
                 </Grid>
             </Border>
 
-            <!-- FORMULARIO -->
             <Grid Grid.Row="1"
                   Margin="22,17,22,10">
 
@@ -247,7 +237,6 @@
                     <RowDefinition Height="*"/>
                 </Grid.RowDefinitions>
 
-                <!-- IDENTIDAD -->
                 <StackPanel Grid.Row="0"
                             HorizontalAlignment="Left">
 
@@ -267,7 +256,6 @@
                              ToolTip="XXXX-XXXX-XXXXX"/>
                 </StackPanel>
 
-                <!-- NOMBRES Y APELLIDOS -->
                 <StackPanel Grid.Row="1">
 
                     <StackPanel Orientation="Horizontal">
@@ -299,7 +287,6 @@
                     </Grid>
                 </StackPanel>
 
-                <!-- FECHA DE NACIMIENTO Y SEXO -->
                 <Grid Grid.Row="2">
 
                     <Grid.ColumnDefinitions>
@@ -308,7 +295,6 @@
                         <ColumnDefinition Width="*"/>
                     </Grid.ColumnDefinitions>
 
-                    <!-- FECHA -->
                     <StackPanel Grid.Column="0">
 
                         <StackPanel Orientation="Horizontal">
@@ -333,7 +319,6 @@
                                     <ColumnDefinition Width="20"/>
                                 </Grid.ColumnDefinitions>
 
-                                <!-- FECHA EDITABLE -->
                                 <Grid Grid.Column="0">
 
                                     <TextBox
@@ -358,7 +343,6 @@
                                         IsHitTestVisible="False"/>
                                 </Grid>
 
-                                <!-- ICONO CALENDARIO -->
                                 <Button Grid.Column="1"
                                         Style="{StaticResource BotonCalendario}"
                                         Click="Calendario_Click">
@@ -369,7 +353,6 @@
                                 </Button>
                             </Grid>
 
-                            <!-- DATEPICKER INTERNO -->
                             <DatePicker x:Name="dpNacimiento"
                                         Opacity="0"
                                         IsHitTestVisible="False"
@@ -378,7 +361,6 @@
                         </Grid>
                     </StackPanel>
 
-                    <!-- SEXO -->
                     <StackPanel Grid.Column="2">
 
                         <StackPanel Orientation="Horizontal">
@@ -409,7 +391,6 @@
                     </StackPanel>
                 </Grid>
 
-                <!-- TELÉFONO -->
                 <StackPanel Grid.Row="3"
                             HorizontalAlignment="Left">
 
@@ -429,7 +410,6 @@
                               ToolTip="Teléfono local o E.164; se permiten espacios, guiones y paréntesis"/>
                 </StackPanel>
 
-                <!-- MENSAJE DE VALIDACIÓN -->
                 <Grid Grid.Row="4"
                       Margin="0,5,0,0"
                       VerticalAlignment="Top">
@@ -439,7 +419,6 @@
                         <ColumnDefinition Width="*"/>
                     </Grid.ColumnDefinitions>
 
-                    <!-- ICONO PERSONALIZADO -->
                     <Image x:Name="iconoError"
                            Grid.Column="0"
                            Source="/Resources/ImagenesAvisos/validacion-alerta.png"
@@ -459,7 +438,6 @@
 
             </Grid>
 
-            <!-- BOTÓN AGREGAR -->
             <Border Grid.Row="2"
                     Background="{StaticResource Turquesa}"
                     CornerRadius="0,0,15,15">

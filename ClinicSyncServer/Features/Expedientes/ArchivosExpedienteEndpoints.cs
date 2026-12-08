@@ -23,7 +23,6 @@ namespace ClinicSyncServer.Features.Expedientes
             var grupo = app.MapGroup("/api/")
                 .RequireAuthorization();
 
-            // LISTAR ARCHIVOS GENERALES DEL EXPEDIENTE
             grupo.MapGet(
                 "/expedientes/{idExpediente:int}/archivos",
                 async (
@@ -51,7 +50,6 @@ namespace ClinicSyncServer.Features.Expedientes
                 })
                 .RequireAuthorization(PermisosSeguridad.ArchivosLeer);
 
-            // SUBIR ARCHIVO GENERAL AL EXPEDIENTE
             grupo.MapPost(
                 "/expedientes/{idExpediente:int}/archivos",
                 async (
@@ -85,7 +83,6 @@ namespace ClinicSyncServer.Features.Expedientes
                 .RequireAuthorization(PermisosSeguridad.ArchivosSubir)
                 .DisableAntiforgery();
 
-            // LISTAR ARCHIVOS ACTIVOS DE UNA VISITA
             grupo.MapGet(
                 "/visitas/{idVisita:int}/archivos",
                 async (
@@ -111,7 +108,6 @@ namespace ClinicSyncServer.Features.Expedientes
                 }
             ).RequireAuthorization(PermisosSeguridad.ArchivosLeer);
 
-            // SUBIR ARCHIVO A UNA VISITA
             grupo.MapPost(
                 "/visitas/{idVisita:int}/archivos",
                 async (
@@ -121,7 +117,6 @@ namespace ClinicSyncServer.Features.Expedientes
                     ClaimsPrincipal usuario,
                     IArchivosExpedienteService archivos) =>
                 {
-                    // OBTENER USUARIO AUTENTICADO
                     if (!int.TryParse(
                         usuario.FindFirstValue("sub"),
                         out int idUsuario))
@@ -138,7 +133,6 @@ namespace ClinicSyncServer.Features.Expedientes
                 .RequireAuthorization(PermisosSeguridad.ArchivosSubir)
                 .DisableAntiforgery();
 
-            // DESCARGAR ARCHIVO
             grupo.MapGet("/archivos/{idArchivo:guid}/contenido",
                 async (Guid idArchivo, HttpContext ctx, ClaimsPrincipal user, IArchivosExpedienteService svc, CancellationToken ct) =>
                 {
@@ -158,7 +152,6 @@ namespace ClinicSyncServer.Features.Expedientes
                 })
                 .RequireAuthorization(PermisosSeguridad.ArchivosLeer);
 
-            // DESACTIVAR ARCHIVO
             grupo.MapPut(
                 "/archivos/{idArchivo:guid}/estado",
                 async (

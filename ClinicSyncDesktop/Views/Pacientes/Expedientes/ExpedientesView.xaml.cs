@@ -30,7 +30,6 @@ namespace ClinicSyncDesktop.Views
             Loaded += ExpedientesView_Loaded;
         }
 
-        // MODELO DEL EXPEDIENTE
         public class ExpedienteApi
         {
             public int IdExpediente { get; set; }
@@ -45,7 +44,6 @@ namespace ClinicSyncDesktop.Views
             public DateTime FechaSubida { get; set; }
         }
 
-        // MODELO DE LAS VISITAS
         public class VisitaApi
         {
             public int IdVisita { get; set; }
@@ -56,7 +54,6 @@ namespace ClinicSyncDesktop.Views
             public string? Notas { get; set; }
         }
 
-        // MOSTRAR AVISOS DE ÉXITO Y ERROR
         private void MostrarAviso(
             string mensaje,
             bool exitoso)
@@ -70,7 +67,6 @@ namespace ClinicSyncDesktop.Views
             PanelAvisos.Children.Add(aviso);
         }
 
-        // CARGAR EXPEDIENTE AL ABRIR LA VISTA
         private async void ExpedientesView_Loaded(
             object sender,
             RoutedEventArgs e)
@@ -95,7 +91,6 @@ namespace ClinicSyncDesktop.Views
             }
         }
 
-        // CONSULTAR DATOS DEL PACIENTE Y EXPEDIENTE
         private async Task CargarExpedienteAsync()
         {
             if (cargandoExpediente)
@@ -107,13 +102,11 @@ namespace ClinicSyncDesktop.Views
 
             try
             {
-                // CONSULTAR PACIENTES
                 PacienteApi[] pacientes =
                     await ClienteApi
                         .ObtenerAutenticadoAsync<PacienteApi[]>(
                             "api/pacientes");
 
-                // BUSCAR PACIENTE
                 PacienteApi? paciente =
                     pacientes.FirstOrDefault(p =>
                         p.IdPaciente == idPaciente);
@@ -129,20 +122,16 @@ namespace ClinicSyncDesktop.Views
                     return;
                 }
 
-                // VERIFICAR ESTADO DEL PACIENTE
                 pacienteActivo = paciente.Activo;
 
-                // OCULTAR AGREGAR VISITA SI ESTÁ INACTIVO
                 btnAgregarVisita.Visibility = pacienteActivo
                     ? Visibility.Visible
                     : Visibility.Collapsed;
 
-                // MOSTRAR AVISO ROJO SI ESTÁ INACTIVO
                 AvisoPacienteInactivo.Visibility = pacienteActivo
                     ? Visibility.Collapsed
                     : Visibility.Visible;
 
-                // MOSTRAR DATOS DEL PACIENTE
                 txtNombre.Text =
                     paciente.Nombres + " " +
                     paciente.Apellidos;
@@ -151,7 +140,6 @@ namespace ClinicSyncDesktop.Views
 
                 txtTelefono.Text = paciente.Telefono;
 
-                // CALCULAR EDAD
                 DateTime hoy = DateTime.Today;
 
                 int edad =
@@ -166,7 +154,6 @@ namespace ClinicSyncDesktop.Views
 
                 txtEdad.Text = edad.ToString();
 
-                // CONSULTAR EXPEDIENTE
                 ExpedienteApi expediente =
                     await ClienteApi
                         .ObtenerAutenticadoAsync<ExpedienteApi>(
@@ -184,19 +171,16 @@ namespace ClinicSyncDesktop.Views
 
                 await CargarArchivosExpedienteAsync();
 
-                // CONSULTAR VISITAS
                 VisitaApi[] visitas =
                     await ClienteApi
                         .ObtenerAutenticadoAsync<VisitaApi[]>(
                             $"api/pacientes/{idPaciente}/expediente/visitas");
 
-                // ORDENAR VISITAS
                 dgVisitas.ItemsSource =
                     visitas
                         .OrderByDescending(v => v.Fecha)
                         .ToList();
 
-                // MOSTRAR TOTAL
                 if (visitas.Length == 0)
                 {
                     txtEstado.Text =
@@ -261,8 +245,6 @@ namespace ClinicSyncDesktop.Views
                 btnGuardarNotas.IsEnabled = true;
             }
         }
-
-        // VOLVER AL MÓDULO PACIENTES
         private void Volver_Click(
             object sender,
             RoutedEventArgs e)
@@ -274,7 +256,6 @@ namespace ClinicSyncDesktop.Views
             }
         }
 
-        // AGREGAR NUEVA VISITA
         private async void AgregarVisita_Click(
             object sender,
             RoutedEventArgs e)
@@ -305,7 +286,6 @@ namespace ClinicSyncDesktop.Views
             }
         }
 
-        // EDITAR VISITA EXISTENTE
         private async void VisualizarVisita_Click(object sender, RoutedEventArgs e)
         {
             if (sender is not Button boton || boton.DataContext is not VisitaApi visita)
@@ -336,7 +316,6 @@ namespace ClinicSyncDesktop.Views
             }
         }
 
-        // SUBIR ARCHIVO
         private async void SubirArchivo_Click(
             object sender,
             RoutedEventArgs e)
