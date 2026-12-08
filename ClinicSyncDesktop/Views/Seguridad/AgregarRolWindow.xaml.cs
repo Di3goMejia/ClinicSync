@@ -1,7 +1,6 @@
 using ClinicSyncDesktop.Models;
 using ClinicSyncDesktop.Services;
 using ClinicSyncDesktop.Validations;
-using ClinicSyncDesktop.Views;
 using System.Collections.ObjectModel;
 using System.Globalization;
 using System.Windows;

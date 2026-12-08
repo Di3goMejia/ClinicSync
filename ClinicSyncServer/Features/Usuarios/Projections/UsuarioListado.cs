@@ -1,9 +1,5 @@
 ﻿namespace ClinicSyncServer.Features.Usuarios.Projections
 {
-    /// <summary>
-    /// UsuarioListado es una proyección que contiene los datos del usuario y del empleado
-    /// como aparecen en el DataGrid del cliente.
-    /// </summary>
     public class UsuarioListado
     {
         public int IdUsuario { get; set; }

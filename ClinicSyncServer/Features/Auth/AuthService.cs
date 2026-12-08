@@ -243,7 +243,7 @@ namespace ClinicSyncServer.Features.Auth
 
             var contacto =
                 await credenciales.ObtenerContactoAsync(
-                    identificador);
+                    identificador, ct);
 
             if (contacto is null)
                 return;
@@ -261,13 +261,14 @@ namespace ClinicSyncServer.Features.Auth
                 DateTime.UtcNow.AddMinutes(
                     MinutosRestablecimiento);
 
-            await tokens.AnularPendientesAsync(contacto.IdUsuario, "NUEVA_CLAVE");
+            await tokens.AnularPendientesAsync(contacto.IdUsuario, "NUEVA_CLAVE", ct);
 
             await tokens.InsertarAsync(
                 contacto.IdUsuario,
                 codigoHash,
                 "NUEVA_CLAVE",
-                fechaExpiracion);
+                fechaExpiracion,
+                ct);
 
             await correo.EnviarRestablecimientoAsync(
                 contacto.Correo,
@@ -332,8 +333,8 @@ namespace ClinicSyncServer.Features.Auth
         }
 
         private byte[] ObtenerHashCodigo(
-        int idUsuario,
-        string codigo)
+            int idUsuario,
+            string codigo)
         {
             string secreto = config["Recuperacion:ClaveSecreta"]
                 ?? throw new InvalidOperationException(

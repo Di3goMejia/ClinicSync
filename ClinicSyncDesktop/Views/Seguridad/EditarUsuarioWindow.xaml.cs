@@ -1,4 +1,3 @@
-
 using ClinicSyncDesktop.Services;
 using ClinicSyncDesktop.Validations;
 using System.Windows;
@@ -9,7 +8,6 @@ using ClinicSyncDesktop.Models;
 using Microsoft.Win32;
 using System.IO;
 using System.Windows.Media.Imaging;
-using System.Diagnostics;
 using System.Globalization;
 using System.Text.RegularExpressions;
 using System.Windows.Controls.Primitives;
@@ -224,9 +222,6 @@ public partial class EditarUsuarioWindow : Window
         return false;
     }
 
-    // =====================================
-    // ABRIR CALENDARIO
-    // =====================================
     private void Calendario_Click(object sender, RoutedEventArgs e)
     {
         if (sender is not Button boton)
@@ -255,7 +250,7 @@ public partial class EditarUsuarioWindow : Window
             calendario.SelectedDate = fechaEscrita;
         }
 
-        Border contenedor = new Border
+        Border contenedor = new()
         {
             Background = Brushes.White,
             BorderBrush = new SolidColorBrush(
@@ -293,18 +288,12 @@ public partial class EditarUsuarioWindow : Window
         popupCalendario.IsOpen = true;
     }
 
-    // =====================================
-    // VALIDAR RANGO DE FECHA
-    // =====================================
     private bool FechaEnRango(DateTime fecha)
     {
         return fecha.Date <= DateTime.Today.AddYears(-18) &&
                fecha.Year >= 1900;
     }
 
-    // =====================================
-    // OBTENER FECHA ESCRITA
-    // =====================================
     private bool TryObtenerFecha(out DateTime fecha)
     {
         return DateTime.TryParseExact(
@@ -315,9 +304,6 @@ public partial class EditarUsuarioWindow : Window
             out fecha);
     }
 
-    // =====================================
-    // ESTABLECER FECHA
-    // =====================================
     private void EstablecerFecha(DateTime fecha)
     {
         actualizandoFecha = true;
@@ -340,9 +326,6 @@ public partial class EditarUsuarioWindow : Window
         LimpiarError();
     }
 
-    // =====================================
-    // FORMATO AUTOMÁTICO DE FECHA
-    // =====================================
     private void TxtFechaNacimiento_TextChanged(
         object sender,
         TextChangedEventArgs e)
@@ -367,7 +350,7 @@ public partial class EditarUsuarioWindow : Window
         if (numeros.Length >= 4)
         {
             fechaFormateada =
-                numeros.Substring(0, 4) + "/";
+                string.Concat(numeros.AsSpan(0, 4), "/");
 
             if (numeros.Length > 4)
             {
@@ -402,9 +385,6 @@ public partial class EditarUsuarioWindow : Window
         actualizandoFecha = false;
     }
 
-    // =====================================
-    // VALIDAR FECHA AL SALIR
-    // =====================================
     private void TxtFechaNacimiento_LostFocus(
         object sender,
         RoutedEventArgs e)
@@ -444,9 +424,6 @@ public partial class EditarUsuarioWindow : Window
         EstablecerFecha(fecha);
     }
 
-    // =====================================
-    // FECHA SELECCIONADA
-    // =====================================
     private void dpNacimiento_SelectedDateChanged(
         object sender,
         SelectionChangedEventArgs e)
@@ -598,7 +575,7 @@ public partial class EditarUsuarioWindow : Window
         if (errorImagen is not null)
         {
             TxtError.Foreground = new SolidColorBrush(
-                System.Windows.Media.Color.FromRgb(0xB3, 0x26, 0x1E));
+                Color.FromRgb(0xB3, 0x26, 0x1E));
 
             TxtError.Text = errorImagen;
             TxtError.Visibility = Visibility.Visible;
@@ -630,7 +607,7 @@ public partial class EditarUsuarioWindow : Window
         catch (Exception ex)
         {
             TxtError.Foreground = new SolidColorBrush(
-                System.Windows.Media.Color.FromRgb(0xB3, 0x26, 0x1E));
+                Color.FromRgb(0xB3, 0x26, 0x1E));
 
             TxtError.Text = ex.Message;
             TxtError.Visibility = Visibility.Visible;
@@ -661,7 +638,7 @@ public partial class EditarUsuarioWindow : Window
         catch (Exception ex)
         {
             TxtError.Foreground = new SolidColorBrush(
-                System.Windows.Media.Color.FromRgb(0xB3, 0x26, 0x1E));
+                Color.FromRgb(0xB3, 0x26, 0x1E));
 
             TxtError.Text = ex.Message;
             TxtError.Visibility = Visibility.Visible;
@@ -720,7 +697,7 @@ public partial class EditarUsuarioWindow : Window
         catch (Exception ex)
         {
             TxtError.Foreground = new SolidColorBrush(
-                System.Windows.Media.Color.FromRgb(0xB3, 0x26, 0x1E));
+                Color.FromRgb(0xB3, 0x26, 0x1E));
 
             TxtError.Text = ex.Message;
             TxtError.Visibility = Visibility.Visible;
@@ -749,7 +726,7 @@ public partial class EditarUsuarioWindow : Window
         catch (Exception ex)
         {
             TxtError.Foreground = new SolidColorBrush(
-                System.Windows.Media.Color.FromRgb(0xB3, 0x26, 0x1E));
+                Color.FromRgb(0xB3, 0x26, 0x1E));
 
             TxtError.Text = ex.Message;
             TxtError.Visibility = Visibility.Visible;
@@ -812,7 +789,7 @@ public partial class EditarUsuarioWindow : Window
         TxtError.Text = mensaje;
 
         TxtError.Foreground = new SolidColorBrush(
-            System.Windows.Media.Color.FromRgb(0x14, 0x8D, 0xAA));
+            Color.FromRgb(0x14, 0x8D, 0xAA));
 
         TxtError.Visibility = Visibility.Visible;
     }

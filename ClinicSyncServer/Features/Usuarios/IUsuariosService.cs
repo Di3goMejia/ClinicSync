@@ -11,13 +11,11 @@ namespace ClinicSyncServer.Features.Usuarios
     public interface IUsuariosService
     {
         Task<CrearUsuarioResponse> CrearAsync(CrearUsuarioRequest req, CancellationToken ct = default);
-
         Task<UsuarioDetalleResponse?> ObtenerAsync(
             int idSolicitado,
             int idSolicitante,
             bool puedeVerTodos,
             CancellationToken ct = default);
-
         Task<IEnumerable<UsuarioListado>> ListarAsync(CancellationToken ct = default);
         Task ModificarAsync(ModificarUsuarioRequest req, int idSolicitante, bool puedeEditarTodos, CancellationToken ct = default);
         Task ModificarRolAsync(ModificarRolUsuarioRequest req, int idSolicitante, CancellationToken ct = default);

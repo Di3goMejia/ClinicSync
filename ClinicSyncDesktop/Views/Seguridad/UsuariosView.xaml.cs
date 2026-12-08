@@ -1,11 +1,9 @@
 ﻿using ClinicSyncDesktop.Models;
 using ClinicSyncDesktop.Services;
 using ClinicSyncDesktop.Views.Seguridad;
-using System;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Diagnostics;
-using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
@@ -65,7 +63,6 @@ namespace ClinicSyncDesktop.Views
             Loaded += UsuariosView_Loaded;
         }
 
-        // Mostrar notificaciones con el mismo diseño que Pacientes.
         private void MostrarAviso(string mensaje, bool exitoso)
         {
             PanelAvisos.Visibility = Visibility.Visible;
@@ -101,7 +98,6 @@ namespace ClinicSyncDesktop.Views
                 }
                 catch
                 {
-                    // Si no se pueden obtener roles adicionales, se usa el NombreRol provisto por el servidor
                 }
 
                 var usuarios = listado.Select(u =>

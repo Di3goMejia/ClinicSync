@@ -41,14 +41,11 @@ namespace ClinicSyncServer.Features.Usuarios
                 NombreUsuario = nombreUsuario
             };
 
-            // Generar el token de activación de 6 dígitos.
             var (token, tokenHash) = await GenerarTokenActivacionAsync(ct);
             var expira = DateTime.UtcNow.Add(VigenciaActivacion);
 
-            // Crear el usuario.
             var resp = await repo.CrearConEmpleadoAsync(solicitud, tokenHash, expira, ct);
 
-            // Enviar el correo.
             await correo.EnviarActivacionAsync(solicitud.CorreoLogin, solicitud.Nombres, token, ct);
             return resp;
         }
@@ -57,15 +54,11 @@ namespace ClinicSyncServer.Features.Usuarios
             int idUsuario,
             CancellationToken ct = default)
         {
-            // Desvincular la fotografía del usuario.
-            // NO eliminar el archivo físico.
             await repo.EliminarImagenPerfilAsync(idUsuario, ct);
         }
 
         public async Task<UsuarioDetalleResponse?> ObtenerAsync(int idSolicitado, int idSolicitante, bool puedeVerTodos, CancellationToken ct = default)
         {
-            // Una persona sin el permiso de leer usuarios solo puede consultar la información de su
-            // propio usuario.
             if (!puedeVerTodos && idSolicitado != idSolicitante)
                 return null;
 
@@ -85,7 +78,6 @@ namespace ClinicSyncServer.Features.Usuarios
 
         public async Task ModificarAsync(ModificarUsuarioRequest req, int idSolicitante, bool puedeEditarTodos, CancellationToken ct = default)
         {
-            // Una persona sin el permiso de editar usuarios solo puede editar la información de su propio usuario.
             if (!puedeEditarTodos && req.IdUsuario != idSolicitante)
                 throw new KeyNotFoundException("El usuario no existe.");
 
@@ -149,7 +141,7 @@ namespace ClinicSyncServer.Features.Usuarios
         {
             await VerificarUsuarioAsync(idUsuario, req.ContrasenaActual, ct);
 
-            var usuario = await repo.ObtenerPorIdAsync(idUsuario)
+            var usuario = await repo.ObtenerPorIdAsync(idUsuario, ct)
                 ?? throw new KeyNotFoundException("El usuario no existe.");
 
             var nuevoCorreo = req.NuevoCorreo.Trim();
@@ -185,7 +177,7 @@ namespace ClinicSyncServer.Features.Usuarios
             ValidarDimensionesImagen(contenido, extension);
 
             var clave = $"usuarios/{idUsuario}/perfil/{Guid.NewGuid():N}{extension}";
-            var claveAnterior = await repo.ObtenerImagenPerfilAsync(idUsuario);
+            var claveAnterior = await repo.ObtenerImagenPerfilAsync(idUsuario, ct);
 
             await using var subida = new MemoryStream(contenido);
             await almacen.SubirAsync(clave, subida, tipoMime, ct);

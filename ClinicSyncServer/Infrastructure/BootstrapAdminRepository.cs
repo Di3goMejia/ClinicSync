@@ -71,7 +71,7 @@ internal sealed class BootstrapAdminRepository(SqlConnectionFactory factory)
             {
                 await db.ExecuteAsync(new CommandDefinition(
                     "api.usp_Roles_CambiarEstado",
-                    new { IdRol = rol.IdRol, Activo = true },
+                    new { rol.IdRol, Activo = true },
                     transaction: transaccion,
                     commandType: CommandType.StoredProcedure,
                     cancellationToken: ct));
@@ -125,7 +125,7 @@ internal sealed class BootstrapAdminRepository(SqlConnectionFactory factory)
                     solicitud.FechaNacimiento,
                     solicitud.Genero,
                     solicitud.Telefono,
-                    IdRol = rol.IdRol,
+                    rol.IdRol,
                     solicitud.NombreUsuario,
                     solicitud.CorreoLogin,
                     solicitud.CorreoContacto,

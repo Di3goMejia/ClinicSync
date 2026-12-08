@@ -126,7 +126,6 @@
                 <RowDefinition Height="50"/>
             </Grid.RowDefinitions>
     
-            <!-- ENCABEZADO -->
             <Border Grid.Row="0" Background="{StaticResource Turquesa}" CornerRadius="11,11,0,0" MouseLeftButtonDown="Encabezado_MouseLeftButtonDown">
                 <Grid>
                     <TextBlock Text="Editar rol" 
@@ -161,7 +160,6 @@
                 </Grid>
             </Border>
             
-            <!-- BOTONES PARA PANELES -->
             <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
                 <Button x:Name="BtnInfo" 
                         Content="Información del rol" 
@@ -174,7 +172,6 @@
                         Click="Permisos_Click" />
             </StackPanel>
             
-            <!-- PANELES -->
             <Grid Grid.Row="2" Margin="30,10">
                 <StackPanel x:Name="PanelInfo">
                     <TextBlock Foreground="#17475A" FontWeight="SemiBold">

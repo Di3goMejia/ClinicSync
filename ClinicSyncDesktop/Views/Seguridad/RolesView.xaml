@@ -14,7 +14,6 @@
             <GradientStop Color="#138DAA" Offset="1"/>
         </LinearGradientBrush>
 
-        <!-- BOTÓN AGREGAR -->
         <Style x:Key="BotonAgregar" TargetType="Button">
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="Foreground" Value="White"/>
@@ -35,7 +34,6 @@
             </Setter>
         </Style>
 
-        <!-- BUSCADOR -->
         <Style x:Key="CampoBuscar" TargetType="TextBox">
             <Setter Property="Background" Value="#F5F7F4"/>
             <Setter Property="Foreground" Value="#17475A"/>
@@ -58,7 +56,6 @@
             </Setter>
         </Style>
 
-        <!-- COMBOBOX DE ESTADO CON EL ESTILO DE INGRESOS -->
         <Style x:Key="ComboFiltroRedondo" TargetType="ComboBox">
             <Setter Property="Width" Value="110"/>
             <Setter Property="Height" Value="25"/>
@@ -122,7 +119,6 @@
             </Setter>
         </Style>
 
-        <!-- BOTÓN DE OPCIONES -->
         <Style x:Key="BotonEngranaje" TargetType="Button">
             <Setter Property="Width" Value="30"/>
             <Setter Property="Height" Value="30"/>
@@ -143,7 +139,6 @@
             </Setter>
         </Style>
 
-        <!-- ENCABEZADOS -->
         <Style TargetType="DataGridColumnHeader">
             <Setter Property="Background" Value="#D9DDD8"/>
             <Setter Property="Foreground" Value="#17475A"/>
@@ -155,14 +150,12 @@
             <Setter Property="BorderThickness" Value="0"/>
         </Style>
 
-        <!-- FILAS -->
         <Style TargetType="DataGridRow">
             <Setter Property="Height" Value="42"/>
             <Setter Property="BorderThickness" Value="0"/>
             <Setter Property="VerticalContentAlignment" Value="Center"/>
         </Style>
 
-        <!-- CELDAS -->
         <Style TargetType="DataGridCell">
             <Setter Property="BorderThickness" Value="0"/>
             <Setter Property="Background" Value="Transparent"/>
@@ -185,7 +178,6 @@
             <Setter Property="FontSize" Value="15"/>
         </Style>
 
-        <!-- INDICADOR DE ROL ACTIVO -->
         <Style x:Key="Interruptor" TargetType="ToggleButton">
             <Setter Property="Width" Value="34"/>
             <Setter Property="Height" Value="17"/>
@@ -236,7 +228,6 @@
                     <RowDefinition Height="*"/>
                 </Grid.RowDefinitions>
 
-                <!-- BARRA SUPERIOR -->
                 <Border Grid.Row="0"
                         Background="{StaticResource DegradadoTurquesa}"
                         CornerRadius="12,12,0,0">
@@ -304,7 +295,6 @@
                     </Grid>
                 </Border>
 
-                <!-- TABLA DE ROLES -->
                 <DataGrid x:Name="dgRoles"
                           Grid.Row="1"
                           Background="Transparent"
