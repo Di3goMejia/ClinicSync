@@ -9,13 +9,34 @@ using System.Windows.Media.Imaging;
 
 namespace ClinicSyncDesktop.Views
 {
+    /// <summary>
+    /// 
+    /// </summary>
+    /// <seealso cref="System.Windows.Window" />
+    /// <seealso cref="System.Windows.Markup.IComponentConnector" />
     public partial class AgregarMaterialWindow : Window
     {
+        /// <summary>
+        /// The inventario service
+        /// </summary>
         private readonly InventarioApiService inventarioService;
+        /// <summary>
+        /// The ruta imagen
+        /// </summary>
         private string? rutaImagen;
+        /// <summary>
+        /// The validador
+        /// </summary>
         private readonly ValidadorMaterial validador = new();
+        /// <summary>
+        /// The controles
+        /// </summary>
         private readonly Dictionary<string, Control> controles;
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="AgregarMaterialWindow"/> class.
+        /// </summary>
+        /// <param name="servicio">The servicio.</param>
         public AgregarMaterialWindow(InventarioApiService servicio)
         {
             InitializeComponent();
@@ -31,6 +52,11 @@ namespace ClinicSyncDesktop.Views
             };
         }
 
+        /// <summary>
+        /// Handles the Click event of the SeleccionarImagen control.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">The <see cref="RoutedEventArgs"/> instance containing the event data.</param>
         private void SeleccionarImagen_Click(
             object sender,
             RoutedEventArgs e)
@@ -75,6 +101,11 @@ namespace ClinicSyncDesktop.Views
             }
         }
 
+        /// <summary>
+        /// Handles the Click event of the QuitarImagen control.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">The <see cref="RoutedEventArgs"/> instance containing the event data.</param>
         private void QuitarImagen_Click(
             object sender,
             RoutedEventArgs e)
@@ -88,18 +119,29 @@ namespace ClinicSyncDesktop.Views
             btnQuitarImagen.Visibility = Visibility.Collapsed;
         }
 
+        /// <summary>
+        /// Mostrars the error validacion.
+        /// </summary>
+        /// <param name="mensaje">The mensaje.</param>
         private void MostrarErrorValidacion(string mensaje)
         {
             txtAvisoValidacion.Text = mensaje;
             txtAvisoValidacion.Visibility = Visibility.Visible;
         }
 
+        /// <summary>
+        /// Limpiars the error validacion.
+        /// </summary>
         private void LimpiarErrorValidacion()
         {
             txtAvisoValidacion.Text = "";
             txtAvisoValidacion.Visibility = Visibility.Collapsed;
         }
 
+        /// <summary>
+        /// Tienes the cambios.
+        /// </summary>
+        /// <returns></returns>
         private bool TieneCambios()
         {
             return
@@ -113,6 +155,11 @@ namespace ClinicSyncDesktop.Views
                 !EsCero(txtPrecioCompra.Text);
         }
 
+        /// <summary>
+        /// Eses the cero.
+        /// </summary>
+        /// <param name="texto">The texto.</param>
+        /// <returns></returns>
         private static bool EsCero(string texto)
         {
             if (decimal.TryParse(
@@ -136,6 +183,11 @@ namespace ClinicSyncDesktop.Views
             return string.IsNullOrWhiteSpace(texto);
         }
 
+        /// <summary>
+        /// Handles the Click event of the Cancelar control.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">The <see cref="RoutedEventArgs"/> instance containing the event data.</param>
         private void Cancelar_Click(
             object sender,
             RoutedEventArgs e)
@@ -157,6 +209,11 @@ namespace ClinicSyncDesktop.Views
             }
         }
 
+        /// <summary>
+        /// Handles the Click event of the Guardar control.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">The <see cref="RoutedEventArgs"/> instance containing the event data.</param>
         private async void Guardar_Click(
             object sender,
             RoutedEventArgs e)

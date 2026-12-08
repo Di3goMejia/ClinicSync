@@ -13,24 +13,57 @@ using System.Text.Json;
 
 namespace ClinicSyncDesktop.Views
 {
+    /// <summary>
+    /// 
+    /// </summary>
+    /// <seealso cref="System.Windows.Controls.UserControl" />
+    /// <seealso cref="System.Windows.Markup.IComponentConnector" />
     public partial class EditarPerfilView : UserControl
     {
+        /// <summary>
+        /// The perfil
+        /// </summary>
         private readonly PerfilActual perfil;
 
+        /// <summary>
+        /// The ruta imagen seleccionada
+        /// </summary>
         private string? rutaImagenSeleccionada;
 
+        /// <summary>
+        /// The guardando
+        /// </summary>
         private bool guardando = false;
 
+        /// <summary>
+        /// The version imagen
+        /// </summary>
         private int versionImagen = 0;
 
+        /// <summary>
+        /// The fotografia guardada
+        /// </summary>
         private byte[]? fotografiaGuardada;
 
+        /// <summary>
+        /// The imagen oculta temporalmente
+        /// </summary>
         private bool imagenOcultaTemporalmente = false;
 
+        /// <summary>
+        /// Occurs when [cancelado].
+        /// </summary>
         public event Action? Cancelado;
+        /// <summary>
+        /// Occurs when [guardado].
+        /// </summary>
         public event Action? Guardado;
 
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="EditarPerfilView"/> class.
+        /// </summary>
+        /// <param name="perfilActual">The perfil actual.</param>
         public EditarPerfilView(PerfilActual perfilActual)
         {
             InitializeComponent();
@@ -47,6 +80,9 @@ namespace ClinicSyncDesktop.Views
             Loaded += EditarPerfilView_Loaded;
         }
 
+        /// <summary>
+        /// Cargars the datos.
+        /// </summary>
         private void CargarDatos()
         {
             TxtNombrePerfil.Text = perfil.NombreCorto;

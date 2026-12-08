@@ -5,6 +5,10 @@ using System.Text.RegularExpressions;
 
 namespace ClinicSyncDesktop.Validations;
 
+/// <summary>
+/// 
+/// </summary>
+/// <seealso cref="System.IEquatable&lt;ClinicSyncDesktop.Validations.EntradaPaciente&gt;" />
 public record EntradaPaciente(
     string Identidad,
     string Nombres,
@@ -13,27 +17,82 @@ public record EntradaPaciente(
     string? Sexo,
     string Telefono);
 
+/// <summary>
+/// 
+/// </summary>
+/// <seealso cref="ClinicSyncDesktop.Validations.ResultadoValidacion" />
 public sealed class ResultadoValidacionPaciente : ResultadoValidacion
 {
+    /// <summary>
+    /// Gets or sets the identidad normalizada.
+    /// </summary>
+    /// <value>
+    /// The identidad normalizada.
+    /// </value>
     public string IdentidadNormalizada { get; set; } = string.Empty;
+    /// <summary>
+    /// Gets or sets the nombres normalizados.
+    /// </summary>
+    /// <value>
+    /// The nombres normalizados.
+    /// </value>
     public string NombresNormalizados { get; set; } = string.Empty;
+    /// <summary>
+    /// Gets or sets the apellidos normalizados.
+    /// </summary>
+    /// <value>
+    /// The apellidos normalizados.
+    /// </value>
     public string ApellidosNormalizados { get; set; } = string.Empty;
+    /// <summary>
+    /// Gets or sets the telefono normalizado.
+    /// </summary>
+    /// <value>
+    /// The telefono normalizado.
+    /// </value>
     public string TelefonoNormalizado { get; set; } = string.Empty;
+    /// <summary>
+    /// Gets or sets the fecha nacimiento.
+    /// </summary>
+    /// <value>
+    /// The fecha nacimiento.
+    /// </value>
     public DateTime FechaNacimiento { get; set; }
 }
 
+/// <summary>
+/// 
+/// </summary>
+/// <seealso cref="ClinicSyncDesktop.Validations.IValidador&lt;ClinicSyncDesktop.Validations.EntradaPaciente, ClinicSyncDesktop.Validations.ResultadoValidacionPaciente&gt;" />
 public sealed class ValidadorPaciente : IValidador<EntradaPaciente, ResultadoValidacionPaciente>
 {
+    /// <summary>
+    /// The patron nombre
+    /// </summary>
     private const string PatronNombre = @"^[\p{L}]+(?:[ '\-][\p{L}]+)*$";
+    /// <summary>
+    /// The patron identidad
+    /// </summary>
     private const string PatronIdentidad = @"^([0-9]{13}|[0-9]{4}-[0-9]{4}-[0-9]{5})$";
+    /// <summary>
+    /// The patron telefono
+    /// </summary>
     private const string PatronTelefono = @"^([23789][0-9]{7}|[23789][0-9]{3}-[0-9]{4})$";
 
+    /// <summary>
+    /// The municipios por departamento
+    /// </summary>
     private static readonly int[] MunicipiosPorDepartamento =
     {
         0, 8, 10, 21, 23, 12, 16, 19, 28, 6, 17,
         4, 19, 28, 16, 23, 28, 9, 11
     };
 
+    /// <summary>
+    /// Eses the identidad hondurena valida.
+    /// </summary>
+    /// <param name="digitos">The digitos.</param>
+    /// <returns></returns>
     private static bool EsIdentidadHondurenaValida(string digitos)
     {
         if (!Regex.IsMatch(digitos, @"^[0-9]{13}$"))
@@ -48,6 +107,11 @@ public sealed class ValidadorPaciente : IValidador<EntradaPaciente, ResultadoVal
                anio >= 1900 && anio <= DateTime.Today.Year;
     }
 
+    /// <summary>
+    /// Validars the specified entrada.
+    /// </summary>
+    /// <param name="entrada">The entrada.</param>
+    /// <returns></returns>
     public ResultadoValidacionPaciente Validar(EntradaPaciente entrada)
     {
         var resultado = new ResultadoValidacionPaciente
@@ -110,6 +174,14 @@ public sealed class ValidadorPaciente : IValidador<EntradaPaciente, ResultadoVal
         return resultado;
     }
 
+    /// <summary>
+    /// Validars the nombre.
+    /// </summary>
+    /// <param name="resultado">The resultado.</param>
+    /// <param name="campo">The campo.</param>
+    /// <param name="valor">The valor.</param>
+    /// <param name="requerido">The requerido.</param>
+    /// <param name="invalido">The invalido.</param>
     private static void ValidarNombre(ResultadoValidacion resultado, string campo,
         string valor, string requerido, string invalido)
     {
@@ -141,6 +213,11 @@ public sealed class ValidadorPaciente : IValidador<EntradaPaciente, ResultadoVal
         }
     }
 
+    /// <summary>
+    /// Tienes the letras repetidas.
+    /// </summary>
+    /// <param name="valor">The valor.</param>
+    /// <returns></returns>
     private static bool TieneLetrasRepetidas(string valor)
     {
         string texto = Regex.Replace(
@@ -158,6 +235,11 @@ public sealed class ValidadorPaciente : IValidador<EntradaPaciente, ResultadoVal
                            palabra.All(c => c == palabra[0]));
     }
 
+    /// <summary>
+    /// Normalizars the texto.
+    /// </summary>
+    /// <param name="valor">The valor.</param>
+    /// <returns></returns>
     private static string NormalizarTexto(string valor) =>
         Regex.Replace(valor.Trim(), @"\s+", " ");
 }

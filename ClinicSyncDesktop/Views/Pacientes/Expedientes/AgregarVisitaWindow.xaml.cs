@@ -18,21 +18,49 @@ using System.Windows.Media;
 
 namespace ClinicSyncDesktop.Views
 {
+    /// <summary>
+    /// 
+    /// </summary>
+    /// <seealso cref="System.Windows.Window" />
+    /// <seealso cref="System.Windows.Markup.IComponentConnector" />
+    /// <seealso cref="System.Windows.Markup.IStyleConnector" />
     public partial class AgregarVisitaWindow : Window
     {
+        /// <summary>
+        /// The identifier paciente
+        /// </summary>
         private readonly int idPaciente;
+        /// <summary>
+        /// The identifier empleado actual
+        /// </summary>
         private int idEmpleadoActual = 0;
 
+        /// <summary>
+        /// The paso actual
+        /// </summary>
         private int pasoActual = 0;
 
+        /// <summary>
+        /// The tratamientos
+        /// </summary>
         private readonly ObservableCollection<TratamientoOpcion>
             tratamientos = new();
 
+        /// <summary>
+        /// The vista tratamientos
+        /// </summary>
         private ICollectionView vistaTratamientos = null!;
 
+        /// <summary>
+        /// The archivos pendientes
+        /// </summary>
         private readonly ObservableCollection<string>
             archivosPendientes = new();
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="AgregarVisitaWindow"/> class.
+        /// </summary>
+        /// <param name="idPaciente">The identifier paciente.</param>
         public AgregarVisitaWindow(int idPaciente)
         {
             InitializeComponent();
@@ -59,15 +87,43 @@ namespace ClinicSyncDesktop.Views
             Loaded += Ventana_Loaded;
         }
 
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <seealso cref="System.ComponentModel.INotifyPropertyChanged" />
         public class TratamientoOpcion : INotifyPropertyChanged
         {
+            /// <summary>
+            /// Gets or sets the identifier tratamiento.
+            /// </summary>
+            /// <value>
+            /// The identifier tratamiento.
+            /// </value>
             public int IdTratamiento { get; set; }
 
+            /// <summary>
+            /// Gets or sets the nombre.
+            /// </summary>
+            /// <value>
+            /// The nombre.
+            /// </value>
             public string Nombre { get; set; } = "";
 
+            /// <summary>
+            /// The seleccionado
+            /// </summary>
             private bool seleccionado;
+            /// <summary>
+            /// The cantidad
+            /// </summary>
             private int cantidad = 1;
 
+            /// <summary>
+            /// Gets or sets a value indicating whether this <see cref="TratamientoOpcion"/> is seleccionado.
+            /// </summary>
+            /// <value>
+            ///   <c>true</c> if seleccionado; otherwise, <c>false</c>.
+            /// </value>
             public bool Seleccionado
             {
                 get => seleccionado;
@@ -83,6 +139,12 @@ namespace ClinicSyncDesktop.Views
                 }
             }
 
+            /// <summary>
+            /// Gets or sets the cantidad.
+            /// </summary>
+            /// <value>
+            /// The cantidad.
+            /// </value>
             public int Cantidad
             {
                 get => cantidad;
@@ -98,19 +160,48 @@ namespace ClinicSyncDesktop.Views
                 }
             }
 
+            /// <summary>
+            /// Occurs when a property value changes.
+            /// </summary>
             public event PropertyChangedEventHandler?
                 PropertyChanged;
         }
 
+        /// <summary>
+        /// 
+        /// </summary>
         public class TratamientoApi
         {
+            /// <summary>
+            /// Gets or sets the identifier tratamiento.
+            /// </summary>
+            /// <value>
+            /// The identifier tratamiento.
+            /// </value>
             public int IdTratamiento { get; set; }
 
+            /// <summary>
+            /// Gets or sets the nombre.
+            /// </summary>
+            /// <value>
+            /// The nombre.
+            /// </value>
             public string Nombre { get; set; } = "";
 
+            /// <summary>
+            /// Gets or sets a value indicating whether this <see cref="TratamientoApi"/> is activo.
+            /// </summary>
+            /// <value>
+            ///   <c>true</c> if activo; otherwise, <c>false</c>.
+            /// </value>
             public bool Activo { get; set; }
         }
 
+        /// <summary>
+        /// Handles the MouseLeftButtonDown event of the Encabezado control.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">The <see cref="MouseButtonEventArgs"/> instance containing the event data.</param>
         private void Encabezado_MouseLeftButtonDown(
             object sender,
             MouseButtonEventArgs e)
@@ -121,6 +212,11 @@ namespace ClinicSyncDesktop.Views
             }
         }
 
+        /// <summary>
+        /// Handles the Loaded event of the Ventana control.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">The <see cref="RoutedEventArgs"/> instance containing the event data.</param>
         private async void Ventana_Loaded(
             object sender,
             RoutedEventArgs e)
@@ -194,6 +290,9 @@ namespace ClinicSyncDesktop.Views
         }
 
 
+        /// <summary>
+        /// Cargars the tratamientos asynchronous.
+        /// </summary>
         private async Task CargarTratamientosAsync()
         {
             TratamientoApi[] lista =
@@ -217,6 +316,10 @@ namespace ClinicSyncDesktop.Views
             vistaTratamientos.Refresh();
         }
 
+        /// <summary>
+        /// Mostrars the paso.
+        /// </summary>
+        /// <param name="paso">The paso.</param>
         private void MostrarPaso(int paso)
         {
             pasoActual = paso;
@@ -269,6 +372,10 @@ namespace ClinicSyncDesktop.Views
                     : Visibility.Collapsed;
         }
 
+        /// <summary>
+        /// Mostrars the error.
+        /// </summary>
+        /// <param name="mensaje">The mensaje.</param>
         private void MostrarError(string mensaje)
         {
             txtError.Text = mensaje;
@@ -277,6 +384,11 @@ namespace ClinicSyncDesktop.Views
                 Visibility.Visible;
         }
 
+        /// <summary>
+        /// Handles the TextChanged event of the Campo control.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">The <see cref="TextChangedEventArgs"/> instance containing the event data.</param>
         private void Campo_TextChanged(
             object sender,
             TextChangedEventArgs e)
@@ -290,6 +402,10 @@ namespace ClinicSyncDesktop.Views
             }
         }
 
+        /// <summary>
+        /// Validars the antecedentes.
+        /// </summary>
+        /// <returns></returns>
         private bool ValidarAntecedentes()
         {
             var resultado =
@@ -326,6 +442,11 @@ namespace ClinicSyncDesktop.Views
                 });
         }
 
+        /// <summary>
+        /// Handles the Click event of the Siguiente control.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">The <see cref="RoutedEventArgs"/> instance containing the event data.</param>
         private void Siguiente_Click(
             object sender,
             RoutedEventArgs e)
@@ -344,6 +465,11 @@ namespace ClinicSyncDesktop.Views
             }
         }
 
+        /// <summary>
+        /// Handles the Click event of the Regresar control.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">The <see cref="RoutedEventArgs"/> instance containing the event data.</param>
         private void Regresar_Click(
             object sender,
             RoutedEventArgs e)
@@ -354,6 +480,11 @@ namespace ClinicSyncDesktop.Views
             }
         }
 
+        /// <summary>
+        /// Handles the Click event of the CalendarioVisita control.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">The <see cref="RoutedEventArgs"/> instance containing the event data.</param>
         private void CalendarioVisita_Click(
             object sender,
             RoutedEventArgs e)
@@ -385,6 +516,11 @@ namespace ClinicSyncDesktop.Views
             PopupCalendarioVisita.IsOpen = true;
         }
 
+        /// <summary>
+        /// Handles the SelectedDatesChanged event of the CalendarioVisita control.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">The <see cref="SelectionChangedEventArgs"/> instance containing the event data.</param>
         private void CalendarioVisita_SelectedDatesChanged(
             object sender,
             SelectionChangedEventArgs e)
@@ -409,6 +545,11 @@ namespace ClinicSyncDesktop.Views
             }
         }
 
+        /// <summary>
+        /// Handles the LostFocus event of the FechaVisita control.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">The <see cref="RoutedEventArgs"/> instance containing the event data.</param>
         private void FechaVisita_LostFocus(
             object sender,
             RoutedEventArgs e)
@@ -444,6 +585,11 @@ namespace ClinicSyncDesktop.Views
                 fecha.ToString("yyyy/MM/dd");
         }
 
+        /// <summary>
+        /// Filtrars the tratamiento.
+        /// </summary>
+        /// <param name="objeto">The objeto.</param>
+        /// <returns></returns>
         private bool FiltrarTratamiento(object objeto)
         {
             if (objeto is not TratamientoOpcion t)
@@ -460,6 +606,11 @@ namespace ClinicSyncDesktop.Views
                     StringComparison.OrdinalIgnoreCase);
         }
 
+        /// <summary>
+        /// Handles the TextChanged event of the BuscarTratamiento control.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">The <see cref="TextChangedEventArgs"/> instance containing the event data.</param>
         private void BuscarTratamiento_TextChanged(
             object sender,
             TextChangedEventArgs e)
@@ -467,6 +618,11 @@ namespace ClinicSyncDesktop.Views
             vistaTratamientos?.Refresh();
         }
 
+        /// <summary>
+        /// Handles the Click event of the SeleccionarTratamiento control.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">The <see cref="RoutedEventArgs"/> instance containing the event data.</param>
         private void SeleccionarTratamiento_Click(
             object sender,
             RoutedEventArgs e)
@@ -478,6 +634,11 @@ namespace ClinicSyncDesktop.Views
             }
         }
 
+        /// <summary>
+        /// Handles the Click event of the SumarCantidad control.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">The <see cref="RoutedEventArgs"/> instance containing the event data.</param>
         private void SumarCantidad_Click(
             object sender,
             RoutedEventArgs e)
@@ -492,6 +653,11 @@ namespace ClinicSyncDesktop.Views
             }
         }
 
+        /// <summary>
+        /// Handles the Click event of the RestarCantidad control.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">The <see cref="RoutedEventArgs"/> instance containing the event data.</param>
         private void RestarCantidad_Click(
             object sender,
             RoutedEventArgs e)
@@ -506,6 +672,11 @@ namespace ClinicSyncDesktop.Views
             }
         }
 
+        /// <summary>
+        /// Handles the Click event of the Guardar control.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">The <see cref="RoutedEventArgs"/> instance containing the event data.</param>
         private async void Guardar_Click(
             object sender,
             RoutedEventArgs e)
@@ -596,6 +767,11 @@ namespace ClinicSyncDesktop.Views
         }
 
 
+        /// <summary>
+        /// Handles the Click event of the SubirArchivo control.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">The <see cref="RoutedEventArgs"/> instance containing the event data.</param>
         private void SubirArchivo_Click(
             object sender,
             RoutedEventArgs e)
@@ -640,6 +816,10 @@ namespace ClinicSyncDesktop.Views
             }
         }
 
+        /// <summary>
+        /// Agregars the archivo pendiente.
+        /// </summary>
+        /// <param name="archivo">The archivo.</param>
         private void AgregarArchivoPendiente(FileInfo archivo)
         {
             StackPanel fila = new()
@@ -677,6 +857,11 @@ namespace ClinicSyncDesktop.Views
             PanelArchivos.Children.Add(fila);
         }
 
+        /// <summary>
+        /// Handles the Click event of the QuitarArchivoPendiente control.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">The <see cref="RoutedEventArgs"/> instance containing the event data.</param>
         private void QuitarArchivoPendiente_Click(
             object sender,
             RoutedEventArgs e)
@@ -692,12 +877,21 @@ namespace ClinicSyncDesktop.Views
             PanelArchivos.Children.Remove(fila);
         }
 
+        /// <summary>
+        /// Mostrars the error archivo.
+        /// </summary>
+        /// <param name="mensaje">The mensaje.</param>
         private void MostrarErrorArchivo(string mensaje)
         {
             MostrarError(mensaje);
             MostrarPaso(1);
         }
 
+        /// <summary>
+        /// Handles the Click event of the Cancelar control.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">The <see cref="RoutedEventArgs"/> instance containing the event data.</param>
         private void Cancelar_Click(
             object sender,
             RoutedEventArgs e)

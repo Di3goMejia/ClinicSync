@@ -12,12 +12,29 @@ using System.Windows.Media;
 
 namespace ClinicSyncDesktop.Views
 {
+    /// <summary>
+    /// 
+    /// </summary>
+    /// <seealso cref="System.Windows.Controls.UserControl" />
+    /// <seealso cref="System.Windows.Markup.IComponentConnector" />
     public partial class GraficosView : UserControl
     {
+        /// <summary>
+        /// The graficos service
+        /// </summary>
         private readonly GraficosApiService? _graficosService;
+        /// <summary>
+        /// The filtro actual
+        /// </summary>
         private string filtroActual = "Todos";
+        /// <summary>
+        /// The numero consulta
+        /// </summary>
         private int numeroConsulta = 0;
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="GraficosView"/> class.
+        /// </summary>
         public GraficosView()
         {
             InitializeComponent();
@@ -25,11 +42,18 @@ namespace ClinicSyncDesktop.Views
             ActualizarBotones();
         }
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="GraficosView"/> class.
+        /// </summary>
+        /// <param name="service">The service.</param>
         public GraficosView(GraficosApiService service)
             : this()
         {
             _graficosService = service;
         }
+        /// <summary>
+        /// Cargars the datos asynchronous.
+        /// </summary>
         private async Task CargarDatosAsync()
         {
             if (_graficosService is null)
@@ -123,6 +147,11 @@ namespace ClinicSyncDesktop.Views
                     MessageBoxImage.Warning);
             }
         }
+        /// <summary>
+        /// Handles the Loaded event of the GraficosView control.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">The <see cref="RoutedEventArgs"/> instance containing the event data.</param>
         private async void GraficosView_Loaded(
             object sender,
             RoutedEventArgs e)
@@ -130,6 +159,10 @@ namespace ClinicSyncDesktop.Views
             await CargarDatosAsync();
         }
 
+        /// <summary>
+        /// Cambiars the filtro.
+        /// </summary>
+        /// <param name="filtro">The filtro.</param>
         private async void CambiarFiltro(string filtro)
         {
             filtroActual = filtro;
@@ -138,6 +171,9 @@ namespace ClinicSyncDesktop.Views
 
             await CargarDatosAsync();
         }
+        /// <summary>
+        /// Actualizars the botones.
+        /// </summary>
         private void ActualizarBotones()
         {
             var colorSeleccion = new SolidColorBrush(
@@ -165,24 +201,44 @@ namespace ClinicSyncDesktop.Views
                     ? colorSeleccion
                     : normal;
         }
+        /// <summary>
+        /// Handles the Click event of the Hoy control.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">The <see cref="RoutedEventArgs"/> instance containing the event data.</param>
         private void Hoy_Click(
             object sender,
             RoutedEventArgs e)
         {
             CambiarFiltro("Hoy");
         }
+        /// <summary>
+        /// Handles the Click event of the Semana control.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">The <see cref="RoutedEventArgs"/> instance containing the event data.</param>
         private void Semana_Click(
             object sender,
             RoutedEventArgs e)
         {
             CambiarFiltro("Semana");
         }
+        /// <summary>
+        /// Handles the Click event of the Mes control.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">The <see cref="RoutedEventArgs"/> instance containing the event data.</param>
         private void Mes_Click(
             object sender,
             RoutedEventArgs e)
         {
             CambiarFiltro("Mes");
         }
+        /// <summary>
+        /// Handles the Click event of the Todos control.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">The <see cref="RoutedEventArgs"/> instance containing the event data.</param>
         private void Todos_Click(
             object sender,
             RoutedEventArgs e)
