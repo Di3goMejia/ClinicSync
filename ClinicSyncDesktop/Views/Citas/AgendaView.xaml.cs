@@ -17,18 +17,18 @@ namespace ClinicSyncDesktop.Views
     {
         private readonly AgendaApiService agendaService = new();
 
-        // Cantidad de próximas citas que se muestran (Ver más la aumenta).
+        
         private int cantidadProximas = 4;
         private enum VistaCalendario { Dia, Semana, Mes }
 
         private VistaCalendario vistaActual = VistaCalendario.Mes;
 
-        // Fecha que se está mostrando (el día, o algún día de la semana/mes).
+        
         private DateTime fechaReferencia = DateTime.Today;
 
         private static readonly CultureInfo Es = new("es-ES");
 
-        // Citas del rango que se está mostrando.
+       
         private List<EventoAgenda> eventos = new();
 
         public AgendaView()
@@ -38,7 +38,7 @@ namespace ClinicSyncDesktop.Views
             Loaded += AgendaView_Loaded;
         }
 
-        // MOSTRAR NOTIFICACIONES
+        
         private void MostrarNotificacion(string mensaje, bool exitoso)
         {
             AvisoNotificacion aviso =
@@ -58,7 +58,7 @@ namespace ClinicSyncDesktop.Views
             await CargarEventosAsync();
         }
 
-        // CARGAR PRÓXIMAS CITAS
+        
         private async Task CargarProximasAsync()
         {
             try
@@ -74,7 +74,7 @@ namespace ClinicSyncDesktop.Views
             }
         }
 
-        // + AGREGAR NUEVA CITA
+        
         private async void btnAgregarCita_Click(
             object sender,
             RoutedEventArgs e)
@@ -93,7 +93,7 @@ namespace ClinicSyncDesktop.Views
             }
         }
 
-        // PONER EL TÍTULO Y RESALTAR EL BOTÓN ACTIVO
+        
         private void ActualizarEncabezado()
         {
             switch (vistaActual)
@@ -144,7 +144,7 @@ namespace ClinicSyncDesktop.Views
                 : new SolidColorBrush(Color.FromRgb(23, 71, 90));
         }
 
-        // CAMBIAR ENTRE DÍA / SEMANA / MES
+        
         private async void Vista_Click(object sender, RoutedEventArgs e)
         {
             if (sender is not Button boton)
@@ -161,7 +161,7 @@ namespace ClinicSyncDesktop.Views
             await CargarEventosAsync();
         }
 
-        // ANTERIOR / SIGUIENTE
+        
          private async void Anterior_Click(object sender, RoutedEventArgs e) =>
             await Mover(-1);
 
@@ -181,7 +181,7 @@ namespace ClinicSyncDesktop.Views
                 await CargarEventosAsync();
             }
 
-        // DIBUJAR EL CALENDARIO SEGÚN LA VISTA
+        
         private void DibujarCalendario()
         {
             areaCalendario.ClipToBounds = true;
@@ -202,7 +202,7 @@ namespace ClinicSyncDesktop.Views
             }
         }
 
-        // CUADRÍCULA DEL MES (semana de lunes a domingo)
+        
         private void DibujarMes()
         {
             DateTime primero = new DateTime(
@@ -239,7 +239,7 @@ namespace ClinicSyncDesktop.Views
                 });
             }
 
-            // NOMBRES DE LOS DÍAS
+            
             string[] nombres = { "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom" };
 
             for (int c = 0; c < 7; c++)
@@ -259,7 +259,7 @@ namespace ClinicSyncDesktop.Views
                 cuadricula.Children.Add(encabezado);
             }
 
-            // CELDAS DE LOS DÍAS
+            
             for (int s = 0; s < semanas; s++)
             {
                 for (int c = 0; c < 7; c++)
@@ -307,7 +307,7 @@ namespace ClinicSyncDesktop.Views
                         Child = numero
                     };
 
-                    // Número del día + lista de citas de ese día.
+                    
                     var contenido = new Grid();
                     contenido.RowDefinitions.Add(new RowDefinition
                     {
@@ -359,7 +359,7 @@ namespace ClinicSyncDesktop.Views
             areaCalendario.Child = cuadricula;
         }
 
-        // VISTA SEMANA (7 columnas, de lunes a domingo)
+        
         private void DibujarSemana()
         {
             int dif = ((int)fechaReferencia.DayOfWeek + 6) % 7;
@@ -391,7 +391,7 @@ namespace ClinicSyncDesktop.Views
                 DateTime dia = lunes.AddDays(c);
                 bool esHoy = dia == DateTime.Today;
 
-                // ENCABEZADO: nombre del día + número
+               
                 var encabezado = new StackPanel
                 {
                     Margin = new Thickness(0, 8, 0, 8),
@@ -433,7 +433,7 @@ namespace ClinicSyncDesktop.Views
                 Grid.SetColumn(encabezado, c);
                 cuadricula.Children.Add(encabezado);
 
-                // COLUMNA CON LAS CITAS DEL DÍA
+                
                 var pila = new StackPanel
                 {
                     Margin = new Thickness(3)
@@ -463,7 +463,7 @@ namespace ClinicSyncDesktop.Views
             areaCalendario.Child = cuadricula;
         }
 
-        // VISTA DÍA (un solo día con sus citas)
+        
         private void DibujarDia()
         {
             DateTime dia = fechaReferencia.Date;
@@ -503,7 +503,7 @@ namespace ClinicSyncDesktop.Views
             };
         }
 
-        // FILA GRANDE DE UNA CITA PARA LA VISTA DÍA
+        
         private Border CrearFilaDia(EventoAgenda ev)
         {
             Color color = Color.FromRgb(50, 165, 171);
@@ -582,7 +582,7 @@ namespace ClinicSyncDesktop.Views
         }
 
 
-        // RANGO DE FECHAS QUE NECESITA LA VISTA ACTUAL (hasta = límite exclusivo)
+        
         private (DateTime desde, DateTime hasta) ObtenerRango()
         {
             switch (vistaActual)
@@ -606,7 +606,7 @@ namespace ClinicSyncDesktop.Views
             }
         }
 
-        // PEDIR LAS CITAS A LA API Y REDIBUJAR
+        
         private async Task CargarEventosAsync()
         {
             try
@@ -621,8 +621,7 @@ namespace ClinicSyncDesktop.Views
             }
         }
 
-        // MENÚ DE OPCIONES DE UNA CITA
-        // MENÚ PERSONALIZADO DE OPCIONES DE UNA CITA
+        
         private void Evento_Click(
             EventoAgenda evento,
             FrameworkElement elemento)
@@ -642,13 +641,13 @@ namespace ClinicSyncDesktop.Views
                 }
             };
 
-            // OPCIONES HORIZONTALES
+            
             StackPanel opciones = new StackPanel
             {
                 Orientation = Orientation.Horizontal
             };
 
-            // BOTÓN EDITAR
+            
             Button btnEditar = new Button
             {
                 Content = new StackPanel
@@ -680,7 +679,7 @@ namespace ClinicSyncDesktop.Views
                 Margin = new Thickness(0, 0, 8, 0)
             };
 
-            // BOTÓN CANCELAR
+            
             Button btnCancelar = new Button
             {
                 Content = new StackPanel
@@ -716,7 +715,7 @@ namespace ClinicSyncDesktop.Views
 
             contenedor.Child = opciones;
 
-            // POPUP PERSONALIZADO
+            
             Popup menu = new Popup
             {
                 Child = contenedor,
@@ -728,7 +727,7 @@ namespace ClinicSyncDesktop.Views
                 StaysOpen = false
             };
 
-            // ACCIÓN EDITAR
+            
             btnEditar.Click += async (s, e) =>
             {
                 menu.IsOpen = false;
@@ -750,7 +749,7 @@ namespace ClinicSyncDesktop.Views
                 }
             };
 
-            // ACCIÓN CANCELAR
+            
             btnCancelar.Click += async (s, e) =>
             {
                 menu.IsOpen = false;
@@ -788,7 +787,7 @@ namespace ClinicSyncDesktop.Views
             menu.IsOpen = true;
         }
 
-        // CITAS QUE CAEN EN UN DÍA (incluye las de varios días)
+        
         private List<EventoAgenda> EventosDelDia(DateTime dia)
         {
             DateTime ini = dia.Date;
@@ -802,7 +801,7 @@ namespace ClinicSyncDesktop.Views
                 .ToList();
         }
 
-        // BARRITA DE COLOR DE UNA CITA
+        
         private Border CrearBarraCita(EventoAgenda ev)
         {
             Color color = Color.FromRgb(50, 165, 171);
@@ -845,7 +844,7 @@ namespace ClinicSyncDesktop.Views
 
             return barra;
         }
-        // VER MÁS...
+        
         private async void btnVerMas_Click(
             object sender,
             RoutedEventArgs e)

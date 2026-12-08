@@ -7,7 +7,7 @@ namespace ClinicSyncServer.Features.Agenda
 {
     public sealed class AgendaService(AgendaRepository repo) : IAgendaService
     {
-        // El token trae el IdUsuario; la agenda trabaja con el IdEmpleado.
+        
         private async Task<int> ObtenerIdEmpleadoAsync(
             int idUsuario,
             CancellationToken ct)
@@ -60,7 +60,7 @@ namespace ClinicSyncServer.Features.Agenda
             return await repo.InsertarAsync(req, idEmpleado, ct);
         }
 
-        // MODIFICAR UNA CITA
+        
         public Task ModificarAsync(
             int idEvento,
             CitaRequest req,
@@ -69,7 +69,7 @@ namespace ClinicSyncServer.Features.Agenda
             return repo.ModificarAsync(idEvento, req, ct);
         }
 
-        // CANCELAR UNA CITA
+        
         public Task CancelarAsync(
             int idEvento,
             CancellationToken ct = default)
